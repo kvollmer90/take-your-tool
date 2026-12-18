@@ -172,34 +172,34 @@ Neues Spiel: Ordner `sites/<spiel>`, Block in `caddy/Caddyfile` (Vorlage steht d
 
 ## 6. Sicherung
 
+Zwei Stufen: Der NUC sichert jede Nacht bei sich selbst, der PC holt die Archive ab.
+
+**Stufe 1, auf dem NUC** (`scripts/backup.sh`): schreibt ein Archiv `tyt-backup-<Datum>_<Uhrzeit>.tar.gz` nach `/srv/data/freigabe/backup` (zweite SSD). Inhalt: Datenbank (konsistente Kopie, auch im laufenden Betrieb), hochgeladene Dateien, die `.env`, eine `INFO.txt`. Die letzten 30 Archive bleiben. Der Code liegt bei GitHub und wird nicht mitgesichert.
+
 ```bash
-chmod +x /opt/homeserver/scripts/backup.sh
 sudo /opt/homeserver/scripts/backup.sh          # einmal testen
 sudo crontab -e
 # Zeile einfügen (jede Nacht um 4:15 Uhr):
 # 15 4 * * * /opt/homeserver/scripts/backup.sh >> /var/log/homeserver-backup.log 2>&1
 ```
 
-Jede Nacht entsteht auf der USB-Platte ein vollständiger Stand unter `/mnt/backup/snapshots/<Datum>`:
+Kontrolle: `tail /var/log/homeserver-backup.log`
 
-- `pocketbase/` – Datenbank (sicher kopiert, auch während PocketBase läuft) und hochgeladene Dateien
-- `homeserver/` – Konfiguration inkl. `.env`
-- `data/` – alles von der Daten-SSD
+**Stufe 2, auf dem PC** (`scripts/windows/`): Die geplante Aufgabe „NUC-Backup abholen“ kopiert neue Archive von `\\nuc90\nuc\backup` nach `D:\Backup\nuc90`, täglich um 19 Uhr bzw. beim nächsten Start danach. Sie prüft das neueste Archiv und meldet sich, wenn es älter als 3 Tage ist. Protokoll: `D:\Backup\nuc90\abholen.log`. Einrichten: `scripts\windows\einrichten.ps1` einmal ausführen. Voraussetzung: Die Zugangsdaten für `\\nuc90` sind in Windows gespeichert.
 
-Die letzten 30 Stände bleiben erhalten. Unveränderte Dateien werden zwischen den Ständen nur verlinkt, nicht neu kopiert. 30 Stände brauchen deshalb kaum mehr Platz als einer.
-
-Kontrolle, ob das Backup läuft: `tail /var/log/homeserver-backup.log`
-
-**Wiederherstellen der Backgammon-Daten:**
+**Wiederherstellen:**
 
 ```bash
 cd /opt/homeserver && docker compose stop pocketbase
-sudo cp /mnt/backup/snapshots/<Datum>/pocketbase/data.db data/pb_data/data.db
+tar -xzf /srv/data/freigabe/backup/tyt-backup-<Datum>.tar.gz -C /tmp
+sudo cp /tmp/tyt-backup-<Datum>/pocketbase/data.db data/pb_data/data.db
 sudo rm -f data/pb_data/data.db-wal data/pb_data/data.db-shm
 docker compose start pocketbase
 ```
 
-**Später wichtig:** Sobald echte Fotos auf dem Server liegen, eine Kopie **außer Haus** einplanen, z. B. eine zweite Platte bei Tobi oder einen Cloud-Speicher. Die USB-Platte neben dem NUC hilft nicht bei Brand oder Diebstahl.
+Bei einem ganz neuen NUC: Ubuntu und Docker wie oben, Repo klonen, `env` aus dem Archiv als `.env` ablegen, Datenbank wie oben einspielen, `scripts/update.sh`.
+
+**Noch offen:** eine Kopie außer Haus. NUC und PC stehen im selben Haushalt, das hilft nicht bei Brand oder Diebstahl.
 
 ## Updates
 

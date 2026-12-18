@@ -1,56 +1,72 @@
 #!/usr/bin/env bash
-# Nächtliche Sicherung auf die USB-Platte (/mnt/backup). Per cron als root:
+# Nächtliche Sicherung der Server-Daten als ein Archiv pro Lauf. Per cron als root:
 #   15 4 * * * /opt/homeserver/scripts/backup.sh >> /var/log/homeserver-backup.log 2>&1
 #
-# Ergebnis: /mnt/backup/snapshots/<Datum>/{pocketbase,homeserver,data}
-# Unveränderte Dateien werden per Hardlink mit dem vorigen Stand geteilt, deshalb kosten
-# viele Stände kaum zusätzlichen Platz. Die letzten KEEP Stände bleiben erhalten.
+# Ziel: /srv/data/freigabe/backup (zweite SSD, über das Netzlaufwerk \\nuc90\nuc\backup sichtbar).
+# Von dort holt der PC die Archive ab (scripts/windows/backup-abholen.ps1).
+#
+# Inhalt eines Archivs tyt-backup-<Datum>_<Uhrzeit>.tar.gz:
+#   pocketbase/data.db      Datenbank: Spielstände, Konten (konsistente Kopie, auch im laufenden Betrieb)
+#   pocketbase/storage/     hochgeladene Dateien, falls vorhanden
+#   env                     die .env (Tunnel-Token, API-Schlüssel)
+#   INFO.txt                Zeitpunkt, Code-Stand, Anzahl Spiele
+# Der Code selbst liegt bei GitHub und wird nicht mitgesichert.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="${BACKUP_DIR:-/mnt/backup}"
 DATA="${DATA_DIR:-/srv/data}"
+DEST="${BACKUP_DIR:-$DATA/freigabe/backup}"
 KEEP="${KEEP:-30}"
+OWNER="${BACKUP_OWNER:-konsler90}"
 PB="$HERE/data/pb_data"
 
 log() { echo "$(date '+%F %T') $*"; }
 
-# Ohne eingehängte USB-Platte abbrechen, sonst würde die System-SSD vollgeschrieben
-if ! mountpoint -q "$DEST"; then
-  log "FEHLER: $DEST ist nicht eingehängt. Ist die USB-Platte eingesteckt?" >&2
+# Ohne eingehängte Daten-SSD abbrechen, sonst würde die System-SSD vollgeschrieben
+if [ -z "${BACKUP_DIR:-}" ] && ! mountpoint -q "$DATA"; then
+  log "FEHLER: $DATA ist nicht eingehängt." >&2
+  exit 1
+fi
+if [ ! -f "$PB/data.db" ]; then
+  log "FEHLER: Datenbank $PB/data.db nicht gefunden." >&2
   exit 1
 fi
 
-mkdir -p "$DEST/snapshots"
-LAST="$(find "$DEST/snapshots" -mindepth 1 -maxdepth 1 -type d -not -name '*.unvollstaendig' | sort | tail -n 1)"
-SNAP="$DEST/snapshots/$(date +%F_%H%M)"
-TMP="$SNAP.unvollstaendig"
-rm -rf "$TMP"
-mkdir -p "$TMP/pocketbase"
-log "Starte Backup nach $SNAP"
+mkdir -p "$DEST"
+rm -f "$DEST"/*.tar.gz.teil          # Reste eines abgebrochenen Laufs
+NAME="tyt-backup-$(date +%F_%H%M)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/$NAME/pocketbase"
+log "Starte Backup $NAME"
 
-link() { [ -n "$LAST" ] && [ -d "$LAST/$1" ] && echo "--link-dest=$LAST/$1" || true; }
-
-# 1. PocketBase: Datenbank konsistent kopieren (geht auch im laufenden Betrieb), dazu die übrigen Dateien
-sqlite3 "$PB/data.db" ".backup '$TMP/pocketbase/data.db'"
-rsync -a $(link pocketbase/files) \
-  --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' --exclude='*.db-journal' \
-  "$PB/" "$TMP/pocketbase/files/"
-
-# 2. Konfiguration (inkl. .env), ohne die Datenbank-Ordner
-rsync -a $(link homeserver) --exclude='/data/' "$HERE/" "$TMP/homeserver/"
-
-# 3. Daten-SSD
-if mountpoint -q "$DATA"; then
-  rsync -a $(link data) "$DATA/" "$TMP/data/"
-else
-  log "WARNUNG: $DATA ist nicht eingehängt, Daten-SSD übersprungen" >&2
+# 1. Datenbank konsistent kopieren und prüfen
+sqlite3 "$PB/data.db" ".backup '$WORK/$NAME/pocketbase/data.db'"
+CHECK="$(sqlite3 "$WORK/$NAME/pocketbase/data.db" 'PRAGMA integrity_check;')"
+if [ "$CHECK" != "ok" ]; then
+  log "FEHLER: Kopie der Datenbank ist beschädigt: $CHECK" >&2
+  exit 1
 fi
+GAMES="$(sqlite3 "$WORK/$NAME/pocketbase/data.db" 'SELECT count(*) FROM games;' 2>/dev/null || echo '?')"
 
-# Erst wenn alles geklappt hat, gilt der Stand als fertig
-mv "$TMP" "$SNAP"
+# 2. Hochgeladene Dateien und Einstellungen
+if [ -d "$PB/storage" ]; then cp -a "$PB/storage" "$WORK/$NAME/pocketbase/storage"; fi
+if [ -f "$HERE/.env" ]; then cp "$HERE/.env" "$WORK/$NAME/env"; fi
+{
+  echo "Backup:  $NAME"
+  echo "Server:  $(hostname)"
+  echo "Code:    $(git -C "$HERE" log -1 --format='%h %s' 2>/dev/null || echo unbekannt)"
+  echo "Spiele:  $GAMES"
+} > "$WORK/$NAME/INFO.txt"
 
-# Alte Stände aufräumen
-find "$DEST/snapshots" -mindepth 1 -maxdepth 1 -type d -not -name '*.unvollstaendig' | sort | head -n "-$KEEP" | xargs -r rm -rf --
+# 3. Archiv schreiben. Erst wenn es vollständig und lesbar ist, bekommt es den endgültigen Namen
+tar -czf "$DEST/$NAME.tar.gz.teil" -C "$WORK" "$NAME"
+tar -tzf "$DEST/$NAME.tar.gz.teil" > /dev/null
+chmod 600 "$DEST/$NAME.tar.gz.teil"
+chown "$OWNER": "$DEST" "$DEST/$NAME.tar.gz.teil" 2>/dev/null || true
+mv "$DEST/$NAME.tar.gz.teil" "$DEST/$NAME.tar.gz"
 
-log "Fertig: $(du -sh "$SNAP" | cut -f1) in diesem Stand, $(df -h --output=avail "$DEST" | tail -n 1 | tr -d ' ') frei auf der Platte"
+# 4. Alte Archive aufräumen, die neuesten KEEP bleiben
+find "$DEST" -maxdepth 1 -type f -name 'tyt-backup-*.tar.gz' | sort | head -n "-$KEEP" | xargs -r rm -f --
+
+log "Fertig: $NAME.tar.gz, $(du -h "$DEST/$NAME.tar.gz" | cut -f1), $GAMES Spiele, $(find "$DEST" -maxdepth 1 -name 'tyt-backup-*.tar.gz' | wc -l) Archive vorhanden"
