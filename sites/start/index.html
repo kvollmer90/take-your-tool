@@ -124,11 +124,32 @@ footer .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em}
   </svg>
 </template>
 
+<!-- Bild für die Quiz-Kachel: Fragekarte mit vier Antworten, eine davon richtig -->
+<template id="art-quiz">
+  <svg class="art" viewBox="0 0 300 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="128" fill="#20363C"/>
+    <circle cx="238" cy="20" r="70" fill="#2A474E"/>
+    <path d="M222 40a17 17 0 1 1 25 15c-5 3-8 6-8 12" fill="none" stroke="#D9A84E" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="239" cy="86" r="6" fill="#D9A84E"/>
+    <rect x="26" y="24" width="150" height="9" rx="4.5" fill="#F4EFE6"/>
+    <rect x="26" y="40" width="96" height="9" rx="4.5" fill="#F4EFE6" opacity=".55"/>
+    <g>
+      <rect x="26" y="66" width="72" height="20" rx="6" fill="#F4EFE6" opacity=".18"/>
+      <rect x="104" y="66" width="72" height="20" rx="6" fill="#6DB37C"/>
+      <rect x="26" y="92" width="72" height="20" rx="6" fill="#F4EFE6" opacity=".18"/>
+      <rect x="104" y="92" width="72" height="20" rx="6" fill="#F4EFE6" opacity=".18"/>
+      <path d="M113 76l4 4 8-8" fill="none" stroke="#20363C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</template>
+
 <script>
 // Neue Spiele hier eintragen. "sub" ist die Unteradresse: backgammon -> backgammon.<domain>
 const APPS = [
   { sub: "backgammon", name: "Backgammon", art: "art-backgammon",
     desc: "Der ewige Punktestand Koni gegen Mondel. Mit Verlauf und Fotoerkennung.", tag: "2 Spieler" },
+  { sub: "quiz", name: "Quiz", art: "art-quiz",
+    desc: "Quizabend mit allen gleichzeitig oder allein. 600 Fragen, zwölf Kategorien, Rangliste.", tag: "1 bis viele Spieler" },
   { sub: "wetter", name: "Wetter", art: "art-wetter", list: "tools",
     desc: "Sechs Tage im Detail: Temperatur, Sonne, Niederschlag und Wind je Stunde.", tag: "Vorhersage" },
 ];

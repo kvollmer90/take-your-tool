@@ -39,6 +39,15 @@ http://wetter.{$DOMAIN} {
 	file_server
 }
 
+# Quiz: quiz.<domain>
+http://quiz.{$DOMAIN} {
+	import pocketbase_api
+	handle {
+		root * /srv/quiz
+		file_server
+	}
+}
+
 # Heimnetz ohne Domain (http://nuc90 oder IP): Startseite unter /, Spiele unter /<spiel>/
 :80 {
 	import pocketbase_api
@@ -50,6 +59,11 @@ http://wetter.{$DOMAIN} {
 	redir /wetter /wetter/
 	handle_path /wetter/* {
 		root * /srv/wetter
+		file_server
+	}
+	redir /quiz /quiz/
+	handle_path /quiz/* {
+		root * /srv/quiz
 		file_server
 	}
 	handle {
