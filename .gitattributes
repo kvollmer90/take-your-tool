@@ -1,0 +1,3 @@
+# Auf dem NUC (Linux) müssen diese Dateien Unix-Zeilenenden haben
+* text=auto eol=lf
+*.png binary

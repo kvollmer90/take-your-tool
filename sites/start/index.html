@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEBE5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
+<title>Take your tool</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B9862F'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='%23FBFAF8' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#EEEBE5; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#DAD5CD;
+  --accent:#B9862F; --accent-soft:rgba(185,134,47,.12);
+  --felt:#2F4A3C; --felt-2:#3C5C4B; --point-a:#C9A465; --point-b:#7A3B2A;
+  --shadow:0 1px 2px rgba(36,32,28,.05), 0 8px 24px -12px rgba(36,32,28,.18);
+  --shadow-hover:0 2px 4px rgba(36,32,28,.06), 0 18px 40px -16px rgba(36,32,28,.28);
+  --display:"Young Serif", Georgia, serif;
+  --body:"IBM Plex Sans", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#171512; --surface:#211E1A; --fg:#ECE7E0; --muted:#A39A90; --line:#36312B;
+  --accent:#D9A84E; --accent-soft:rgba(217,168,78,.14);
+  --felt:#253A2F; --felt-2:#2F4A3C;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+  --shadow-hover:0 2px 4px rgba(0,0,0,.3), 0 18px 40px -16px rgba(0,0,0,.75);
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(800px 400px at -10% 110%, var(--accent-soft), transparent 60%);
+  -webkit-font-smoothing:antialiased}
+main{max-width:880px;margin:0 auto;padding:clamp(40px,9vh,96px) 22px 48px}
+
+/* Kopf */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:#4E9A5E;box-shadow:0 0 0 3px rgba(78,154,94,.18)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,4.2rem);line-height:1.02;letter-spacing:-.01em;margin:18px 0 0}
+h1 .tool{position:relative;white-space:nowrap}
+h1 .tool{z-index:0}
+h1 .tool::after{content:"";position:absolute;left:-.06em;right:-.06em;bottom:.1em;height:.3em;border-radius:.08em;background:var(--accent);opacity:.32;z-index:-1}
+.lede{max-width:34ch;font-size:1.08rem;color:var(--muted);margin:18px 0 0;text-wrap:pretty}
+.lede b{color:var(--fg);font-weight:500}
+
+/* Kacheln */
+h2{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:clamp(40px,7vh,64px) 0 14px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.tile{position:relative;display:flex;flex-direction:column;height:100%;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  color:inherit;text-decoration:none;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+a.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb, var(--accent) 50%, var(--line))}
+a.tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.art{height:128px;display:block;width:100%}
+.body{display:flex;flex-direction:column;gap:4px;padding:16px 18px 18px;flex:1}
+.name{font-family:var(--display);font-size:1.4rem;line-height:1.2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arrow{font-family:var(--body);font-size:1.1rem;color:var(--muted);transition:transform .2s ease,color .2s ease}
+a.tile:hover .arrow{transform:translateX(3px);color:var(--accent)}
+.desc{color:var(--muted);font-size:.92rem;text-wrap:pretty}
+.tag{align-self:flex-start;margin-top:10px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:99px}
+
+.tile.soon{background:transparent;border-style:dashed;box-shadow:none;align-items:center;justify-content:center;text-align:center;min-height:240px;padding:24px}
+.soon .plus{width:44px;height:44px;border-radius:50%;border:1.5px dashed var(--muted);display:grid;place-items:center;color:var(--muted);font-size:1.4rem;margin-bottom:12px}
+.soon .name{justify-content:center;font-size:1.2rem;color:var(--muted)}
+
+footer{margin-top:56px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:.8rem}
+footer .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="greet">Willkommen</span></span>
+  <h1>Take your <span class="tool">tool</span>.</h1>
+  <p class="lede">Kleine Spiele und Werkzeuge für <b>Freunde</b>. Selbst gebaut, läuft auf einem Server bei Koni zu Hause.</p>
+
+  <h2>Spiele</h2>
+  <ul class="grid" id="apps"></ul>
+
+  <h2>Werkzeuge</h2>
+  <ul class="grid" id="tools"></ul>
+
+  <footer>
+    <span>Fragen, Wünsche, neue Ideen? Einfach Koni schreiben.</span>
+    <span class="mono">take-your-tool.com</span>
+  </footer>
+</main>
+
+<!-- Bild für die Backgammon-Kachel: stilisiertes Brett -->
+<template id="art-backgammon">
+  <svg class="art" viewBox="0 0 300 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="128" style="fill:var(--felt)"/>
+    <rect x="146" y="0" width="8" height="128" style="fill:var(--felt-2)"/>
+    <g class="pts"></g>
+    <circle cx="62" cy="96" r="9" fill="#F4EFE6" stroke="rgba(0,0,0,.25)"/>
+    <circle cx="62" cy="76" r="9" fill="#F4EFE6" stroke="rgba(0,0,0,.25)"/>
+    <circle cx="214" cy="30" r="9" fill="#1E1A17" stroke="rgba(255,255,255,.18)"/>
+    <circle cx="238" cy="30" r="9" fill="#1E1A17" stroke="rgba(255,255,255,.18)"/>
+    <circle cx="238" cy="50" r="9" fill="#1E1A17" stroke="rgba(255,255,255,.18)"/>
+    <g transform="translate(176 74) rotate(-12)">
+      <rect width="26" height="26" rx="5" fill="#FBFAF8"/>
+      <circle cx="7" cy="7" r="2.4" fill="#24201C"/><circle cx="19" cy="19" r="2.4" fill="#24201C"/><circle cx="13" cy="13" r="2.4" fill="#24201C"/>
+    </g>
+    <g transform="translate(206 84) rotate(9)">
+      <rect width="26" height="26" rx="5" fill="#FBFAF8"/>
+      <circle cx="7" cy="7" r="2.4" fill="#24201C"/><circle cx="19" cy="7" r="2.4" fill="#24201C"/><circle cx="7" cy="19" r="2.4" fill="#24201C"/><circle cx="19" cy="19" r="2.4" fill="#24201C"/>
+    </g>
+  </svg>
+</template>
+
+<!-- Bild für die Wetter-Kachel: Temperaturkurve, Sonne, Niederschlagsbalken -->
+<template id="art-wetter">
+  <svg class="art" viewBox="0 0 300 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="128" fill="#14181C"/>
+    <g stroke="#262C32" stroke-width="1"><path d="M0 32H300M0 64H300M0 96H300M60 0V128M120 0V128M180 0V128M240 0V128"/></g>
+    <circle cx="232" cy="34" r="15" fill="#EFC24A"/>
+    <g fill="#6AA8F0"><rect x="38" y="98" width="12" height="18" rx="2"/><rect x="58" y="84" width="12" height="32" rx="2"/><rect x="78" y="70" width="12" height="46" rx="2"/><rect x="98" y="90" width="12" height="26" rx="2"/><rect x="118" y="104" width="12" height="12" rx="2"/></g>
+    <path d="M20 74C50 70 70 40 104 40s50 30 84 34 60-14 92-22" fill="none" stroke="#F0875C" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="104" cy="40" r="4.5" fill="#F0875C" stroke="#14181C" stroke-width="2"/>
+  </svg>
+</template>
+
+<script>
+// Neue Spiele hier eintragen. "sub" ist die Unteradresse: backgammon -> backgammon.<domain>
+const APPS = [
+  { sub: "backgammon", name: "Backgammon", art: "art-backgammon",
+    desc: "Der ewige Punktestand Koni gegen Mondel. Mit Verlauf und Fotoerkennung.", tag: "2 Spieler" },
+  { sub: "wetter", name: "Wetter", art: "art-wetter", list: "tools",
+    desc: "Sechs Tage im Detail: Temperatur, Sonne, Niederschlag und Wind je Stunde.", tag: "Vorhersage" },
+];
+
+// Mit Domain: Link auf die Unteradresse. Im Heimnetz (nuc90 / IP): Link auf /<spiel>/
+const host = location.hostname;
+const lan = !host.includes(".") || /^\d+\.\d+\.\d+\.\d+$/.test(host);
+const link = sub => lan ? `/${sub}/` : `${location.protocol}//${sub}.${host.replace(/^www\./, "")}/`;
+
+const h = new Date().getHours();
+document.getElementById("greet").textContent =
+  h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : h < 22 ? "Guten Abend" : "Gute Nacht";
+
+function boardPoints(svg) {
+  const g = svg.querySelector(".pts");
+  const ns = "http://www.w3.org/2000/svg";
+  const w = 23, left = [8, 31, 54, 77, 100, 123], right = [158, 181, 204, 227, 250, 273];
+  [...left, ...right].forEach((x, i) => {
+    for (const top of [true, false]) {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", top ? `M${x} 0 L${x + w} 0 L${x + w / 2} 54 Z` : `M${x} 128 L${x + w} 128 L${x + w / 2} 74 Z`);
+      p.style.fill = (i + (top ? 0 : 1)) % 2 ? "var(--point-b)" : "var(--point-a)";
+      p.setAttribute("opacity", ".9");
+      g.append(p);
+    }
+  });
+}
+
+const list = document.getElementById("apps");
+for (const a of APPS) {
+  const li = document.createElement("li");
+  const el = document.createElement("a");
+  el.className = "tile";
+  el.href = link(a.sub);
+  if (a.art) {
+    const svg = document.getElementById(a.art).content.firstElementChild.cloneNode(true);
+    if (svg.querySelector(".pts")) boardPoints(svg);
+    el.append(svg);
+  }
+  const body = document.createElement("div");
+  body.className = "body";
+  body.innerHTML = `<span class="name"><span></span><span class="arrow" aria-hidden="true">→</span></span><span class="desc"></span>`;
+  body.querySelector(".name span").textContent = a.name;
+  body.querySelector(".desc").textContent = a.desc;
+  if (a.tag) { const t = document.createElement("span"); t.className = "tag"; t.textContent = a.tag; body.append(t); }
+  el.append(body);
+  li.append(el);
+  (a.list ? document.getElementById(a.list) : list).append(li);
+}
+const soon = document.createElement("li");
+soon.innerHTML = `<div class="tile soon"><span class="plus" aria-hidden="true">+</span><span class="name">Bald mehr</span><span class="desc">Das nächste Spiel ist in Arbeit.</span></div>`;
+list.append(soon);
+</script>
+</body>
+</html>

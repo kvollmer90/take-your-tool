@@ -1,0 +1,12 @@
+# Geheimnisse: Tunnel-Token, API-Schlüssel. Nur auf dem NUC.
+.env
+.env.*
+!.env.example
+
+# Laufende Daten (Datenbank, Uploads). Werden vom nächtlichen Backup gesichert.
+data/
+
+# Sonstiges
+*.log
+.DS_Store
+Thumbs.db

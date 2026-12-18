@@ -1,0 +1,70 @@
+# Caddy verteilt nach Adresse. HTTPS macht Cloudflare, deshalb hier nur http.
+# DOMAIN kommt aus der .env (z. B. take-your-tool.com).
+{
+	auto_https off
+}
+
+(pocketbase_api) {
+	# Daten und Login gehen an PocketBase, die Admin-Oberfläche (/_/) bleibt draußen
+	handle /api/* {
+		reverse_proxy pocketbase:8090
+	}
+	handle /_/* {
+		respond 404
+	}
+}
+
+# Startseite mit allen Spielen: <domain>
+http://{$DOMAIN} {
+	root * /srv/start
+	file_server
+}
+
+http://www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# Backgammon: backgammon.<domain>
+http://backgammon.{$DOMAIN} {
+	import pocketbase_api
+	handle {
+		root * /srv/backgammon
+		file_server
+	}
+}
+
+# Wetter: wetter.<domain> (nur Dateien, die Daten holt der Browser direkt bei Open-Meteo)
+http://wetter.{$DOMAIN} {
+	root * /srv/wetter
+	file_server
+}
+
+# Heimnetz ohne Domain (http://nuc90 oder IP): Startseite unter /, Spiele unter /<spiel>/
+:80 {
+	import pocketbase_api
+	redir /backgammon /backgammon/
+	handle_path /backgammon/* {
+		root * /srv/backgammon
+		file_server
+	}
+	redir /wetter /wetter/
+	handle_path /wetter/* {
+		root * /srv/wetter
+		file_server
+	}
+	handle {
+		root * /srv/start
+		file_server
+	}
+}
+
+# Neues Spiel xyz: Ordner sites/xyz anlegen, dann diesen Block kopieren,
+# im :80-Block ein handle_path /xyz/* ergänzen, in sites/start/index.html eine Kachel
+# eintragen und im Cloudflare Tunnel xyz.<domain> -> http://caddy:80 hinzufügen.
+# http://xyz.{$DOMAIN} {
+# 	import pocketbase_api
+# 	handle {
+# 		root * /srv/xyz
+# 		file_server
+# 	}
+# }
