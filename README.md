@@ -221,3 +221,15 @@ Später wird dieser Endpunkt durch das lokale OpenCV-Skript ersetzt. Die Seite m
 - Neue Spiele: Zeit, Urheber und die Punkte für Koni/Mondel setzt der Server, nicht das Handy.
 - Löschen: nur das zuletzt eingetragene Spiel, nie eines aus der alten App.
 - Ändern: nur über die Admin-Oberfläche.
+
+## 7. Aktualisieren über GitHub
+
+Der Code liegt im privaten Repo `kvollmer90/take-your-tool`. `.env` und `data/` sind ausgeschlossen und bleiben nur auf dem NUC.
+
+Neuen Stand einspielen (auf dem NUC):
+
+```bash
+/opt/homeserver/scripts/update.sh
+```
+
+Das holt die Änderungen (`git pull`) und startet die Dienste neu. Auf einen älteren Stand zurück: `git log --oneline`, dann `git checkout <kürzel> -- .` und das Skript erneut starten.
