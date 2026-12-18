@@ -1,6 +1,10 @@
 {
 "cat": "Essen & Trinken",
 "q": [
+["Woher stammt die Kartoffel ursprünglich?", "Aus den Anden in Südamerika", "Aus Irland", "Aus Nordamerika", "Aus China", "In den Anden wird die Kartoffel seit Tausenden Jahren angebaut. Spanier brachten sie im 16. Jahrhundert nach Europa, und in Preußen warb Friedrich der Große im 18. Jahrhundert für den Anbau."],
+["Was ist Umami?", "Der fünfte Grundgeschmack", "Ein japanischer Reiswein", "Eine Sushi-Art", "Eine Algensorte", "Der japanische Chemiker Kikunae Ikeda beschrieb 1908 den herzhaften Geschmack von Glutamat, etwa in Parmesan, Tomaten oder Brühe. Neben süß, sauer, salzig und bitter gilt Umami heute als eigene Geschmacksrichtung."],
+["Welche „Nuss“ ist botanisch gar keine Nuss?", "Erdnuss", "Haselnuss", "Marone", "Buchecker", "Die Erdnuss ist eine Hülsenfrucht und damit mit Erbsen und Bohnen verwandt. Ihre Früchte reifen tatsächlich unter der Erde. Haselnuss, Marone und Buchecker sind dagegen echte Nüsse."],
+["Wie viel Koffein hat ein Espresso im Vergleich zu einer großen Tasse Filterkaffee?", "Meist weniger", "Deutlich mehr", "Etwa doppelt so viel", "Gar keins", "Pro Milliliter ist Espresso zwar viel stärker, aber eine Portion ist sehr klein. Ein Espresso enthält typischerweise etwa 60 bis 80 Milligramm, eine große Tasse Filterkaffee oft über 100."],
 ["Aus welchem Land stammt die Pizza?", "Italien", "Griechenland", "Spanien", "USA"],
 ["Welche Zutat macht Guacamole grün?", "Avocado", "Erbsen", "Spinat", "Limette"],
 ["Aus welcher Frucht wird Wein hergestellt?", "Trauben", "Äpfel", "Kirschen", "Pflaumen"],

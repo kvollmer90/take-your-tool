@@ -1,6 +1,10 @@
 {
 "cat": "Geschichte",
 "q": [
+["An welchem Datum feiert Deutschland den Tag der Deutschen Einheit?", "3. Oktober", "9. November", "17. Juni", "1. Mai", "Am 3. Oktober 1990 trat die DDR der Bundesrepublik bei. Der 9. November, der Tag des Mauerfalls, kam als Feiertag nicht infrage, weil an diesem Datum 1938 auch die Novemberpogrome stattfanden."],
+["Welche Kultur erbaute Machu Picchu?", "Inka", "Maya", "Azteken", "Olmeken", "Die Inka errichteten die Stadt im 15. Jahrhundert hoch in den Anden Perus. Die spanischen Eroberer fanden sie nie, erst 1911 machte der Amerikaner Hiram Bingham sie weltweit bekannt."],
+["Mit welchem Schiff segelten die Pilgerväter 1620 nach Amerika?", "Mayflower", "Santa María", "Endeavour", "Bounty", "Die Mayflower brachte gut 100 Siedler aus England nach Massachusetts. Die Santa María war das Flaggschiff von Kolumbus, mit der Endeavour segelte James Cook, und auf der Bounty kam es zur berühmten Meuterei."],
+["Wer war der erste Präsident der USA?", "George Washington", "Thomas Jefferson", "John Adams", "Abraham Lincoln", "Washington regierte von 1789 bis 1797 und lehnte eine dritte Amtszeit ab. Daraus wurde eine Tradition, die erst Franklin D. Roosevelt brach, seit 1951 sind zwei Amtszeiten auch gesetzlich die Grenze."],
 ["In welchem Jahr fiel die Berliner Mauer?", "1989", "1987", "1990", "1991"],
 ["Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?", "Konrad Adenauer", "Willy Brandt", "Ludwig Erhard", "Helmut Schmidt"],
 ["In welchem Jahr begann der Erste Weltkrieg?", "1914", "1912", "1916", "1918"],
@@ -14,7 +18,6 @@
 ["Wer war der erste Mensch im Weltraum?", "Juri Gagarin", "Neil Armstrong", "Alan Shepard", "Sigmund Jähn"],
 ["In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?", "1949", "1945", "1955", "1961"],
 ["In welchem Jahr wurde die Berliner Mauer gebaut?", "1961", "1949", "1953", "1968"],
-["An welchem Tag ist der Tag der Deutschen Einheit?", "3. Oktober", "9. November", "17. Juni", "1. Mai"],
 ["Wer erfand um 1450 den Buchdruck mit beweglichen Lettern in Europa?", "Johannes Gutenberg", "Albrecht Dürer", "Leonardo da Vinci", "Nikolaus Kopernikus"],
 ["Welcher französische Kaiser verlor 1815 die Schlacht bei Waterloo?", "Napoleon Bonaparte", "Ludwig XIV.", "Ludwig XVI.", "Karl der Große"],
 ["Welches Schiff sank 1912 auf seiner Jungfernfahrt?", "Titanic", "Lusitania", "Bismarck", "Gorch Fock"],
@@ -24,9 +27,7 @@
 ["In welcher Stadt wurde 1919 der Friedensvertrag nach dem Ersten Weltkrieg unterzeichnet?", "Versailles", "Wien", "Potsdam", "Genf"],
 ["Wer war von 1982 bis 1998 deutscher Bundeskanzler?", "Helmut Kohl", "Helmut Schmidt", "Gerhard Schröder", "Willy Brandt"],
 ["In welchem Jahr wurde der Euro als Bargeld eingeführt?", "2002", "1999", "2000", "2005"],
-["Welches Volk baute Machu Picchu?", "Inka", "Maya", "Azteken", "Olmeken"],
 ["In welchem Jahr wurde in Deutschland das Deutsche Kaiserreich gegründet?", "1871", "1848", "1815", "1890"],
-["Wer war der erste Präsident der USA?", "George Washington", "Thomas Jefferson", "Abraham Lincoln", "Benjamin Franklin"],
 ["Welcher US-Präsident wurde 1963 in Dallas erschossen?", "John F. Kennedy", "Abraham Lincoln", "Richard Nixon", "Franklin D. Roosevelt"],
 ["Wer malte die Decke der Sixtinischen Kapelle aus?", "Michelangelo", "Raffael", "Leonardo da Vinci", "Tizian"],
 ["In welchem Jahr erklärten die USA ihre Unabhängigkeit?", "1776", "1492", "1812", "1865"],

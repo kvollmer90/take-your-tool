@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Eine Spalte. Startansicht: Runde starten, offene Runden, Rangliste. Im Spiel: Frage, vier Antworten, Zeitbalken. */
+/* Eine Spalte. Startansicht: Spiel starten, offene Spiele, Rangliste. Im Spiel: wer ist dran, Frage, vier Antworten, Auflösung. */
 :root{
   --bg:#EEEDEA; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#D9D5CF;
   --accent:#B9862F; --accent-soft:rgba(185,134,47,.13); --on-accent:#FBFAF8;
@@ -61,7 +61,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .mode{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:118px}
 .mode b{font-family:var(--display);font-weight:400;font-size:1.3rem;line-height:1.2}
 .mode span{font-size:.86rem;color:var(--muted)}
-.mode.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mode.main{grid-column:1/-1;min-height:104px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .mode.main span{color:inherit;opacity:.85}
 @media (hover:hover){.mode:hover{border-color:var(--accent)} .open:hover{border-color:var(--accent)}}
 .open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -92,7 +92,33 @@ td .x{display:block;font-size:.76rem;color:var(--muted)}
 .recent button:last-child{border-bottom:0}
 .recent .d{color:var(--muted);white-space:nowrap}
 
+.names{display:flex;flex-direction:column;gap:8px}
+.names .n{display:flex;gap:8px;align-items:center}
+.names i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.names input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.names .rm{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:1.1rem}
+
 /* Spiel */
+.band{border-radius:14px;padding:18px 18px 20px;background:var(--pc,var(--accent));color:#fff}
+.band .lbl{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;opacity:.85}
+.band .nm{font-family:var(--display);font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.08;overflow-wrap:anywhere}
+.band.slim{padding:9px 14px;display:flex;align-items:baseline;gap:10px;border-radius:10px}
+.band.slim .nm{font-size:1.15rem}
+.catbig{font-size:clamp(1.7rem,7.5vw,2.4rem);margin:0}
+.know{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.96rem}
+.know b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--pc,var(--muted))}
+.scroll{overflow-x:auto}
+.mx th,.mx td,.mx th:nth-child(2),.mx td:nth-child(2){text-align:center;width:auto;white-space:nowrap;padding:9px 8px}
+.mx th:first-child,.mx td:first-child{text-align:left;white-space:normal;color:var(--fg);padding-left:12px}
+.mx .y{color:var(--ok);font-weight:600} .mx .n{color:var(--err)}
+.mx tfoot td{font-family:var(--mono);font-weight:500;border-top:1px solid var(--line);border-bottom:0}
+.logq{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.logq:last-child{border-bottom:0}
+.logq .m{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.logq .q{font-weight:600}
+.logq .y{color:var(--ok)} .logq .n{color:var(--err)}
+.logq .e{font-size:.88rem;color:var(--muted)}
 .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .qhead .cat{color:var(--accent)}
 .timer{display:flex;align-items:center;gap:12px}
@@ -128,10 +154,11 @@ td .x{display:block;font-size:.76rem;color:var(--muted)}
 .board .p:last-child{border-bottom:0}
 .board .p.me{background:var(--accent-soft)}
 .board .rk{width:1.6em;text-align:center;color:var(--muted);font-family:var(--mono)}
-.board .nm{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm .x{display:block;font-size:.78rem;font-weight:400;color:var(--muted);white-space:normal}
 .board .pl{font-family:var(--mono);font-size:.82rem;color:var(--ok)}
 .board .pl.zero{color:var(--muted)}
-.board .sc{font-family:var(--mono);font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
+.board .sc{font-family:var(--mono);font-variant-numeric:tabular-nums;min-width:2.5ch;text-align:right;font-size:1.05rem}
 .final{text-align:center;padding:8px 0 2px}
 .final .big{font-family:var(--display);font-size:2.6rem;line-height:1.1}
 .sticky{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
@@ -187,6 +214,10 @@ const $=id=>document.getElementById(id);
 const view=$("view");
 const fmt=v=>Number(v||0).toLocaleString("de-DE");
 const LETTER=["A","B","C","D"];
+const PC=["#9A6B1E","#2E6F73","#A8452E","#5557A0","#4A7436","#85497A"]; // Farbe je Platz
+const pc=seat=>"--pc:"+PC[((seat%PC.length)+PC.length)%PC.length];
+const MODE={turns:"Quizabend",live:"Schnellrunde",solo:"Solo"};
+const avgS=(ms,n)=>n?(ms/n/1000).toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"–";
 // kleines DOM-Werkzeug: h("div",{class:"x",onclick:fn},"Text",kind)
 function h(tag,attrs,...kids){
   const el=document.createElement(tag);
@@ -200,30 +231,30 @@ function h(tag,attrs,...kids){
   return el;
 }
 function show(...nodes){view.replaceChildren(...nodes.flat().filter(Boolean));}
-const myId=()=>auth?.record?.id;
 const host=location.hostname;
 const lan=!host.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(host);
 $("backLink").href=lan?"/":`${location.protocol}//${host.split(".").slice(1).join(".")}/`;
 
 // ---------- Zustand ----------
 let HOME=null;                 // Antwort von /api/quiz/home
-let rankMode="";               // "", "live", "solo"
-let setup={mode:"live",cats:[],count:10,secs:20};
+let rankMode="";               // "", "turns", "live", "solo"
+let setup={shared:true,names:[],rounds:13,tsecs:0,cats:[],count:10,secs:20};
 try{Object.assign(setup,JSON.parse(localStorage.getItem("quiz-setup")||"{}"));}catch(e){}
 let cur=null, S=null, offset=0, drawnKey="", tickT=null, pollT=null, busy=false, localPick=null, lastAdvance=0;
+let doneTab="rang", LOG=null;
 const now=()=>Date.now()+offset;
-const RANK={lobby:0,question:1,reveal:2,done:3};
+const RANK={lobby:0,ready:1,question:2,reveal:3,done:4};
 
-// ---------- Navigation über die Adresse (#r=<id>, #neu-live, #neu-solo) ----------
+// ---------- Navigation über die Adresse (#r=<id>, #neu-turns, #neu-live, #neu-solo) ----------
 function go(hash){ if(location.hash===hash||(!hash&&!location.hash)) route(); else location.hash=hash; }
 window.addEventListener("hashchange",route);
 function route(){
   if(!auth?.token) return;
-  const m=location.hash.match(/^#r=([a-z0-9]+)$/i);
+  const m=location.hash.match(/^#r=([a-z0-9]+)$/i), n=location.hash.match(/^#neu-(turns|live|solo)$/);
   stopRound();
   window.scrollTo(0,0);
   if(m) openRound(m[1]);
-  else if(location.hash==="#neu-live"||location.hash==="#neu-solo") showSetup(location.hash==="#neu-solo"?"solo":"live");
+  else if(n) showSetup(n[1]);
   else showHome();
 }
 $("homeLink").addEventListener("click",e=>{e.preventDefault();go("");});
@@ -240,86 +271,125 @@ function drawHome(){
   const total=HOME.cats.reduce((s,c)=>s+c.n,0);
   const open=HOME.open.map(o=>h("button",{class:"open",type:"button",onclick:()=>joinRound(o)},
     h("span",{},
-      h("span",{class:"t"},o.state==="lobby"?null:h("i",{class:"live-dot"}),`Runde von ${o.host_name}`),h("br"),
-      h("span",{class:"small muted"},(o.state==="lobby"?"wartet auf Start":`läuft, Frage ${o.idx+1} von ${o.count}`)+" · "+o.players.join(", "))),
-    h("span",{class:"go"},o.joined?"Weiter →":(o.state==="lobby"?"Mitspielen →":"Einsteigen →"))));
+      h("span",{class:"t"},o.state==="lobby"?null:h("i",{class:"live-dot"}),`${MODE[o.mode]} von ${o.host_name}`),h("br"),
+      h("span",{class:"small muted"},(o.state==="lobby"?"wartet auf Start":"läuft gerade")+" · "+o.players.join(", "))),
+    h("span",{class:"go"},o.joined?"Weiter →":(o.state==="lobby"?"Mitspielen →":(o.mode==="live"?"Einsteigen →":"Zuschauen →")))));
+  const rs=HOME.resume;
   show(
     h("div",{class:"stack"},
-      HOME.resume&&h("button",{class:"btn sec big",type:"button",onclick:()=>go("#r="+HOME.resume.id)},`Solo-Runde fortsetzen (Frage ${HOME.resume.idx+1} von ${HOME.resume.count})`),
+      rs&&h("button",{class:"btn sec big",type:"button",onclick:()=>go("#r="+rs.id)},`${rs.mode==="solo"?"Solo-Runde":"Quizabend"} fortsetzen (Frage ${rs.idx+1} von ${rs.count})`),
       h("div",{class:"modes"},
-        h("button",{class:"mode main",type:"button",onclick:()=>go("#neu-live")},h("b",{},"Quizabend"),h("span",{},"Alle spielen gleichzeitig, jeder am eigenen Handy.")),
-        h("button",{class:"mode",type:"button",onclick:()=>go("#neu-solo")},h("b",{},"Allein spielen"),h("span",{},"Eine Runde für dich, zählt für die Rangliste.")))),
-    open.length?h("section",{},h("h2",{},"Offene Runden"),h("div",{class:"stack"},open)):null,
+        h("button",{class:"mode main",type:"button",onclick:()=>go("#neu-turns")},h("b",{},"Quizabend"),h("span",{},"Reihum: jede Runde eine Kategorie, jeder bekommt seine eigene Frage. An einem Handy oder jeder am eigenen.")),
+        h("button",{class:"mode",type:"button",onclick:()=>go("#neu-live")},h("b",{},"Schnellrunde"),h("span",{},"Alle bekommen gleichzeitig dieselbe Frage.")),
+        h("button",{class:"mode",type:"button",onclick:()=>go("#neu-solo")},h("b",{},"Allein spielen"),h("span",{},"Eine Runde nur für dich.")))),
+    open.length?h("section",{},h("h2",{},"Offene Spiele"),h("div",{class:"stack"},open)):null,
     h("section",{},h("h2",{},"Rangliste"),
       h("div",{class:"stack"},
         h("div",{class:"chips",id:"rankSeg",role:"group","aria-label":"Auswahl der Rangliste"},
-          [["","Alle Runden"],["live","Quizabende"],["solo","Solo"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(rankMode===v),onclick:()=>{rankMode=v;drawHome();loadRanking();}},l))),
+          [["","Alle"],["turns","Quizabend"],["live","Schnellrunde"],["solo","Solo"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(rankMode===v),onclick:()=>{rankMode=v;drawHome();loadRanking();}},l))),
         h("div",{class:"tbl",id:"rank"},h("div",{class:"empty"},"Wird geladen…")))),
-    h("section",{id:"recentBox",hidden:true},h("h2",{},"Letzte Runden"),h("div",{class:"tbl recent",id:"recent"})),
-    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien. Punkte: 500 für die richtige Antwort, dazu bis zu 500 für Tempo.`)
+    h("section",{id:"recentBox",hidden:true},h("h2",{},"Letzte Spiele"),h("div",{class:"tbl recent",id:"recent"})),
+    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien. Jede richtige Antwort zählt einen Punkt.`)
   );
 }
 async function loadRanking(){
   let d; try{ d=await pb("/api/quiz/ranking"+(rankMode?"?mode="+rankMode:"")); }catch(e){ return; }
   const box=$("rank"); if(!box) return;
-  if(!d.rows.length) box.replaceChildren(h("div",{class:"empty"},"Noch keine Runde gespielt. Mach den Anfang."));
+  const mine=String(d.me||"").toLowerCase();
+  if(!d.rows.length) box.replaceChildren(h("div",{class:"empty"},"Noch nichts gespielt. Mach den Anfang."));
   else box.replaceChildren(h("table",{},
-    h("thead",{},h("tr",{},h("th",{},"#"),h("th",{},"Name"),h("th",{},"Punkte"),h("th",{title:"Punkte je Frage"},"Ø"),h("th",{},"Richtig"))),
-    h("tbody",{},d.rows.map((r,i)=>h("tr",{class:r.user===myId()?"me":null},
+    h("thead",{},h("tr",{},h("th",{},"#"),h("th",{},"Name"),h("th",{},"Punkte"),h("th",{},"Richtig"),h("th",{title:"Antwortzeit im Schnitt"},"Ø Zeit"))),
+    h("tbody",{},d.rows.map((r,i)=>h("tr",{class:r.name.toLowerCase()===mine?"me":null},
       h("td",{},i+1),
-      h("td",{},r.name,h("span",{class:"x"},`${r.rounds} ${r.rounds===1?"Runde":"Runden"}`+(r.wins?` · ${r.wins} ${r.wins===1?"Sieg":"Siege"}`:""))),
+      h("td",{},r.name,h("span",{class:"x"},`${r.rounds} ${r.rounds===1?"Spiel":"Spiele"}`+(r.wins?` · ${r.wins} ${r.wins===1?"Sieg":"Siege"}`:""))),
       h("td",{class:"num"},fmt(r.score)),
-      h("td",{class:"num"},fmt(Math.round(r.score/Math.max(1,r.asked)))),
-      h("td",{class:"num"},Math.round(100*r.hits/Math.max(1,r.asked))+" %"))))));
+      h("td",{class:"num"},Math.round(100*r.score/Math.max(1,r.asked))+" %"),
+      h("td",{class:"num"},avgS(r.ms,r.asked)))))));
   const rb=$("recentBox"); rb.hidden=!d.recent.length;
   $("recent").replaceChildren(...d.recent.map(r=>h("button",{type:"button",onclick:()=>go("#r="+r.id)},
-    h("span",{},r.mode==="live"?r.players.map(p=>`${p.won?"★ ":""}${p.name} ${fmt(p.score)}`).join(" · "):`${r.players[0]?.name||r.host_name} ${fmt(r.players[0]?.score)} (Solo)`),
+    h("span",{},r.mode==="solo"?`${r.players[0]?.name||r.host_name} ${r.players[0]?.score||0} von ${r.players[0]?.asked||0} (Solo)`:r.players.map(p=>`${p.won?"★ ":""}${p.name} ${p.score}`).join(" · ")),
     h("span",{class:"d"},new Date(r.ended).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})))));
 }
 async function joinRound(o){
-  try{ if(!o.joined) await pb(`/api/quiz/rounds/${o.id}/join`,{method:"POST"}); go("#r="+o.id); }
+  try{ if(!o.joined&&(o.state==="lobby"||o.mode==="live")) await pb(`/api/quiz/rounds/${o.id}/join`,{method:"POST"}); go("#r="+o.id); }
   catch(e){ HOME=null; showHome(); }
 }
 
-// ---------- Neue Runde ----------
+// ---------- Neues Spiel ----------
 function showSetup(mode){
-  setup.mode=mode;
-  if(!HOME){ pb("/api/quiz/home").then(d=>{HOME=d;if(location.hash.startsWith("#neu-"))showSetup(mode);}).catch(()=>{}); show(h("p",{class:"muted"},"Wird geladen…")); return; }
-  const names=HOME.cats.map(c=>c.name);
-  setup.cats=setup.cats.filter(c=>names.includes(c));
+  if(!HOME){ pb("/api/quiz/home").then(d=>{HOME=d;if(location.hash==="#neu-"+mode)showSetup(mode);}).catch(()=>{}); show(h("p",{class:"muted"},"Wird geladen…")); return; }
+  const turns=mode==="turns", shared=turns&&setup.shared;
+  HOME.cats.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  const catNames=HOME.cats.map(c=>c.name);
+  setup.cats=setup.cats.filter(c=>catNames.includes(c));
+  if(!Array.isArray(setup.names)||setup.names.length<2) setup.names=[HOME.me,""];
+  if(!turns&&mode==="live"&&!setup.secs) setup.secs=20;
   const all=!setup.cats.length;
   const press=(on)=>String(!!on);
-  const seg=(key,vals,unit)=>h("div",{class:"chips"},vals.map(v=>h("button",{type:"button","aria-pressed":press(setup[key]===v),onclick:()=>{setup[key]=v;showSetup(mode);}},`${v}${unit}`)));
+  const redraw=()=>showSetup(mode);
+  const seg=(key,vals,label)=>h("div",{class:"chips"},vals.map(v=>h("button",{type:"button","aria-pressed":press(setup[key]===v),onclick:()=>{setup[key]=v;redraw();}},label(v))));
+  const secLabel=v=>v?`${v} s`:"Ohne";
   const status=h("p",{class:"status err",role:"status"});
   const startBtn=h("button",{class:"btn big",type:"button",onclick:async()=>{
-    startBtn.disabled=true; status.textContent="";
-    try{localStorage.setItem("quiz-setup",JSON.stringify({cats:setup.cats,count:setup.count,secs:setup.secs}));}catch(e){}
-    try{ const st=await pb("/api/quiz/rounds",{json:setup}); S=st; offset=st.now-Date.now(); go("#r="+st.round.id); }
+    status.textContent="";
+    const names=setup.names.map(n=>n.trim()).filter(Boolean);
+    if(shared&&names.length<2){ status.textContent="Bitte mindestens zwei Namen eintragen."; return; }
+    startBtn.disabled=true;
+    try{localStorage.setItem("quiz-setup",JSON.stringify(setup));}catch(e){}
+    const body=turns?{mode,shared,names,rounds:setup.rounds,secs:setup.tsecs,cats:setup.cats}:{mode,count:setup.count,secs:setup.secs,cats:setup.cats};
+    try{ const st=await pb("/api/quiz/rounds",{json:body}); S=st; offset=st.now-Date.now(); go("#r="+st.round.id); }
     catch(e){ status.textContent=e.message||"Das hat nicht geklappt."; startBtn.disabled=false; }
-  }},mode==="solo"?"Los geht's":"Runde eröffnen");
+  }},mode==="solo"||shared?"Los geht's":"Spiel eröffnen");
+  const intro={
+    turns:"Jede Runde hat eine Kategorie. Reihum bekommt jeder daraus seine eigene Frage. Für jede richtige Antwort gibt es einen Punkt.",
+    live:"Alle bekommen gleichzeitig dieselbe Frage, jeder am eigenen Handy. Du bist Gastgeber und startest, sobald alle da sind.",
+    solo:"Du spielst für dich. Das Ergebnis zählt für die Rangliste."}[mode];
+  const nameRows=shared?h("div",{class:"field"},h("span",{class:"flbl"},"Wer spielt mit?"),
+    h("div",{class:"names"},
+      setup.names.map((n,i)=>h("div",{class:"n"},h("i",{style:pc(i)}),
+        h("input",{type:"text",value:n,maxlength:24,placeholder:`Name ${i+1}`,list:"knownNames",autocomplete:"off","aria-label":`Name ${i+1}`,oninput:e=>{setup.names[i]=e.target.value;}}),
+        setup.names.length>2?h("button",{class:"rm",type:"button","aria-label":"Entfernen",onclick:()=>{setup.names.splice(i,1);redraw();}},"×"):null)),
+      h("datalist",{id:"knownNames"},(HOME.names||[]).map(n=>h("option",{value:n}))),
+      setup.names.length<HOME.maxSeats?h("button",{class:"btn sec slim",type:"button",onclick:()=>{setup.names.push("");redraw();const ins=view.querySelectorAll(".names input");ins[ins.length-1]?.focus();}},"+ Person"):null)):null;
   show(
-    h("div",{},h("h2",{},mode==="solo"?"Allein spielen":"Quizabend"),
-      h("p",{class:"muted small"},mode==="solo"?"Du spielst für dich. Die Punkte zählen für die Rangliste.":"Du bist Gastgeber. Deine Freunde öffnen das Quiz und tippen auf deine Runde. Du startest, sobald alle da sind.")),
+    h("div",{},h("h2",{},mode==="solo"?"Allein spielen":MODE[mode]),h("p",{class:"muted small"},intro)),
     h("div",{class:"card stack"},
+      turns?h("div",{class:"field"},h("span",{class:"flbl"},"Wie spielt ihr?"),
+        h("div",{class:"chips"},
+          h("button",{type:"button","aria-pressed":press(setup.shared),onclick:()=>{setup.shared=true;redraw();}},"Ein Handy geht reihum"),
+          h("button",{type:"button","aria-pressed":press(!setup.shared),onclick:()=>{setup.shared=false;redraw();}},"Jeder am eigenen Handy")),
+        !shared?h("p",{class:"small muted"},"Deine Freunde öffnen das Quiz und tippen unter „Offene Spiele“ auf deinen Quizabend."):null):null,
+      nameRows,
+      turns?h("div",{class:"field"},h("span",{class:"flbl"},"Runden"),seg("rounds",HOME.rounds,v=>v)):null,
       h("div",{class:"field"},h("span",{class:"flbl"},"Kategorien"),
         h("div",{class:"chips"},
-          h("button",{type:"button","aria-pressed":press(all),onclick:()=>{setup.cats=[];showSetup(mode);}},"Alle"),
+          h("button",{type:"button","aria-pressed":press(all),onclick:()=>{setup.cats=[];redraw();}},"Alle"),
           HOME.cats.map(c=>h("button",{type:"button","aria-pressed":press(setup.cats.includes(c.name)),onclick:()=>{
-            setup.cats=setup.cats.includes(c.name)?setup.cats.filter(x=>x!==c.name):[...setup.cats,c.name]; showSetup(mode);}},c.name,h("span",{class:"n"},c.n))))),
-      h("div",{class:"field"},h("span",{class:"flbl"},"Anzahl Fragen"),seg("count",HOME.counts,"")),
-      h("div",{class:"field"},h("span",{class:"flbl"},"Zeit je Frage"),seg("secs",HOME.secs," s"))),
+            setup.cats=setup.cats.includes(c.name)?setup.cats.filter(x=>x!==c.name):[...setup.cats,c.name]; redraw();}},c.name,h("span",{class:"n"},c.n)))),
+        turns&&!all&&setup.cats.length<setup.rounds?h("p",{class:"small muted"},`Mit ${setup.cats.length} ${setup.cats.length===1?"Kategorie":"Kategorien"} werden es ${setup.cats.length} ${setup.cats.length===1?"Runde":"Runden"}.`):null),
+      turns?null:h("div",{class:"field"},h("span",{class:"flbl"},"Anzahl Fragen"),seg("count",HOME.counts,v=>v)),
+      h("div",{class:"field"},h("span",{class:"flbl"},"Zeit je Frage"),seg(turns?"tsecs":"secs",HOME.secs.filter(v=>v||mode!=="live"),secLabel))),
     h("div",{class:"stack"},startBtn,status,h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück"))
   );
 }
 
-// ---------- Runde ----------
-function stopRound(){ cur=null; S=null; drawnKey=""; clearInterval(tickT); clearInterval(pollT); tickT=pollT=null; }
+// ---------- Spiel ----------
+// Bildschirm bleibt an, solange ein Spiel offen ist (wo der Browser das kann)
+let wl=null;
+async function keepAwake(on){
+  try{
+    if(on){ if(!wl&&navigator.wakeLock&&!document.hidden){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{wl=null;}); } }
+    else if(wl){ const w=wl; wl=null; await w.release(); }
+  }catch(e){}
+}
+function stopRound(){ cur=null; S=null; drawnKey=""; clearInterval(tickT); clearInterval(pollT); tickT=pollT=null; keepAwake(false); }
 async function openRound(id){
   const keep=S&&S.round.id===id?S:null;
   cur=id; drawnKey="";
   if(keep){S=keep;drawRound();} else show(h("p",{class:"muted"},"Wird geladen…"));
   await refresh();
   if(cur!==id) return;
+  keepAwake(true);
   tickT=setInterval(tick,200);
   pollT=setInterval(()=>{ if(S&&S.round.state!=="done"&&!document.hidden) refresh(); },2500);
 }
@@ -340,140 +410,225 @@ function apply(st){
 async function act(path,json){
   if(busy) return; busy=true;
   try{ const st=await pb(`/api/quiz/rounds/${cur}/${path}`,{json:json||{}}); if(st.gone){HOME=null;go("");} else apply(st); }
-  catch(e){ const s=$("rStatus"); if(s) s.textContent=e.message||"Das hat nicht geklappt."; await refresh(); }
+  catch(e){ const s=$("rStatus"); if(s){s.textContent=e.message||"Das hat nicht geklappt.";s.className="status err";} await refresh(); }
   finally{ busy=false; }
 }
-const me=()=>S.players.find(p=>p.user===S.me.id);
+const bySeat=s=>S.players.find(p=>p.seat===s);
+const me=()=>bySeat(S.me.seat);                       // an einem gemeinsamen Handy: wer gerade dran ist
 const isHost=()=>S.round.host===S.me.id;
+const isTurns=()=>S.round.mode==="turns";
+const myTurn=()=>isTurns()&&!!S.round.turn&&S.me.seat===S.round.turn.seat;
+const canAnswer=()=>S.me.seat>=0&&(!isTurns()||myTurn());
+const mark=p=>!S.round.shared&&p.seat===S.me.seat;      // eigene Zeile hervorheben
 
 function drawRound(){
   const r=S.round, key=r.id+":"+r.state+":"+r.idx;
   if(key!==drawnKey){
     drawnKey=key; localPick=null;
     if(r.state==="lobby") drawLobby();
+    else if(r.state==="ready") drawReady();
     else if(r.state==="question") drawQuestion();
     else if(r.state==="reveal") drawReveal();
-    else drawDone();
+    else { doneTab="rang"; drawDone(); }
     window.scrollTo(0,0);
   }
   update();
 }
 function pills(showAnswered){
-  return S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,"de")).map(p=>
+  return S.players.map(p=>
     h("span",{class:"pill"+(showAnswered&&p.answered?" on":"")+(!showAnswered&&p.user===S.round.host?" host":"")},(showAnswered&&p.answered?"✓ ":"")+p.name));
 }
 function qHead(){
-  const r=S.round;
+  const r=S.round, t=r.turn;
+  if(isTurns()&&t) return h("div",{class:"qhead"},h("span",{class:"cat"},t.cat),h("span",{},`Runde ${t.r+1} von ${t.rounds} · Frage ${t.k+1} von ${t.n}`));
   return h("div",{class:"qhead"},h("span",{class:"cat"},r.q?.cat||""),h("span",{},`Frage ${r.idx+1} von ${r.count}`));
 }
 function joinBar(){
-  return S.round.mode==="live"&&!me()&&S.round.state!=="done"
-    ? h("div",{class:"card row"},h("span",{class:"grow"},"Du schaust nur zu."),h("button",{class:"btn slim",type:"button",onclick:()=>act("join")},"Mitspielen")) : null;
+  const r=S.round;
+  const can=!r.shared&&S.me.seat<0&&r.state!=="done"&&(r.mode==="live"||(isTurns()&&r.state==="lobby"));
+  return can? h("div",{class:"card row"},h("span",{class:"grow"},"Du schaust nur zu."),h("button",{class:"btn slim",type:"button",onclick:()=>act("join")},"Mitspielen")) : null;
 }
+const timeText=r=>r.secs?`${r.secs} Sekunden je Frage`:"ohne Zeit";
+function endLink(label){ return isHost()?h("button",{class:"link",type:"button",onclick:confirmEnd,"data-label":label||"Spiel beenden"},label||"Spiel beenden"):null; }
 
 function drawLobby(){
-  const r=S.round;
+  const r=S.round, t=isTurns();
   show(
-    h("div",{},h("h2",{},"Quizabend"),h("p",{class:"qtext"},`Runde von ${r.host_name}`),
-      h("p",{class:"muted small"},`${r.count} Fragen · ${r.secs} Sekunden je Frage · ${r.cats.length?r.cats.join(", "):"alle Kategorien"}`)),
+    h("div",{},h("h2",{},MODE[r.mode]),h("p",{class:"qtext"},`${MODE[r.mode]} von ${r.host_name}`),
+      h("p",{class:"muted small"},`${t?r.rounds+" Runden, je Runde eine Kategorie":r.count+" Fragen"} · ${timeText(r)} · ${r.cats.length?r.cats.join(", "):"alle Kategorien"}`)),
     joinBar(),
     h("section",{},h("h2",{id:"lobbyCount"}),h("div",{class:"who-ans",id:"pills"})),
     h("div",{class:"stack"},
-      isHost()?h("button",{class:"btn big",type:"button",onclick:()=>act("start")},"Quiz starten")
+      isHost()?h("button",{class:"btn big",type:"button",id:"startBtn",onclick:()=>act("start")},"Quiz starten")
               :h("p",{class:"muted"},`${r.host_name} startet, sobald alle da sind.`),
-      isHost()&&h("p",{class:"small muted"},"Deine Freunde öffnen das Quiz und tippen unter „Offene Runden“ auf deine Runde."),
+      isHost()&&h("p",{class:"small muted"},"Deine Freunde öffnen das Quiz und tippen unter „Offene Spiele“ auf dein Spiel."+(t?" Nach dem Start kann niemand mehr einsteigen.":"")),
       h("p",{class:"status err",id:"rStatus",role:"status"}),
-      isHost()?h("button",{class:"link",type:"button",onclick:()=>act("end")},"Runde absagen"):h("button",{class:"link",type:"button",onclick:()=>go("")},"Zur Übersicht"))
+      isHost()?h("button",{class:"link",type:"button",onclick:()=>act("end")},"Spiel absagen"):h("button",{class:"link",type:"button",onclick:()=>go("")},"Zur Übersicht"))
+  );
+}
+
+// Quizabend: wer ist dran? Die Frage kommt erst auf Knopfdruck.
+function drawReady(){
+  const r=S.round, t=r.turn, mine=myTurn();
+  const showQ=()=>act("advance",{idx:r.idx,state:"ready"});
+  show(
+    h("div",{class:"qhead"},h("span",{},`Runde ${t.r+1} von ${t.rounds}`),h("span",{},`Frage ${t.k+1} von ${t.n}`)),
+    h("div",{},h("span",{class:"flbl"},"Kategorie"),h("p",{class:"qtext catbig"},t.cat)),
+    h("div",{class:"band",style:pc(t.seat)},h("div",{class:"lbl"},r.shared?"Handy an":(mine?"Du bist dran":"Jetzt dran")),h("div",{class:"nm"},t.name)),
+    h("div",{class:"stack"},
+      mine?h("button",{class:"btn big",type:"button",id:"nextBtn",onclick:showQ},"Frage zeigen")
+          :h("p",{class:"muted"},`${t.name} deckt gleich die Frage auf…`),
+      !mine&&isHost()?h("button",{class:"link",type:"button",onclick:showQ},`Frage für ${t.name} aufdecken`):null,
+      h("p",{class:"status err",id:"rStatus",role:"status"})),
+    h("section",{},h("h2",{},"Stand"),board()),
+    h("div",{class:"grow"}),
+    endLink()
   );
 }
 
 function drawQuestion(){
-  const r=S.round, q=r.q;
+  const r=S.round, q=r.q, t=r.turn;
   show(
     qHead(),
-    h("div",{class:"timer"},h("div",{class:"bar",id:"bar"},h("i",{})),h("span",{class:"secs",id:"secs"})),
+    isTurns()&&t?h("div",{class:"band slim",style:pc(t.seat)},h("span",{class:"lbl"},myTurn()&&!r.shared?"Deine Frage":"Frage für"),h("span",{class:"nm"},t.name)):null,
+    r.q_ends?h("div",{class:"timer"},h("div",{class:"bar",id:"bar"},h("i",{})),h("span",{class:"secs",id:"secs"})):null,
     h("p",{class:"qtext"},q.text),
     joinBar(),
     h("div",{class:"answers",id:"answers"},q.answers.map((a,i)=>h("button",{class:"ans",type:"button","data-i":i,onclick:()=>pick(i)},h("span",{class:"l"},LETTER[i]),h("span",{class:"a"},a)))),
     h("p",{class:"status",id:"rStatus",role:"status"}),
     r.mode==="live"?h("div",{class:"who-ans",id:"pills"}):null,
     h("div",{class:"grow"}),
-    isHost()?h("button",{class:"link",type:"button",id:"endBtn",onclick:confirmEnd},"Runde beenden"):null
+    isTurns()&&isHost()&&!myTurn()?h("button",{class:"link",type:"button",onclick:()=>act("advance",{idx:r.idx,state:"question",force:true})},`Auflösen (falls ${t.name} weg ist)`):null,
+    endLink()
   );
   tick();
 }
 async function pick(i){
-  if(!me()||localPick!=null||S.me.choice!=null||S.round.state!=="question") return;
+  if(!canAnswer()||localPick!=null||S.me.choice!=null||S.round.state!=="question") return;
   localPick=i; update();
   const idx=S.round.idx;
+  const say=t=>{ const s=$("rStatus"); if(s){s.textContent=t;s.className="status err";} };
   try{ apply(await pb(`/api/quiz/rounds/${cur}/answer`,{json:{idx,choice:i}})); }
   catch(e){
     if(!S||S.round.idx!==idx) return;
-    if(e.status===400){ await refresh(); if(S&&S.round.state==="question"&&S.round.idx===idx&&S.me.choice==null){ localPick=null; update(); const s=$("rStatus"); if(s){s.textContent=e.message;s.className="status err";} } }
-    else { localPick=null; update(); const s=$("rStatus"); if(s){s.textContent="Keine Verbindung. Tipp noch einmal.";s.className="status err";} }
+    if(e.status===400){ await refresh(); if(S&&S.round.state==="question"&&S.round.idx===idx&&S.me.choice==null){ localPick=null; update(); say(e.message); } }
+    else { localPick=null; update(); say("Keine Verbindung. Tipp noch einmal."); }
   }
 }
 
 function drawReveal(){
-  const r=S.round, q=r.q, p=me(), mine=S.me.choice;
-  const good=p&&mine===q.correct;
+  const r=S.round, q=r.q, t=isTurns()?r.turn:null;
+  const p=t?bySeat(t.seat):me();                 // wessen Antwort wird gezeigt
+  const mine=t?(p&&p.pick>=0?p.pick:null):S.me.choice;
+  const good=!!p&&mine===q.correct;
   const last=r.idx+1>=r.count;
+  const other=t&&(r.shared||!myTurn());          // jemand anderes hat geantwortet (oder gemeinsames Handy)
+  let verdict=null;
+  if(p) verdict=good?(other?`Richtig, ${p.name}!`:"Richtig! +1 Punkt")
+    :(mine==null?(other?`Keine Antwort von ${p.name}.`:(r.q_ends?"Zeit abgelaufen.":"Keine Antwort.")):(other?`Leider falsch, ${p.name}.`:"Leider falsch."));
+  const canNext=isHost()||myTurn();
   show(
     qHead(),
     h("p",{class:"qtext"},q.text),
     h("div",{class:"answers"},q.answers.map((a,i)=>h("button",{class:"ans"+(i===q.correct?" right":(i===mine?" wrong":" dim")),type:"button",disabled:true},
       h("span",{class:"l"},i===q.correct?"✓":LETTER[i]),h("span",{class:"a"},a),
       r.mode==="live"&&q.dist?h("span",{class:"c"},q.dist[i]?`${q.dist[i]}×`:""):null))),
-    p?h("p",{class:"verdict "+(good?"good":"bad")},good?`Richtig! +${fmt(p.last)} Punkte`:(mine==null?"Zeit abgelaufen.":"Leider falsch.")):null,
-    r.mode==="live"?h("section",{},h("h2",{},"Zwischenstand"),board()):h("p",{class:"muted"},`Dein Stand: ${fmt(p?.score)} Punkte · ${p?.hits||0} von ${r.idx+1} richtig`),
+    verdict?h("p",{class:"verdict "+(good?"good":"bad")},verdict):null,
+    q.ex?h("div",{class:"know"},h("b",{},"Gut zu wissen"),q.ex):null,
     h("div",{class:"stack sticky"},
-      h("button",{class:"btn big",type:"button",id:"nextBtn",hidden:!isHost(),onclick:()=>act("advance",{idx:r.idx,state:"reveal"})},last?"Ergebnis zeigen":"Nächste Frage"),
-      isHost()?null:h("p",{class:"muted",id:"waitMsg"},`${r.host_name} schaltet gleich weiter…`)),
+      h("button",{class:"btn big",type:"button",id:"nextBtn",hidden:!canNext,onclick:()=>act("advance",{idx:r.idx,state:"reveal"})},last?"Ergebnis zeigen":(t?"Weiter":"Nächste Frage")),
+      canNext?null:h("p",{class:"muted",id:"waitMsg"},`${t&&!r.shared?t.name:r.host_name} schaltet gleich weiter…`)),
     h("p",{class:"status err",id:"rStatus",role:"status"}),
-    isHost()&&!last?h("button",{class:"link",type:"button",onclick:confirmEnd},"Runde beenden"):null
+    r.mode==="solo"?h("p",{class:"muted"},`Dein Stand: ${p?.score||0} von ${p?.asked||0} richtig`):h("section",{},h("h2",{},"Stand"),board()),
+    last?null:endLink()
   );
 }
 function board(final){
-  const ps=S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"de"));
+  const r=S.round, turnSeat=isTurns()&&r.state==="reveal"&&r.turn?r.turn.seat:-1;
+  const ps=S.players.slice().sort((a,b)=>b.score-a.score||(final?a.ms/Math.max(1,a.asked)-b.ms/Math.max(1,b.asked):0)||a.seat-b.seat);
   let rank=0, prev=null;
   return h("div",{class:"tbl board"},ps.map((p,i)=>{
     if(p.score!==prev){rank=i+1;prev=p.score;}
-    return h("div",{class:"p"+(p.user===S.me.id?" me":"")},
+    let plus=null;
+    if(!final&&r.state==="reveal"&&(!isTurns()||p.seat===turnSeat)) plus=p.last?h("span",{class:"pl"},"+1"):(p.pick<0?h("span",{class:"pl zero"},"keine Antwort"):null);
+    return h("div",{class:"p"+(mark(p)?" me":"")},
       h("span",{class:"rk"},final&&p.won?"★":rank),
-      h("span",{class:"nm"},p.name),
-      final?h("span",{class:"pl zero"},`${p.hits}/${p.asked}`):h("span",{class:"pl"+(p.last?"":" zero")},p.last?`+${fmt(p.last)}`:(p.pick<0?"–":"0")),
-      h("span",{class:"sc"},fmt(p.score)));
+      h("i",{class:"dot",style:pc(p.seat)}),
+      h("span",{class:"nm"},p.name,final?h("span",{class:"x"},`${p.score} von ${p.asked} richtig, im Schnitt ${avgS(p.ms,p.asked)}`):null),
+      plus,
+      h("span",{class:"sc"},final?p.score:`${p.score}`));
   }));
 }
 
 function drawDone(){
-  const r=S.round, p=me(), ps=S.players;
+  const r=S.round, ps=S.players;
   const winners=ps.filter(x=>x.won).map(x=>x.name);
   const asked=Math.max(0,...ps.map(x=>x.asked));
   let head;
   if(r.mode==="solo"){
-    const o=ps[0]||{score:0,hits:0,asked:0,name:r.host_name};
-    head=h("div",{class:"final"},h("h2",{},o.user===S.me.id?"Dein Ergebnis":`Solo-Runde von ${o.name}`),h("div",{class:"big"},fmt(o.score)),
-      h("p",{class:"muted"},`${o.hits} von ${o.asked} richtig`));
+    const o=ps[0]||{score:0,asked:0,ms:0,name:r.host_name};
+    head=h("div",{class:"final"},h("h2",{},o.user===S.me.id?"Dein Ergebnis":`Solo-Runde von ${o.name}`),h("div",{class:"big"},`${o.score} von ${o.asked}`),
+      h("p",{class:"muted"},`richtig, im Schnitt ${avgS(o.ms,o.asked)} je Frage`));
   }else{
-    head=h("div",{class:"final"},h("h2",{},"Endstand"),h("div",{class:"big"},winners.length?(winners.length>1?"Unentschieden":`${winners[0]} gewinnt`):"Runde beendet"),
-      h("p",{class:"muted"},winners.length>1?winners.join(" und ")+" liegen gleichauf":`${asked} ${asked===1?"Frage":"Fragen"} gespielt`));
+    head=h("div",{class:"final"},h("h2",{},"Endstand"),h("div",{class:"big"},winners.length?(winners.length>1?"Unentschieden":`${winners[0]} gewinnt`):"Spiel beendet"),
+      h("p",{class:"muted"},winners.length>1?winners.join(" und ")+" liegen gleichauf":(isTurns()?`${r.rounds} ${r.rounds===1?"Runde":"Runden"} gespielt`:`${asked} ${asked===1?"Frage":"Fragen"} gespielt`)));
   }
   show(
     head,
-    r.mode==="live"?board(true):null,
+    h("div",{class:"chips",id:"doneTabs",role:"group","aria-label":"Auswertung"}),
+    h("div",{id:"doneBody"}),
     h("div",{class:"stack"},
-      h("button",{class:"btn big",type:"button",onclick:()=>go(r.mode==="solo"?"#neu-solo":"#neu-live")},r.mode==="solo"?"Noch eine Runde":"Neue Runde eröffnen"),
+      h("button",{class:"btn big",type:"button",onclick:()=>go("#neu-"+r.mode)},r.mode==="solo"?"Noch eine Runde":"Neues Spiel"),
       h("button",{class:"btn sec big",type:"button",onclick:()=>{HOME=null;go("");}},"Zur Übersicht"))
   );
+  drawDoneBody();
+  if(!LOG||LOG.id!==r.id){
+    LOG=null;
+    pb(`/api/quiz/rounds/${r.id}/log`).then(d=>{ if(cur===r.id){ LOG={id:r.id,entries:d.entries}; drawDoneBody(); } }).catch(()=>{});
+  }
+}
+function drawDoneBody(){
+  const tabs=$("doneTabs"), body=$("doneBody"); if(!tabs||!body) return;
+  const r=S.round, solo=r.mode==="solo";
+  const list=solo?[]:[["rang","Rangliste"],["matrix","Übersicht"],["log","Alle Fragen"]];
+  if(solo) doneTab="log";
+  tabs.hidden=solo;
+  tabs.replaceChildren(...list.map(([v,l])=>h("button",{type:"button","aria-pressed":String(doneTab===v),onclick:()=>{doneTab=v;drawDoneBody();}},l)));
+  const E=LOG&&LOG.id===r.id?LOG.entries:null;
+  const wait=()=>h("div",{class:"tbl"},h("div",{class:"empty"},"Wird geladen…"));
+  if(doneTab==="rang"){ body.replaceChildren(board(true)); return; }
+  if(!E){ body.replaceChildren(wait()); return; }
+  if(doneTab==="matrix"){
+    // Zeilen: beim Quizabend die Kategorien, sonst die Fragen. Spalten: die Spieler.
+    const rows=[], seen={};
+    for(const e of E){ const k=isTurns()?e.cat:e.idx; if(!(k in seen)){ seen[k]=rows.length; rows.push({label:isTurns()?e.cat:`${e.idx+1}. ${e.cat}`,c:{}}); } rows[seen[k]].c[e.seat]=e; }
+    const ps=S.players;
+    body.replaceChildren(h("div",{class:"tbl scroll"},h("table",{class:"mx"},
+      h("thead",{},h("tr",{},h("th",{},isTurns()?"Kategorie":"Frage"),ps.map(p=>h("th",{},p.name)))),
+      h("tbody",{},rows.map(row=>h("tr",{},h("td",{},row.label),ps.map(p=>{ const e=row.c[p.seat];
+        return h("td",{class:e?(e.ok?"y":"n"):null,title:e?e.q:null},e?(e.ok?"✓":"✗"):"·"); })))),
+      h("tfoot",{},h("tr",{},h("td",{},"Punkte"),ps.map(p=>h("td",{},p.score)))))));
+    return;
+  }
+  // Alle Fragen der Reihe nach, mit Antworten und Erklärung
+  const groups=[];
+  for(const e of E){ let g=groups[groups.length-1]; if(!g||g.idx!==e.idx){ g={idx:e.idx,cat:e.cat,q:e.q,correct:e.correct,ex:e.ex,a:[]}; groups.push(g); } g.a.push(e); }
+  body.replaceChildren(h("div",{class:"tbl"},groups.map(g=>h("div",{class:"logq"},
+    h("span",{class:"m"},`${g.idx+1} · ${g.cat}`),
+    h("span",{class:"q"},g.q),
+    h("span",{class:"y"},"✓ "+g.correct),
+    g.a.map(e=>{ const p=bySeat(e.seat), secs=(e.ms/1000).toLocaleString("de-DE",{maximumFractionDigits:1})+" s";
+      return h("span",{class:"small"},h("i",{class:"dot",style:pc(e.seat)+";display:inline-block;margin-right:6px"}),
+        `${p?p.name:"?"}: `,e.ok?h("span",{class:"y"},"richtig"):h("span",{class:"n"},e.picked==null?"keine Antwort":e.picked),` (${secs})`); }),
+    g.ex?h("span",{class:"e"},g.ex):null))));
 }
 
 let endAsk=0;
 function confirmEnd(e){
-  const b=e.currentTarget;
+  const b=e.currentTarget, label=b.dataset.label||"Spiel beenden";
   if(Date.now()-endAsk<4000){ act("end"); return; }
   endAsk=Date.now(); b.textContent="Wirklich beenden? Noch einmal tippen.";
-  setTimeout(()=>{ if(b.isConnected) b.textContent="Runde beenden"; },4000);
+  setTimeout(()=>{ if(b.isConnected) b.textContent=label; },4000);
 }
 
 // Teile, die sich innerhalb einer Ansicht ändern (wer ist da, wer hat geantwortet, eigene Wahl)
@@ -482,33 +637,37 @@ function update(){
   const r=S.round;
   const pl=$("pills"); if(pl) pl.replaceChildren(...pills(r.state==="question"));
   const lc=$("lobbyCount"); if(lc) lc.textContent=`${S.players.length} dabei`;
+  const sb=$("startBtn"); if(sb) sb.disabled=isTurns()&&S.players.length<2;
   if(r.state==="question"){
     const chosen=S.me.choice!=null?S.me.choice:localPick;
-    const can=!!me()&&chosen==null&&now()<r.q_ends+1000;
+    const can=canAnswer()&&chosen==null&&(!r.q_ends||now()<r.q_ends+1000);
     document.querySelectorAll("#answers .ans").forEach(b=>{
       const i=Number(b.dataset.i);
       b.disabled=!can; b.classList.toggle("picked",i===chosen); b.classList.toggle("dim",chosen!=null&&i!==chosen);
     });
     const s=$("rStatus");
-    if(s&&chosen!=null&&!s.classList.contains("err")) s.textContent=r.mode==="live"?"Antwort ist drin. Warte auf die anderen…":"";
+    if(s&&!s.classList.contains("err")){
+      if(chosen!=null) s.textContent=r.mode==="live"?"Antwort ist drin. Warte auf die anderen…":"";
+      else if(isTurns()&&!myTurn()&&r.turn) s.textContent=`${r.turn.name} überlegt…`;
+    }
   }
 }
 // läuft 5x pro Sekunde: Zeitbalken, Auflösen bei Zeitablauf, Weiter-Knopf für Mitspieler
 function tick(){
   if(!S||!cur) return;
   const r=S.round, t=now();
-  if(r.state==="question"){
+  if(r.state==="question"&&r.q_ends){
     const total=Math.max(1,r.q_ends-r.q_start), left=Math.max(0,r.q_ends-t);
     const bar=$("bar"), secs=$("secs");
     if(bar){ bar.firstChild.style.transform=`scaleX(${Math.min(1,left/total)})`; bar.classList.toggle("low",left<5000); }
     if(secs) secs.textContent=Math.ceil(left/1000);
     if(left<=0){
       update();
-      if(me()&&Date.now()-lastAdvance>1500){ lastAdvance=Date.now(); pb(`/api/quiz/rounds/${cur}/advance`,{json:{idx:r.idx,state:"question"}}).then(apply).catch(()=>{}); }
+      if((S.me.seat>=0||isHost())&&Date.now()-lastAdvance>1500){ lastAdvance=Date.now(); pb(`/api/quiz/rounds/${cur}/advance`,{json:{idx:r.idx,state:"question"}}).then(apply).catch(()=>{}); }
     }
-  }else if(r.state==="reveal"&&!isHost()&&me()){
+  }else if(r.state==="reveal"&&S.me.seat>=0){
     const nb=$("nextBtn"), wm=$("waitMsg");
-    if(nb&&nb.hidden&&t>r.reveal_at+21000){ nb.hidden=false; if(wm) wm.textContent=`${r.host_name} ist wohl gerade weg. Du kannst weiterschalten.`; }
+    if(nb&&nb.hidden&&t>r.reveal_at+21000){ nb.hidden=false; if(wm) wm.textContent="Es geht nicht weiter? Du kannst weiterschalten."; }
   }
 }
 document.addEventListener("keydown",e=>{
@@ -516,7 +675,7 @@ document.addEventListener("keydown",e=>{
   if(S.round.state==="question"){
     const i="1234".indexOf(e.key)>=0?"1234".indexOf(e.key):"abcd".indexOf(e.key.toLowerCase());
     if(i>=0) pick(i);
-  }else if(S.round.state==="reveal"&&e.key==="Enter"){ const nb=$("nextBtn"); if(nb&&!nb.hidden){e.preventDefault();nb.click();} }
+  }else if((S.round.state==="reveal"||S.round.state==="ready")&&e.key==="Enter"){ const nb=$("nextBtn"); if(nb&&!nb.hidden){e.preventDefault();nb.click();} }
 });
 
 // ---------- Live-Abgleich ----------
@@ -538,7 +697,7 @@ function connectRealtime(){
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden||!auth?.token) return;
   if(!es||es.readyState===2) connectRealtime();
-  if(cur) refresh(); else if(!location.hash||location.hash==="#") showHome();
+  if(cur){ keepAwake(true); refresh(); } else if(!location.hash||location.hash==="#") showHome();
 });
 
 // ---------- Login ----------

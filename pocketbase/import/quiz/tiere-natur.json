@@ -1,12 +1,15 @@
 {
 "cat": "Tiere & Natur",
 "q": [
+["Wie lange ist ein Elefant trächtig?", "Etwa 22 Monate", "Etwa 9 Monate", "Etwa 12 Monate", "Etwa 32 Monate", "Das ist die längste Tragzeit aller Landsäugetiere. Ein neugeborenes Elefantenkalb wiegt rund 100 Kilogramm und kann schon nach kurzer Zeit laufen."],
+["Welches Tier hat blaues Blut?", "Oktopus", "Frosch", "Hai", "Flamingo", "Oktopusse transportieren Sauerstoff nicht mit eisenhaltigem Hämoglobin wie wir, sondern mit kupferhaltigem Hämocyanin, das ihr Blut blau färbt. Außerdem haben sie drei Herzen."],
+["Warum sind Flamingos rosa?", "Wegen Farbstoffen in ihrer Nahrung", "Weil sie so geboren werden", "Wegen Sonnenbrand", "Nur während der Balz", "Flamingos fressen kleine Krebse und Algen voller Carotinoide, die sich im Gefieder einlagern. Küken sind grau, und Flamingos im Zoo bekommen spezielles Futter, damit sie nicht verblassen."],
+["Welcher ist der größte Vogel der Welt?", "Strauß", "Emu", "Kasuar", "Albatros", "Straußenhähne werden bis etwa 2,5 Meter groß und über 100 Kilogramm schwer. Fliegen können sie nicht, laufen dafür aber bis zu 70 km/h schnell. Der Albatros hat dagegen die größte Flügelspannweite."],
 ["Welches ist das größte Tier der Erde?", "Blauwal", "Afrikanischer Elefant", "Pottwal", "Walhai"],
 ["Welches Landtier ist das schnellste?", "Gepard", "Löwe", "Antilope", "Windhund"],
 ["Wie viele Beine hat eine Spinne?", "8", "6", "10", "12"],
 ["Wie viele Beine hat ein Insekt?", "6", "4", "8", "10"],
 ["Welches Tier ist das größte Landraubtier?", "Eisbär", "Sibirischer Tiger", "Löwe", "Wolf"],
-["Welcher Vogel ist der größte der Welt?", "Strauß", "Kondor", "Emu", "Albatros"],
 ["Welcher Vogel kann rückwärts fliegen?", "Kolibri", "Mauersegler", "Schwalbe", "Specht"],
 ["Wie nennt man ein männliches Schwein?", "Eber", "Bock", "Hengst", "Rüde"],
 ["Wie nennt man das Junge eines Pferdes?", "Fohlen", "Kalb", "Kitz", "Welpe"],
