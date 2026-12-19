@@ -12,6 +12,8 @@ const LS = "https://www.ls-tc.de/_rpc/json";
 const UA = "take-your-tool-depot/1.0 (privates Depot-Tool)";
 const QUOTE_TTL = 2 * 60e3; // aktueller Kurs und Tagesverlauf: 2 Minuten
 const HIST_TTL = 6 * 3600e3; // Tageskurse der Vergangenheit: 6 Stunden
+const OLD_TTL = 7 * 24 * 3600e3; // Tageskurse längst verkaufter Werte: 7 Tage
+const TYPES = ["buy", "sell", "div", "tax", "deposit", "withdraw", "interest", "bonus", "other"];
 const FAIL_WAIT = 60e3; // nach einem Fehler so lange nicht erneut fragen
 const DAY = 86400e3;
 const MAX_PLAN_TX = 400; // höchstens so viele Sparplan-Käufe je Aufruf nachtragen
@@ -94,16 +96,18 @@ function toDays(points) {
   return out;
 }
 
-// Holt für ein Wertpapier Tagesverlauf (intra), Vortagesschluss (prev) und, wenn gewünscht, die Tageskurse (hist).
+// Holt für ein Wertpapier, was gebraucht wird: opt.quote = Tagesverlauf (intra) und Vortagesschluss (prev),
+// opt.hist = Tageskurse; opt.histTtl = wie lange die Tageskurse gelten.
 // Antwort: { intra, prev, hist, t, stale }
-function load(app, lsId, wantHist) {
+function load(app, lsId, opt) {
   const id = parseInt(lsId, 10);
+  if (!id) return { intra: [], prev: null, hist: [], t: 0, stale: false };
   const kq = "depot:q:" + id, kh = "depot:h:" + id, kf = "depot:f:" + id;
   let q = storeGet(app, kq);
   let h = storeGet(app, kh);
   const now = Date.now();
-  const needQ = !q || now - q.t > QUOTE_TTL;
-  const needH = wantHist && (!h || now - h.t > HIST_TTL);
+  const needQ = opt.quote && (!q || now - q.t > QUOTE_TTL);
+  const needH = opt.hist && (!h || now - h.t > (opt.histTtl || HIST_TTL));
   let stale = false;
   if (needQ || needH) {
     const failed = storeGet(app, kf);
@@ -130,9 +134,9 @@ function load(app, lsId, wantHist) {
     }
   }
   return {
-    intra: q ? q.v.intra : [],
-    prev: q ? q.v.prev : null,
-    hist: h ? h.v : [],
+    intra: opt.quote && q ? q.v.intra : [],
+    prev: opt.quote && q ? q.v.prev : null,
+    hist: opt.hist && h ? h.v : [],
     t: q ? q.t : 0,
     stale: stale,
   };
@@ -171,9 +175,13 @@ function search(e) {
   return e.json(200, { items: items });
 }
 
-// POST /api/depot/assets { isin }  legt ein Wertpapier für den angemeldeten Nutzer an (oder gibt das vorhandene zurück)
+// POST /api/depot/assets { isin, name?, kind? }  legt ein Wertpapier für den angemeldeten Nutzer an
+// (oder gibt das vorhandene zurück). Mit name (aus einem Export) wird es auch dann angelegt, wenn
+// Lang & Schwarz die ISIN nicht (mehr) kennt; dann gibt es dafür keine Kurse.
 function addAsset(e) {
-  const isin = String((e.requestInfo().body || {}).isin || "").trim().toUpperCase();
+  const body = e.requestInfo().body || {};
+  const isin = String(body.isin || "").trim().toUpperCase();
+  const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 120);
   if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) throw new BadRequestError("Das ist keine gültige ISIN.");
   try {
     const have = e.app.findFirstRecordByFilter("depot_assets", "owner = {:o} && isin = {:i}", { o: e.auth.id, i: isin });
@@ -187,14 +195,14 @@ function addAsset(e) {
     console.log("[depot] Suche fehlgeschlagen: " + err);
     throw new ApiError(502, "Die Kursquelle antwortet gerade nicht. Bitte später noch einmal versuchen.");
   }
-  if (!hit) throw new BadRequestError("Zu dieser ISIN gibt es bei Lang & Schwarz keinen Kurs.");
+  if (!hit && !name) throw new BadRequestError("Zu dieser ISIN gibt es bei Lang & Schwarz keinen Kurs.");
   const rec = new Record(e.app.findCollectionByNameOrId("depot_assets"));
   rec.set("owner", e.auth.id);
   rec.set("isin", isin);
-  rec.set("wkn", hit.wkn);
-  rec.set("name", hit.name.slice(0, 120));
-  rec.set("kind", hit.kind.slice(0, 40));
-  rec.set("ls_id", hit.ls_id);
+  rec.set("wkn", hit ? hit.wkn : "");
+  rec.set("name", name || hit.name.slice(0, 120));
+  rec.set("kind", (hit ? hit.kind : String(body.kind || "")).slice(0, 40));
+  rec.set("ls_id", hit ? hit.ls_id : 0);
   e.app.save(rec);
   return e.json(200, assetOut(rec));
 }
@@ -208,6 +216,7 @@ function assetOut(a) {
     kind: a.getString("kind"),
     ter: a.getFloat("ter"),
     dist: a.getString("dist"),
+    noquote: !a.getInt("ls_id"),
   };
 }
 
@@ -219,7 +228,9 @@ function txOut(t) {
     type: t.getString("type"),
     qty: t.getFloat("qty"),
     price: t.getFloat("price"),
+    amount: t.getFloat("amount"),
     fee: t.getFloat("fee"),
+    tax: t.getFloat("tax"),
     plan: t.getString("plan"),
     note: t.getString("note"),
   };
@@ -311,6 +322,7 @@ function runPlan(app, plan, asset, hist, today) {
     t.set("type", "buy");
     t.set("qty", Math.round((amount / price) * 1e6) / 1e6);
     t.set("price", price);
+    t.set("amount", -amount);
     t.set("plan", plan.id);
     t.set("note", "Sparplan");
     try {
@@ -333,23 +345,31 @@ function overview(e) {
   const uid = e.auth.id;
   const assets = list(app.findRecordsByFilter("depot_assets", "owner = {:o}", "name", 0, 0, { o: uid }));
   const plans = list(app.findRecordsByFilter("depot_plans", "owner = {:o}", "created", 0, 0, { o: uid }));
-  let txs = list(app.findRecordsByFilter("depot_tx", "owner = {:o}", "date,created", 0, 0, { o: uid }));
+  let txs = list(app.findRecordsByFilter("depot_tx", "owner = {:o}", "date,@rowid", 0, 0, { o: uid }));
   const today = dayOf(localDate(new Date()));
 
-  // ab wann werden Tageskurse je Wertpapier gebraucht?
-  const first = {};
+  // Von wann bis wann werden Tageskurse je Wertpapier gebraucht, und liegt es noch im Depot?
+  const first = {}, lastDay = {}, qty = {};
   const note = (assetId, date) => {
     if (!date) return;
     const d = dayOf(date);
     if (first[assetId] === undefined || d < first[assetId]) first[assetId] = d;
+    if (lastDay[assetId] === undefined || d > lastDay[assetId]) lastDay[assetId] = d;
   };
-  for (const t of txs) note(t.getString("asset"), t.getString("date"));
-  for (const p of plans) if (p.getBool("active")) note(p.getString("asset"), p.getString("start"));
+  for (const t of txs) {
+    const ty = t.getString("type"), aid = t.getString("asset");
+    if (!aid || (ty !== "buy" && ty !== "sell")) continue;
+    note(aid, t.getString("date"));
+    qty[aid] = (qty[aid] || 0) + (ty === "buy" ? 1 : -1) * t.getFloat("qty");
+  }
+  const planned = {};
+  for (const p of plans) if (p.getBool("active")) { planned[p.getString("asset")] = true; note(p.getString("asset"), p.getString("start")); }
 
   const data = {};
   let made = 0;
   for (const a of assets) {
-    const d = load(app, a.getInt("ls_id"), first[a.id] !== undefined);
+    const held = (qty[a.id] || 0) > 1e-9 || !!planned[a.id];
+    const d = load(app, a.getInt("ls_id"), { quote: held, hist: first[a.id] !== undefined, histTtl: held ? HIST_TTL : OLD_TTL });
     // heutigen Kurs an die Tageskurse hängen, damit Kurve und Sparplan den neuesten Stand haben
     const hist = d.hist.slice();
     const last = d.intra.length ? d.intra[d.intra.length - 1] : null;
@@ -358,7 +378,7 @@ function overview(e) {
       if (hist[hist.length - 1][0] === ld) hist[hist.length - 1] = [ld, last[1]];
       else if (hist[hist.length - 1][0] < ld) hist.push([ld, last[1]]);
     }
-    data[a.id] = { d: d, hist: hist, last: last };
+    data[a.id] = { d: d, hist: hist, last: last, held: held };
     for (const p of plans) {
       if (p.getString("asset") !== a.id) continue;
       try {
@@ -368,7 +388,7 @@ function overview(e) {
       }
     }
   }
-  if (made) txs = list(app.findRecordsByFilter("depot_tx", "owner = {:o}", "date,created", 0, 0, { o: uid }));
+  if (made) txs = list(app.findRecordsByFilter("depot_tx", "owner = {:o}", "date,@rowid", 0, 0, { o: uid }));
 
   const outAssets = assets.map((a) => {
     const x = data[a.id];
@@ -379,9 +399,10 @@ function overview(e) {
     o.ts = x.last ? x.last[0] : lastH ? lastH[0] * DAY : 0;
     o.prev = x.d.prev != null ? x.d.prev : h.length > 1 ? h[h.length - 2][1] : null;
     o.stale = x.d.stale;
-    // Tageskurse erst ab kurz vor dem ersten Kauf mitschicken
+    // Tageskurse nur für die Zeit mitschicken, in der das Wertpapier im Depot lag
     const from = first[a.id] === undefined ? Infinity : first[a.id] - 10;
-    o.hist = h.filter((p) => p[0] >= from);
+    const to = x.held ? Infinity : lastDay[a.id] + 5;
+    o.hist = h.filter((p) => p[0] >= from && p[0] <= to);
     return o;
   });
 
@@ -395,12 +416,19 @@ function overview(e) {
   });
 }
 
-// GET /api/depot/intraday  Kursverlauf von heute je Wertpapier, für die Tagesansicht der Kurve
+// GET /api/depot/intraday  Kursverlauf von heute je Wertpapier im Bestand, für die Tagesansicht der Kurve
 function intraday(e) {
-  const assets = list(e.app.findRecordsByFilter("depot_assets", "owner = {:o}", "", 0, 0, { o: e.auth.id }));
+  const uid = e.auth.id;
+  const qty = {};
+  for (const t of list(e.app.findRecordsByFilter("depot_tx", "owner = {:o} && asset != '' && (type = 'buy' || type = 'sell')", "", 0, 0, { o: uid }))) {
+    const aid = t.getString("asset");
+    qty[aid] = (qty[aid] || 0) + (t.getString("type") === "buy" ? 1 : -1) * t.getFloat("qty");
+  }
+  const assets = list(e.app.findRecordsByFilter("depot_assets", "owner = {:o}", "", 0, 0, { o: uid }));
   const out = {};
   for (const a of assets) {
-    const d = load(e.app, a.getInt("ls_id"), false);
+    if (!((qty[a.id] || 0) > 1e-9)) continue;
+    const d = load(e.app, a.getInt("ls_id"), { quote: true });
     // auf 5-Minuten-Schritte ausdünnen
     const pts = [];
     let slot = -1;
@@ -414,4 +442,76 @@ function intraday(e) {
   return e.json(200, { now: Date.now(), series: out });
 }
 
-module.exports = { search, addAsset, overview, intraday };
+// POST /api/depot/import { rows: [...] }  viele Buchungen auf einmal, z. B. aus dem Export der Bank.
+// Jede Zeile: { ext_id, date, type, isin?, qty, price, amount, fee, tax, note }. Die Wertpapiere müssen schon
+// angelegt sein (POST /api/depot/assets). Zeilen mit bekannter ext_id werden übersprungen, so dass derselbe
+// Export gefahrlos noch einmal eingelesen werden kann. Hat ein Sparplan im Tool einen Kauf schon selbst
+// eingetragen, ersetzt ihn der echte Kauf aus dem Export.
+function importRows(e) {
+  const app = e.app, uid = e.auth.id;
+  const rows = (e.requestInfo().body || {}).rows;
+  if (!rows || !rows.length) throw new BadRequestError("Keine Zeilen.");
+  if (rows.length > 500) throw new BadRequestError("Höchstens 500 Zeilen je Aufruf.");
+  const assetId = {};
+  for (const a of list(app.findRecordsByFilter("depot_assets", "owner = {:o}", "", 0, 0, { o: uid }))) assetId[a.getString("isin")] = a.id;
+  const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+  const clean = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || {};
+    const type = String(r.type || ""), date = String(r.date || ""), isin = String(r.isin || "").toUpperCase();
+    if (TYPES.indexOf(type) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new BadRequestError("Zeile " + (i + 1) + " ist unvollständig.");
+    if (isin && !assetId[isin]) throw new BadRequestError("Wertpapier " + isin + " ist noch nicht angelegt.");
+    const trade = type === "buy" || type === "sell";
+    if (trade && (!isin || !(num(r.qty) > 0) || num(r.price) < 0)) throw new BadRequestError("Zeile " + (i + 1) + " ist unvollständig.");
+    clean.push({
+      ext_id: String(r.ext_id || "").slice(0, 80), date: date, type: type, asset: isin ? assetId[isin] : "",
+      qty: trade ? num(r.qty) : 0, price: trade ? num(r.price) : 0, amount: num(r.amount),
+      fee: Math.max(0, num(r.fee)), tax: num(r.tax), note: String(r.note || "").slice(0, 200), plan: !!r.plan,
+    });
+  }
+  const col = app.findCollectionByNameOrId("depot_tx");
+  let added = 0, skipped = 0, replaced = 0, failure = null;
+  try {
+   app.runInTransaction((tx) => {
+    try {
+      for (const r of clean) {
+        if (r.ext_id) {
+          let have = null;
+          try { have = tx.findFirstRecordByFilter("depot_tx", "owner = {:o} && ext_id = {:x}", { o: uid, x: r.ext_id }); } catch (_) {}
+          if (have) { skipped++; continue; }
+        }
+        if (r.plan && r.asset) {
+          // vom Sparplan des Tools geschätzter Kauf rund um denselben Tag: weg damit, der echte kommt jetzt
+          const d = dayOf(r.date);
+          const guess = list(tx.findRecordsByFilter("depot_tx", "owner = {:o} && asset = {:a} && plan != '' && ext_id = '' && date >= {:f} && date <= {:t}", "date", 1, 0,
+            { o: uid, a: r.asset, f: dateOf(d - 4), t: dateOf(d + 4) }));
+          if (guess.length) { tx.delete(guess[0]); replaced++; }
+        }
+        const t = new Record(col);
+        t.set("owner", uid);
+        if (r.asset) t.set("asset", r.asset);
+        t.set("date", r.date);
+        t.set("type", r.type);
+        t.set("qty", r.qty);
+        t.set("price", r.price);
+        t.set("amount", r.amount);
+        t.set("fee", r.fee);
+        t.set("tax", r.tax);
+        t.set("ext_id", r.ext_id);
+        t.set("note", r.note);
+        tx.save(t);
+        added++;
+      }
+    } catch (err) {
+      failure = err;
+      throw err;
+    }
+   });
+  } catch (err) {
+    if (!failure) failure = err;
+  }
+  if (failure) throw new BadRequestError("Einlesen fehlgeschlagen: " + failure);
+  return e.json(200, { added: added, skipped: skipped, replaced: replaced });
+}
+
+module.exports = { search, addAsset, overview, intraday, importRows };

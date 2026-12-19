@@ -8,3 +8,4 @@ routerAdd("GET", "/api/depot/search", (e) => require(`${__hooks}/depot_lib.js`).
 routerAdd("POST", "/api/depot/assets", (e) => require(`${__hooks}/depot_lib.js`).addAsset(e), $apis.requireAuth("users"));
 routerAdd("GET", "/api/depot/overview", (e) => require(`${__hooks}/depot_lib.js`).overview(e), $apis.requireAuth("users"));
 routerAdd("GET", "/api/depot/intraday", (e) => require(`${__hooks}/depot_lib.js`).intraday(e), $apis.requireAuth("users"));
+routerAdd("POST", "/api/depot/import", (e) => require(`${__hooks}/depot_lib.js`).importRows(e), $apis.requireAuth("users"));

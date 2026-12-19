@@ -99,6 +99,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pos .l2 .g{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .share{height:3px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
 .share i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.sold{margin-top:10px}
+.sold summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:8px 2px}
+.sold[open] summary{margin-bottom:6px}
 .empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.92rem}
 .line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
 .line:last-child{border-bottom:0}
@@ -122,6 +125,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .form .full{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .flbl{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+input[type=file]{padding:10px}
 input,select,textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;min-width:0}
 textarea{font-family:var(--mono);font-size:14px;min-height:180px;resize:vertical}
 input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
@@ -221,36 +225,50 @@ let range="1M"; try{range=localStorage.getItem("depot-range")||"1M";}catch(e){}
 let timer=null;
 
 // ---------- Rechnen ----------
-// Ein Kauf/Verkauf auf den Stand einer Position anwenden. Einstand nach Durchschnittskurs.
+// Eine Buchung auf den Stand einer Position anwenden. Einstand nach Durchschnittskurs.
 function apply(st,t){
-  if(t.type==="buy"){ st.qty+=t.qty; st.cost+=t.qty*t.price+(t.fee||0); }
-  else{
+  // gebuchter Betrag (auf den Cent, wie bei der Bank), sonst Stück mal Kurs
+  if(t.type==="buy"){ st.qty+=t.qty; st.cost+=(t.amount?-t.amount:t.qty*t.price)+(t.fee||0); if(t.price) st.lastPx=t.price; }
+  else if(t.type==="sell"){
     const q=Math.min(t.qty,st.qty), avg=st.qty>0?st.cost/st.qty:0;
-    st.real+=q*t.price-(t.fee||0)-avg*q; st.cost-=avg*q; st.qty-=q;
+    st.real+=(t.amount?t.amount*q/t.qty:q*t.price)-(t.fee||0)-avg*q; st.cost-=avg*q; st.qty-=q; st.tax+=t.tax||0;
     if(st.qty<1e-9){st.qty=0;st.cost=0;}
+    if(t.price) st.lastPx=t.price;
   }
-  st.lastPx=t.price;
+  else if(t.type==="div"){ st.div+=t.amount||0; st.tax+=t.tax||0; }
+  else if(t.type==="tax"){ st.tax+=t.tax||0; }
 }
+const fresh=()=>({qty:0,cost:0,real:0,div:0,tax:0,lastPx:null});
+// Was eine Buchung auf dem Verrechnungskonto bewirkt
+const cashOf=t=>(t.amount||(t.type==="buy"?-t.qty*t.price:t.type==="sell"?t.qty*t.price:0))-(t.fee||0)-(t.tax||0);
 function compute(){
-  const byA={};
-  for(const t of D.tx){ t.day=dayOf(t.date); (byA[t.asset]=byA[t.asset]||[]).push(t); }
+  const byA={}, cashTx=[];
+  for(const t of D.tx){ t.day=dayOf(t.date); if(t.asset) (byA[t.asset]=byA[t.asset]||[]).push(t); else cashTx.push(t); }
   const pos=D.assets.map(a=>{
-    const st={qty:0,cost:0,real:0,lastPx:null};
+    const st=fresh();
     const txs=byA[a.id]||[]; txs.forEach(t=>apply(st,t));
     const price=a.price??st.lastPx;
     const value=st.qty*(price||0);
     const dayAbs=a.price!=null&&a.prev!=null?st.qty*(a.price-a.prev):0;
-    return {a,txs,qty:st.qty,cost:st.cost,real:st.real,price,value,gain:value-st.cost,dayAbs,
+    return {a,txs,qty:st.qty,cost:st.cost,real:st.real,div:st.div,tax:st.tax,price,value,gain:value-st.cost,dayAbs,
       avg:st.qty>0?st.cost/st.qty:0, plans:D.plans.filter(p=>p.asset===a.id)};
   });
-  const held=pos.filter(p=>p.qty>0);
-  const sum=k=>held.reduce((x,p)=>x+p[k],0);
-  const value=sum("value"), cost=sum("cost"), dayAbs=sum("dayAbs");
-  const real=pos.reduce((x,p)=>x+p.real,0);
-  held.sort((x,y)=>y.value-x.value);
+  const held=pos.filter(p=>p.qty>0), sold=pos.filter(p=>!p.qty);
+  const sum=(arr,k)=>arr.reduce((x,p)=>x+p[k],0);
+  const value=sum(held,"value"), cost=sum(held,"cost"), dayAbs=sum(held,"dayAbs");
+  held.sort((x,y)=>y.value-x.value); sold.sort((x,y)=>x.a.name.localeCompare(y.a.name,"de"));
   const ts=Math.max(0,...D.assets.map(a=>a.ts||0));
-  P={pos,held,value,cost,gain:value-cost,real,dayAbs,ts,
-    stale:D.assets.some(a=>a.stale||(a.price==null&&byA[a.id]))};
+  let interest=0, net=0, cashTax=0, other=0;
+  for(const t of cashTx){
+    cashTax+=t.tax||0;
+    if(t.type==="deposit") net+=Math.abs(t.amount||0); else if(t.type==="withdraw") net-=Math.abs(t.amount||0);
+    else if(t.type==="interest"||t.type==="bonus") interest+=t.amount||0; else other+=t.amount||0;
+  }
+  const real=sum(pos,"real"), div=sum(pos,"div"), tax=sum(pos,"tax")+cashTax;
+  P={pos,held,sold,cashTx,value,cost,gain:value-cost,real,div,tax,interest,other,net,dayAbs,ts,
+    cash:D.tx.reduce((x,t)=>x+cashOf(t),0), hasCash:cashTx.some(t=>t.type==="deposit"||t.type==="withdraw"),
+    total:value-cost+real+div+interest+other-tax,
+    stale:D.assets.some(a=>a.stale)};
 }
 // Wert, Einstand und realisierter Gewinn je Tag, über alle Wertpapiere (oder nur eines)
 function daySeries(only){
@@ -259,13 +277,13 @@ function daySeries(only){
   const days=new Set(); let first=Infinity;
   for(const p of A) first=Math.min(first,p.txs[0].day);
   for(const p of A){ for(const x of p.a.hist) if(x[0]>=first) days.add(x[0]); for(const t of p.txs) days.add(t.day); }
-  const st=A.map(p=>({p,ti:0,hi:0,qty:0,cost:0,real:0,lastPx:null,px:null}));
+  const st=A.map(p=>({p,ti:0,hi:0,px:null,...fresh()}));
   return [...days].sort((x,y)=>x-y).map(d=>{
     let v=0,c=0,r=0;
     for(const x of st){
       while(x.ti<x.p.txs.length&&x.p.txs[x.ti].day<=d) apply(x,x.p.txs[x.ti++]);
       const hist=x.p.a.hist; while(x.hi<hist.length&&hist[x.hi][0]<=d) x.px=hist[x.hi++][1];
-      v+=x.qty*(x.px??x.lastPx??0); c+=x.cost; r+=x.real;
+      v+=x.qty*(x.px??x.lastPx??0); c+=x.cost; r+=x.real+x.div-x.tax;
     }
     return {d,v,c,r,label:dayDE(d)};
   });
@@ -369,6 +387,7 @@ async function route(){
   else if(m&&m[1]==="plan") showPlanForm(p,p.plans.find(t=>t.id===m[3]));
   else if(location.hash==="#neu") showAdd();
   else if(location.hash==="#import") showImport();
+  else if(location.hash==="#konto") showKonto();
   else showHome();
 }
 async function reload(){ try{ await load(true); }catch(e){ return; } route(); }
@@ -385,10 +404,11 @@ function showHome(){
       h("p",{class:"title"},"Noch nichts im Depot"),
       h("p",{class:"muted"},"Trag deine Wertpapiere ein: erst das Wertpapier suchen, dann den Bestand oder die einzelnen Käufe dazu. Die Kurse holt das Tool selbst."),
       h("button",{class:"btn",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
-      h("button",{class:"btn sec",type:"button",onclick:()=>go("#import")},"Mehrere Käufe auf einmal einfügen")),standLine());
+      h("button",{class:"btn sec",type:"button",onclick:()=>go("#import")},"Export von Trade Republic einlesen")),standLine());
     return;
   }
   const dayP=P.value-P.dayAbs>0?P.dayAbs/(P.value-P.dayAbs):null, gainP=P.cost>0?P.gain/P.cost:null;
+  const more=Math.abs(P.total-P.gain)>0.004||P.hasCash;   // gibt es mehr als nur offene Kursgewinne?
   const chart=chartCard(null);
   const plans=D.plans.map(pl=>({pl,p:P.pos.find(x=>x.a.id===pl.asset)})).filter(x=>x.p);
   const etf=P.held.filter(p=>p.a.ter>0), etfVal=etf.reduce((x,p)=>x+p.value,0), cost=etf.reduce((x,p)=>x+p.value*p.a.ter/100,0);
@@ -399,17 +419,32 @@ function showHome(){
       h("div",{class:"total"},eur(P.value)),
       h("div",{class:"kpis"},
         h("div",{class:"kpi"},h("div",{class:"k"},"Heute"),h("div",{class:"v "+cls(P.dayAbs)},eurS(P.dayAbs)),h("div",{class:"p "+cls(P.dayAbs)},pct(dayP))),
-        h("div",{class:"kpi"},h("div",{class:"k"},"Gewinn gesamt"),h("div",{class:"v "+cls(P.gain)},eurS(P.gain)),h("div",{class:"p "+cls(P.gain)},pct(gainP))),
-        h("div",{class:"kpi"},h("div",{class:"k"},"Einstand"),h("div",{class:"v"},eur(P.cost)),Math.abs(P.real)>0.004?h("div",{class:"p "+cls(P.real)},"verkauft: "+eurS(P.real)):null))),
+        h("div",{class:"kpi"},h("div",{class:"k"},more?"Kursgewinn":"Gewinn gesamt"),h("div",{class:"v "+cls(P.gain)},eurS(P.gain)),h("div",{class:"p "+cls(P.gain)},pct(gainP))),
+        h("div",{class:"kpi"},h("div",{class:"k"},"Einstand"),h("div",{class:"v"},eur(P.cost))))),
     chart,
     h("section",{},h("h2",{},"Positionen"),
       h("div",{class:"list"},
-        P.held.length?P.held.map(posRow):h("div",{class:"empty"},"Keine Bestände. Trag einen Kauf ein."),
-        P.pos.filter(p=>!p.qty).map(p=>h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
-          h("div",{class:"l1"},h("span",{class:"nm muted"},p.a.name),h("span",{class:"val muted"},p.txs.length?"verkauft":"noch leer")))))),
+        P.held.length?P.held.map(posRow):h("div",{class:"empty"},"Keine Bestände. Trag einen Kauf ein.")),
+      P.sold.length?h("details",{class:"sold"},h("summary",{},`Nicht mehr im Depot (${P.sold.length})`),
+        h("div",{class:"list"},P.sold.map(p=>{ const res=p.real+p.div-p.tax; return h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
+          h("div",{class:"l1"},h("span",{class:"nm"},p.a.name),h("span",{class:"val "+(p.txs.length?cls(res):"muted")},p.txs.length?eurS(res):"noch leer")),
+          p.txs.length?h("div",{class:"l2"},h("span",{},"verkauft"),h("span",{},"Ergebnis nach Gebühren und Steuern")):null); }))):null),
     h("div",{class:"row"},
       h("button",{class:"btn slim",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
-      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#import")},"Mehrere Käufe einfügen")),
+      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#import")},"Export oder Liste einlesen")),
+    more?h("section",{},h("h2",{},"Seit Beginn"),h("div",{class:"card stack"},
+      h("div",{class:"facts"},
+        fact("Kursgewinn im Bestand",eurS(P.gain),cls(P.gain)),
+        fact("Gewinn aus Verkäufen",eurS(P.real),cls(P.real)),
+        fact("Dividenden",eurS(P.div),cls(P.div)),
+        Math.abs(P.interest)>0.004?fact("Zinsen und Prämien",eurS(P.interest),cls(P.interest)):null,
+        Math.abs(P.other)>0.004?fact("Sonstiges",eurS(P.other),cls(P.other)):null,
+        fact("Steuern",eurS(-P.tax),cls(-P.tax)),
+        fact("Ergebnis gesamt",eurS(P.total),cls(P.total)),
+        P.hasCash?fact("Eingezahlt (netto)",eur(P.net)):null,
+        P.hasCash?fact("Guthaben",eur(P.cash)):null),
+      h("p",{class:"small muted"},"Ergebnis gesamt = Kursgewinn + Verkäufe + Dividenden + Zinsen − Steuern. Gebühren sind bei Käufen und Verkäufen schon abgezogen."),
+      P.cashTx.length?h("button",{class:"link",type:"button",onclick:()=>go("#konto")},"Kontobewegungen ansehen"):null)):null,
     plans.length?h("section",{},h("h2",{},"Sparpläne"),h("div",{class:"list"},plans.map(({pl,p})=>planRow(pl,p,true)))):null,
     etf.length?h("section",{},h("h2",{},"Laufende Kosten der ETFs"),h("div",{class:"card stack"},
       h("div",{class:"facts"},
@@ -458,6 +493,8 @@ function showPos(p){
         fact("Wert",eur(p.value)), fact("Gewinn",eurS(p.gain),cls(p.gain),pct(gp)), fact("Kurs",eur(p.price),"",dp==null?null:pct(dp)+" heute"),
         fact("Stück",num(p.qty)), fact("Ø Kaufkurs",p.qty?eur(p.avg):"–"), fact("Einstand",eur(p.cost)),
         Math.abs(p.real)>0.004?fact("Gewinn aus Verkäufen",eurS(p.real),cls(p.real)):null,
+        Math.abs(p.div)>0.004?fact("Dividenden",eurS(p.div),cls(p.div)):null,
+        Math.abs(p.tax)>0.004?fact("Steuern",eurS(-p.tax),cls(-p.tax)):null,
         p.value&&P.value?fact("Anteil am Depot",num(100*p.value/P.value,1)+" %"):null)),
     a.stale&&h("div",{class:"warn"},"Für dieses Wertpapier kommt gerade kein frischer Kurs."),
     chart,
@@ -465,11 +502,8 @@ function showPos(p){
       h("button",{class:"btn slim",type:"button",onclick:()=>go("#kauf="+a.id)},"Kauf oder Verkauf eintragen"),
       h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#plan="+a.id)},"Sparplan anlegen")),
     p.plans.length?h("section",{},h("h2",{},"Sparplan"),h("div",{class:"list"},p.plans.map(pl=>planRow(pl,p,false)))):null,
-    h("section",{},h("h2",{},"Käufe und Verkäufe"),
-      h("div",{class:"list"},txs.length?txs.map(t=>h("div",{class:"line"},
-        h("span",{class:"a"},`${t.type==="buy"?"Kauf":"Verkauf"} ${num(t.qty,4)} Stk. zu ${eur(t.price)}`,
-          h("span",{class:"x"},dDE(t.date)+" · "+eur(t.qty*t.price)+(t.fee?" · Gebühr "+eur(t.fee):"")+(t.note&&t.note!=="Sparplan"?" · "+t.note:""),t.plan||t.note==="Sparplan"?h("span",{class:"tag"},"Sparplan"):null)),
-        h("span",{class:"acts"},h("button",{class:"mini",type:"button",onclick:()=>go(`#kauf=${a.id}&t=${t.id}`)},"Ändern")))):h("div",{class:"empty"},"Noch nichts eingetragen."))),
+    h("section",{},h("h2",{},"Buchungen"),
+      h("div",{class:"list"},txs.length?txs.map(t=>txLine(t,a)):h("div",{class:"empty"},"Noch nichts eingetragen."))),
     h("section",{},h("h2",{},"Kosten und Erträge"),
       h("div",{class:"card stack"},
         h("div",{class:"form"},
@@ -483,6 +517,33 @@ function showPos(p){
     }},"Dieses Wertpapier aus dem Depot löschen"),
     standLine());
   if(chart){ painter=chart.paint; chart.paint(); }
+}
+
+const TL={buy:"Kauf",sell:"Verkauf",div:"Ausschüttung",tax:"Steuer",deposit:"Einzahlung",withdraw:"Auszahlung",interest:"Zinsen",bonus:"Prämie",other:"Sonstiges"};
+// Eine Zeile in der Liste der Buchungen (bei einem Wertpapier oder auf dem Konto)
+function txLine(t,a){
+  const trade=t.type==="buy"||t.type==="sell";
+  const head=trade?`${TL[t.type]} ${num(t.qty,4)} Stk. zu ${eur(t.price)}`
+    :t.type==="tax"?(t.tax<0?"Steuererstattung ":"Steuer ")+eurS(-t.tax)
+    :`${t.type==="div"&&t.note?t.note:TL[t.type]} ${eurS(t.amount)}`;
+  const sub=[dDE(t.date), trade?eur(t.qty*t.price):null, t.fee?"Gebühr "+eur(t.fee):null,
+    t.tax&&t.type!=="tax"?(t.tax<0?"Steuererstattung ":"Steuer ")+eur(Math.abs(t.tax)):null,
+    t.note&&t.note!=="Sparplan"&&t.type!=="div"?t.note:null].filter(Boolean).join(" · ");
+  const del=async()=>{ if(!confirm("Diese Buchung löschen?")) return;
+    try{ await pb(rec("depot_tx",t.id),{method:"DELETE"}); D=null; route(); }catch(e){ alert("Konnte nicht löschen."); } };
+  return h("div",{class:"line"},
+    h("span",{class:"a"},head,h("span",{class:"x"},sub,t.plan||t.note==="Sparplan"?h("span",{class:"tag"},"Sparplan"):null)),
+    h("span",{class:"acts"},trade&&a?h("button",{class:"mini",type:"button",onclick:()=>go(`#kauf=${a.id}&t=${t.id}`)},"Ändern")
+      :h("button",{class:"mini",type:"button",onclick:del},"Löschen")));
+}
+// ---------- Verrechnungskonto ----------
+function showKonto(){
+  const rows=P.cashTx.slice().reverse();
+  show(h("section",{class:"stack"},
+      h("div",{},h("div",{class:"title"},"Verrechnungskonto"),h("p",{class:"small muted"},"Ein- und Auszahlungen, Zinsen und Steuern ohne Wertpapier. Käufe, Verkäufe und Dividenden stehen beim jeweiligen Wertpapier.")),
+      h("div",{class:"facts"},fact("Guthaben",eur(P.cash)),fact("Eingezahlt (netto)",eur(P.net)),fact("Zinsen und Prämien",eurS(P.interest),cls(P.interest)))),
+    h("div",{class:"list"},rows.length?rows.map(t=>txLine(t,null)):h("div",{class:"empty"},"Keine Kontobewegungen.")),
+    h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
 }
 
 // ---------- Kauf / Verkauf ----------
@@ -501,7 +562,7 @@ function showTxForm(p,t){
     e.preventDefault();
     const q=parseNum(qty.value), pr=parseNum(price.value), f=fee.value.trim()?parseNum(fee.value):0;
     if(!(q>0)||!(pr>=0)||!(f>=0)||!date.value){status.className="status err";status.textContent="Bitte Datum, Stück und Kurs prüfen.";return;}
-    const json={date:date.value,type,qty:q,price:pr,fee:f,note:noteIn.value.trim()};
+    const json={date:date.value,type,qty:q,price:pr,amount:(type==="buy"?-1:1)*q*pr,fee:f,note:noteIn.value.trim()};
     try{
       if(t) await pb(rec("depot_tx",t.id),{method:"PATCH",json});
       else await pb(rec("depot_tx"),{json:{...json,owner:auth.record.id,asset:a.id}});
@@ -592,6 +653,93 @@ function showAdd(){
   q.focus();
 }
 
+// ---------- Export von Trade Republic einlesen ----------
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; row.push(f); f=""; if(row.length>1||row[0]!=="") rows.push(row); row=[]; }
+    else f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+// Zeilen des Exports in Buchungen des Tools übersetzen. Namen und IBAN von Gegenkonten werden nicht übernommen.
+function mapTR(text){
+  const raw=parseCSV(text), head=raw.shift()||[];
+  for(const k of ["datetime","type","symbol","shares","price","amount","fee","tax","transaction_id"]) if(!head.includes(k)) throw new Error("Das sieht nicht nach dem Export von Trade Republic aus (Spalte „"+k+"“ fehlt).");
+  const objs=raw.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]??""]))).sort((a,b)=>a.datetime<b.datetime?-1:a.datetime>b.datetime?1:0);
+  const IN=["CUSTOMER_INBOUND","VIBAN_TRANSFER_INBOUND","TRANSFER_INBOUND","TRANSFER_INSTANT_INBOUND"], OUT=["CUSTOMER_OUTBOUND_REQUEST","TRANSFER_OUTBOUND"];
+  const rows=[], assets={}, unknown={};
+  for(const r of objs){
+    const n=k=>{const v=parseFloat(r[k]);return isFinite(v)?v:0;};
+    const o={ext_id:r.transaction_id,date:r.date||r.datetime.slice(0,10),type:"other",isin:"",qty:0,price:0,amount:n("amount"),fee:0-n("fee")||0,tax:0-n("tax")||0,note:"",plan:false};
+    if(o.fee<0){ o.amount-=o.fee; o.fee=0; }
+    const isin=(r.symbol||"").toUpperCase(), sh=n("shares");
+    if(r.type==="BUY"||r.type==="SELL"){ o.type=r.type.toLowerCase(); o.isin=isin; o.qty=Math.abs(sh); o.price=n("price"); if(/^savings plan/i.test(r.description||"")){o.note="Sparplan";o.plan=true;} }
+    else if(r.type==="DIVIDEND"||r.type==="DISTRIBUTION"){ o.type="div"; o.isin=isin; o.note=r.type==="DIVIDEND"?"Dividende":"Ausschüttung"; }
+    else if(r.type==="EARNINGS"){ o.type="tax"; o.isin=isin; o.note="Vorabpauschale"; }
+    else if(r.type==="SEC_ACCOUNT"){ o.type="tax"; o.isin=isin; o.note="Steuerkorrektur"; }
+    else if(r.type==="INTEREST_PAYMENT") o.type="interest";
+    else if(r.type==="REFERRAL"){ o.type="bonus"; }
+    else if(IN.includes(r.type)) o.type="deposit";
+    else if(OUT.includes(r.type)) o.type="withdraw";
+    else if(r.type==="UNBUNDLING"&&sh){ o.type=sh>0?"buy":"sell"; o.isin=isin; o.qty=Math.abs(sh); o.note="Abspaltung"; }
+    else { o.isin=isin; o.note=r.type; unknown[r.type]=(unknown[r.type]||0)+1; }
+    if(!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(o.isin)) o.isin="";
+    if((o.type==="buy"||o.type==="sell")&&(!o.isin||!(o.qty>0))) throw new Error("Eine Kauf- oder Verkaufszeile vom "+o.date+" ist unvollständig.");
+    if(o.isin&&(!assets[o.isin]||(!assets[o.isin].name&&r.name))) assets[o.isin]={name:r.name||"",kind:r.asset_class==="FUND"?"ETF":r.asset_class==="STOCK"?"Aktie":""};
+    rows.push(o);
+  }
+  return {rows,assets,unknown};
+}
+function fileImport(){
+  const file=h("input",{type:"file",accept:".csv,text/csv"}), out=h("div",{class:"stack"}), status=h("p",{class:"status",role:"status"});
+  let M=null;
+  const run=async btn=>{
+    btn.disabled=true; status.className="status";
+    try{
+      const isins=Object.keys(M.assets); let i=0;
+      for(const isin of isins){ status.textContent=`Wertpapiere anlegen: ${++i} von ${isins.length}…`;
+        await pb("/api/depot/assets",{json:{isin,name:M.assets[isin].name||isin,kind:M.assets[isin].kind}}); }
+      let added=0, skipped=0;
+      for(let k=0;k<M.rows.length;k+=400){ status.textContent=`Buchungen einlesen: ${Math.min(k+400,M.rows.length)} von ${M.rows.length}…`;
+        const r=await pb("/api/depot/import",{json:{rows:M.rows.slice(k,k+400)}}); added+=r.added; skipped+=r.skipped; }
+      D=null; out.replaceChildren(h("div",{class:"info"},`Fertig: ${num(added)} Buchungen neu eingelesen`+(skipped?`, ${num(skipped)} waren schon da.`:".")),
+        h("button",{class:"btn",type:"button",onclick:()=>go("")},"Zum Depot")); status.textContent="";
+    }catch(e){ D=null; btn.disabled=false; status.className="status err"; status.textContent="Abgebrochen: "+(e.message||"Fehler")+" Du kannst es einfach noch einmal starten, doppelt wird nichts."; }
+  };
+  file.addEventListener("change",async()=>{
+    out.replaceChildren(); status.textContent=""; M=null;
+    const f=file.files[0]; if(!f) return;
+    try{ M=mapTR(await f.text()); }catch(e){ status.className="status err"; status.textContent=e.message||"Die Datei konnte nicht gelesen werden."; return; }
+    if(!M.rows.length){ status.className="status err"; status.textContent="Die Datei enthält keine Buchungen."; return; }
+    const cnt=t=>M.rows.filter(r=>t.includes(r.type)).length;
+    const qty={}; for(const r of M.rows) if(r.type==="buy"||r.type==="sell") qty[r.isin]=(qty[r.isin]||0)+(r.type==="buy"?1:-1)*r.qty;
+    const heldN=Object.values(qty).filter(q=>q>1e-6).length, cash=M.rows.reduce((x,r)=>x+r.amount-r.fee-r.tax,0);
+    const btn=h("button",{class:"btn",type:"button",onclick:()=>run(btn)},`${num(M.rows.length)} Buchungen einlesen`);
+    out.replaceChildren(
+      h("div",{class:"facts"},
+        fact("Zeitraum",dDE(M.rows[0].date)+" – "+dDE(M.rows[M.rows.length-1].date)),
+        fact("Käufe / Verkäufe",num(cnt(["buy"]))+" / "+num(cnt(["sell"]))),
+        fact("Wertpapiere",num(Object.keys(M.assets).length)+", davon "+heldN+" im Bestand"),
+        fact("Ausschüttungen",num(cnt(["div"]))),
+        fact("Kontobewegungen",num(cnt(["deposit","withdraw","interest","bonus","other"]))),
+        fact("Guthaben laut Datei",eur(cash))),
+      Object.keys(M.unknown).length?h("div",{class:"warn"},"Diese Buchungsarten kenne ich nicht, sie zählen nur beim Guthaben mit: "+Object.entries(M.unknown).map(([k,v])=>`${k} (${v})`).join(", ")):null,
+      h("p",{class:"small muted"},"Vergleiche Bestand und Guthaben mit der App. Schon eingelesene Buchungen werden übersprungen, du kannst später also einfach einen neueren Export einlesen."),
+      h("div",{class:"row"},btn));
+  });
+  return h("div",{class:"card stack"},
+    h("h2",{},"Export von Trade Republic einlesen"),
+    h("p",{class:"small muted"},"Den Export aller Transaktionen aus Trade Republic (CSV-Datei) hier auswählen. Die Datei wird in deinem Browser gelesen; übernommen werden Käufe, Verkäufe, Ausschüttungen, Steuern und Kontobewegungen, aber keine Namen oder IBANs."),
+    file,out,status);
+}
+
 // ---------- Mehrere Käufe einfügen ----------
 function showImport(){
   const ta=h("textarea",{placeholder:"03.03.2025;IE00B4L5Y983;Kauf;40;98,50\n10.06.2025;DE0007164600;Kauf;5;250,00;1,00",spellcheck:"false"});
@@ -618,7 +766,7 @@ function showImport(){
     try{
       for(const isin of new Set(rows.map(r=>r.isin))){ status.className="status";status.textContent=`Suche ${isin}…`; ids[isin]=(await pb("/api/depot/assets",{json:{isin}})).id; }
       for(const r of rows){ status.textContent=`Trage ein: ${++n} von ${rows.length}…`;
-        await pb(rec("depot_tx"),{json:{owner:auth.record.id,asset:ids[r.isin],date:r.date,type:r.type,qty:r.qty,price:r.price,fee:r.fee,note:r.note}}); }
+        await pb(rec("depot_tx"),{json:{owner:auth.record.id,asset:ids[r.isin],date:r.date,type:r.type,qty:r.qty,price:r.price,amount:(r.type==="buy"?-1:1)*r.qty*r.price,fee:r.fee,note:r.note}}); }
       D=null; go("");
     }catch(err){ D=null; btn.disabled=false; status.className="status err";
       status.textContent=`Abgebrochen nach ${Math.max(0,n-1)} von ${rows.length} Zeilen: ${err.message||"Fehler"}. Die schon eingetragenen Zeilen bitte nicht noch einmal einfügen.`; }
@@ -630,14 +778,14 @@ function showImport(){
     h("p",{class:"small muted"},"Datum als 03.03.2025, Zahlen mit Komma. Die Gebühr darf fehlen. Unbekannte Wertpapiere werden automatisch angelegt."),
     h("div",{class:"row"},btn,h("button",{class:"btn sec",type:"button",onclick:()=>go("")},"Abbrechen")),
     status);
-  show(form);
+  show(fileImport(),form);
 }
 
 // ---------- Aktuell halten ----------
 // alle 2 Minuten frische Kurse, solange die Seite offen und sichtbar ist und kein Formular bearbeitet wird
 function tick(){
   if(document.hidden||!auth?.token||!D) return;
-  if(/^#(kauf|plan|neu|import)/.test(location.hash)) return;
+  if(/^#(kauf|plan|neu|import|konto)/.test(location.hash)) return;
   if(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
   const y=window.scrollY; reload().then(()=>window.scrollTo(0,y));
 }
