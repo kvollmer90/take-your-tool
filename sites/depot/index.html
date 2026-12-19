@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEDEA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Depot">
+<meta name="robots" content="noindex">
+<title>Depot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B9862F'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23FBFAF8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Eine Spalte. Start: Gesamtwert, Kurve mit Zeitfilter, Positionen, Sparpläne. Dazu je Wertpapier eine Detailansicht. */
+:root{
+  --bg:#EEEDEA; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#D9D5CF;
+  --accent:#B9862F; --accent-soft:rgba(185,134,47,.13); --on-accent:#FBFAF8;
+  --err:#A8321E; --err-soft:rgba(168,50,30,.10); --ok:#2F6B3A; --ok-soft:rgba(47,107,58,.12);
+  --display:"Young Serif", Georgia, serif;
+  --body:"IBM Plex Sans", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#191714; --surface:#221F1B; --fg:#ECE7E0; --muted:#A39A90; --line:#3A352F;
+  --accent:#D9A84E; --accent-soft:rgba(217,168,78,.15); --on-accent:#191714;
+  --err:#E8836E; --err-soft:rgba(232,131,110,.13); --ok:#8BC596; --ok-soft:rgba(139,197,150,.14); color-scheme:dark}}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px;min-height:100dvh;
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1;margin:0}
+h1 a{color:inherit;text-decoration:none}
+.back{font-size:.85rem;color:var(--muted);text-decoration:none;white-space:nowrap}
+.back:hover{color:var(--fg)}
+h2{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
+p{margin:0}
+#view{display:flex;flex-direction:column;gap:22px;flex:1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--ok)} .down{color:var(--err)}
+
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.btn{font-size:1rem;font-weight:600;padding:13px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-align:center;min-height:48px}
+.btn.sec{background:transparent;color:var(--fg);border-color:var(--line);font-weight:500}
+.btn.slim{min-height:40px;padding:8px 14px;font-size:.92rem}
+.btn.danger{background:transparent;color:var(--err);border-color:var(--line);font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:6px 0;color:var(--muted);font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{font-size:.9rem;color:var(--muted)} .status:empty{display:none}
+.status.err{color:var(--err)}
+
+/* Kopf mit Gesamtwert */
+.hero .lbl{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hero .total{font-family:var(--display);font-size:clamp(2.3rem,10vw,3.4rem);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpi{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.kpi .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1rem;white-space:nowrap}
+.kpi .p{font-family:var(--mono);font-size:.8rem}
+@media (max-width:420px){.kpi .v{font-size:.9rem}}
+.warn{border-left:3px solid var(--err);background:var(--err-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem}
+.info{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem}
+
+/* Kurve */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font-size:.9rem;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);min-height:38px}
+.chips.seg{flex-wrap:nowrap}
+.chips.seg button{flex:1;padding:8px 4px;text-align:center}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.readout{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:1.6em;font-size:.92rem}
+.readout .r{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted);stroke:var(--surface);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
+.legend i.c{border-top:2px dashed var(--muted)}
+
+/* Positionen */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pos{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px}
+.pos:last-child{border-bottom:0}
+@media (hover:hover){.pos:hover{background:var(--accent-soft)}}
+.pos .l1,.pos .l2{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pos .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos .val{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos .l2{font-size:.8rem;color:var(--muted);flex-wrap:wrap;gap:0 12px}
+.pos .wide{display:none}
+@media (min-width:520px){.pos .wide{display:inline}}
+.pos .l2 .g{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.share{height:3px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.share i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.92rem}
+.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+.line:last-child{border-bottom:0}
+.line .a{min-width:0}
+.line .x{display:block;font-size:.8rem;color:var(--muted)}
+.line .acts{display:flex;gap:6px;flex:none}
+.mini{font-size:.8rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);min-height:34px}
+.tag{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+
+/* Detail */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (min-width:620px){.facts{grid-template-columns:1fr 1fr 1fr}}
+.fact{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.fact .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fact .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.95rem;white-space:nowrap}
+.fact .s{font-family:var(--mono);font-size:.8rem}
+.title{font-family:var(--display);font-size:clamp(1.5rem,6vw,2rem);line-height:1.15;overflow-wrap:anywhere}
+
+/* Formulare */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.form .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.flbl{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:14px;min-height:180px;resize:vertical}
+input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
+.login{display:flex;flex-direction:column;gap:12px;max-width:420px}
+.who{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:auto;padding-top:8px}
+.who button{font-size:.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.foot{font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><a href="#" id="homeLink">Depot</a></h1>
+    <a class="back" id="backLink" href="/">← Alle Tools</a>
+  </header>
+
+  <form class="login card" id="login" hidden>
+    <span class="flbl">Anmelden</span>
+    <input type="email" id="lEmail" autocomplete="username" placeholder="E-Mail" required>
+    <input type="password" id="lPass" autocomplete="current-password" placeholder="Passwort" required>
+    <button type="submit" class="btn">Anmelden</button>
+    <p class="status" id="lStatus" role="status"></p>
+  </form>
+
+  <main id="view"></main>
+
+  <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
+</div>
+
+<script>
+// ---------- PocketBase (ohne SDK, nur fetch) ----------
+const API="";  // gleiche Herkunft: Caddy leitet /api an PocketBase weiter
+let auth=null;
+try{auth=JSON.parse(localStorage.getItem("depot-auth")||localStorage.getItem("quiz-auth")||localStorage.getItem("bg-auth")||"null");}catch(e){}
+function saveAuth(a){auth=a;try{a?localStorage.setItem("depot-auth",JSON.stringify(a)):localStorage.removeItem("depot-auth");}catch(e){}}
+async function pb(path,opt={}){
+  const headers={};
+  if(auth?.token) headers.Authorization=auth.token;
+  let body;
+  if(opt.json!==undefined){headers["Content-Type"]="application/json";body=JSON.stringify(opt.json);}
+  const r=await fetch(API+path,{method:opt.method||(body?"POST":"GET"),headers,body});
+  const data=r.status===204?null:await r.json().catch(()=>null);
+  if(r.status===401){saveAuth(null);showLogin();}
+  if(!r.ok){const err=new Error(data?.message||("HTTP "+r.status));err.status=r.status;throw err;}
+  return data;
+}
+const rec=(col,id="")=>`/api/collections/${col}/records${id?"/"+id:""}`;
+
+// ---------- Helfer ----------
+const $=id=>document.getElementById(id);
+const view=$("view");
+const DAY=86400e3;
+const eur=v=>v==null||!isFinite(v)?"–":v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const eurS=v=>v==null||!isFinite(v)?"–":(v>0?"+":"")+eur(v);                       // mit Vorzeichen
+const pct=v=>v==null||!isFinite(v)?"–":(v>0?"+":"")+(100*v).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+const num=(v,max=6)=>Number(v||0).toLocaleString("de-DE",{maximumFractionDigits:max});
+const cls=v=>v>0.004?"up":v<-0.004?"down":"muted";
+const dayOf=s=>{const p=String(s).split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/DAY);};
+const dDE=s=>{const p=String(s).split("-");return `${p[2]}.${p[1]}.${p[0]}`;};
+const dayDE=d=>new Date(d*DAY).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"UTC"});
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+// "1.234,56" oder "1234.56" -> Zahl
+function parseNum(s){
+  s=String(s??"").trim().replace(/\s|€/g,""); if(!s) return NaN;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;
+}
+// kleines DOM-Werkzeug: h("div",{class:"x",onclick:fn},"Text",kind)
+function h(tag,attrs,...kids){
+  const el=document.createElement(tag);
+  for(const k in attrs||{}){
+    const v=attrs[k]; if(v==null||v===false) continue;
+    if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="class") el.className=v;
+    else if(k==="value") el.value=v;
+    else el.setAttribute(k,v===true?"":v);
+  }
+  for(const kid of kids.flat()){ if(kid==null||kid===false) continue; el.append(kid.nodeType?kid:String(kid)); }
+  return el;
+}
+const NS="http://www.w3.org/2000/svg";
+function s(tag,attrs,...kids){const el=document.createElementNS(NS,tag);for(const k in attrs||{}) if(attrs[k]!=null) el.setAttribute(k,attrs[k]);el.append(...kids);return el;}
+function show(...nodes){view.replaceChildren(...nodes.flat().filter(Boolean));}
+const host=location.hostname;
+const lan=!host.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(host);
+$("backLink").href=lan?"/":`${location.protocol}//${host.split(".").slice(1).join(".")}/`;
+
+const IV={weekly:"jede Woche",biweekly:"alle 14 Tage",twice:"2× im Monat (am 2. und 16.)",monthly:"jeden Monat",quarterly:"alle 3 Monate"};
+const RANGES=[["1T","1T",0],["1W","1W",7],["1M","1M",31],["3M","3M",92],["1J","1J",366],["max","Max",1e9]];
+
+// ---------- Zustand ----------
+let D=null;          // Antwort von /api/depot/overview
+let P=null;          // berechnet: Positionen und Summen
+let INTRA=null;      // Antwort von /api/depot/intraday
+let range="1M"; try{range=localStorage.getItem("depot-range")||"1M";}catch(e){}
+let timer=null;
+
+// ---------- Rechnen ----------
+// Ein Kauf/Verkauf auf den Stand einer Position anwenden. Einstand nach Durchschnittskurs.
+function apply(st,t){
+  if(t.type==="buy"){ st.qty+=t.qty; st.cost+=t.qty*t.price+(t.fee||0); }
+  else{
+    const q=Math.min(t.qty,st.qty), avg=st.qty>0?st.cost/st.qty:0;
+    st.real+=q*t.price-(t.fee||0)-avg*q; st.cost-=avg*q; st.qty-=q;
+    if(st.qty<1e-9){st.qty=0;st.cost=0;}
+  }
+  st.lastPx=t.price;
+}
+function compute(){
+  const byA={};
+  for(const t of D.tx){ t.day=dayOf(t.date); (byA[t.asset]=byA[t.asset]||[]).push(t); }
+  const pos=D.assets.map(a=>{
+    const st={qty:0,cost:0,real:0,lastPx:null};
+    const txs=byA[a.id]||[]; txs.forEach(t=>apply(st,t));
+    const price=a.price??st.lastPx;
+    const value=st.qty*(price||0);
+    const dayAbs=a.price!=null&&a.prev!=null?st.qty*(a.price-a.prev):0;
+    return {a,txs,qty:st.qty,cost:st.cost,real:st.real,price,value,gain:value-st.cost,dayAbs,
+      avg:st.qty>0?st.cost/st.qty:0, plans:D.plans.filter(p=>p.asset===a.id)};
+  });
+  const held=pos.filter(p=>p.qty>0);
+  const sum=k=>held.reduce((x,p)=>x+p[k],0);
+  const value=sum("value"), cost=sum("cost"), dayAbs=sum("dayAbs");
+  const real=pos.reduce((x,p)=>x+p.real,0);
+  held.sort((x,y)=>y.value-x.value);
+  const ts=Math.max(0,...D.assets.map(a=>a.ts||0));
+  P={pos,held,value,cost,gain:value-cost,real,dayAbs,ts,
+    stale:D.assets.some(a=>a.stale||(a.price==null&&byA[a.id]))};
+}
+// Wert, Einstand und realisierter Gewinn je Tag, über alle Wertpapiere (oder nur eines)
+function daySeries(only){
+  const A=P.pos.filter(p=>p.txs.length&&(!only||p.a.id===only));
+  if(!A.length) return [];
+  const days=new Set(); let first=Infinity;
+  for(const p of A) first=Math.min(first,p.txs[0].day);
+  for(const p of A){ for(const x of p.a.hist) if(x[0]>=first) days.add(x[0]); for(const t of p.txs) days.add(t.day); }
+  const st=A.map(p=>({p,ti:0,hi:0,qty:0,cost:0,real:0,lastPx:null,px:null}));
+  return [...days].sort((x,y)=>x-y).map(d=>{
+    let v=0,c=0,r=0;
+    for(const x of st){
+      while(x.ti<x.p.txs.length&&x.p.txs[x.ti].day<=d) apply(x,x.p.txs[x.ti++]);
+      const hist=x.p.a.hist; while(x.hi<hist.length&&hist[x.hi][0]<=d) x.px=hist[x.hi++][1];
+      v+=x.qty*(x.px??x.lastPx??0); c+=x.cost; r+=x.real;
+    }
+    return {d,v,c,r,label:dayDE(d)};
+  });
+}
+// Verlauf von heute: aktueller Bestand mal Kurs im Tagesverlauf
+function intraSeries(only){
+  if(!INTRA) return [];
+  const A=P.held.filter(p=>!only||p.a.id===only);
+  const times=new Set();
+  for(const p of A) for(const x of (INTRA.series[p.a.id]?.points||[])) times.add(x[0]);
+  const st=A.map(p=>{const se=INTRA.series[p.a.id]||{};return {p,pts:se.points||[],i:0,px:se.prev??p.a.prev??p.price};});
+  const cost=A.reduce((x,p)=>x+p.cost,0);
+  return [...times].sort((x,y)=>x-y).map(t=>{
+    let v=0;
+    for(const x of st){ while(x.i<x.pts.length&&x.pts[x.i][0]<=t) x.px=x.pts[x.i++][1]; v+=x.p.qty*(x.px||0); }
+    return {t,v,c:cost,r:0,label:new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr"};
+  });
+}
+
+// ---------- Kurve ----------
+function chartCard(only){
+  const box=h("div",{class:"chart"}), read=h("div",{class:"readout"});
+  const chips=h("div",{class:"chips seg",role:"group","aria-label":"Zeitraum"},RANGES.map(([k,l])=>
+    h("button",{type:"button","aria-pressed":String(range===k),onclick:()=>{range=k;try{localStorage.setItem("depot-range",k);}catch(e){}paint();}},l)));
+  async function paint(){
+    [...chips.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(RANGES[i][0]===range)));
+    let pts, intra=range==="1T"; legC.hidden=intra;
+    if(intra){
+      if(!INTRA||Date.now()-INTRA.at>120e3){ read.replaceChildren(h("span",{class:"muted"},"Wird geladen…")); try{INTRA=await pb("/api/depot/intraday");INTRA.at=Date.now();}catch(e){INTRA=null;} if(range!=="1T") return; }
+      pts=intraSeries(only);
+    }else{
+      const all=daySeries(only), n=RANGES.find(r=>r[0]===range)[2], today=dayOf(D.today);
+      pts=all.filter(p=>p.d>=today-n); if(pts.length<2) pts=all.slice(-2);
+    }
+    if(pts.length<2){ box.replaceChildren(h("div",{class:"empty"},intra?"Für heute gibt es noch keinen Kursverlauf.":"Für eine Kurve braucht es mindestens zwei Tage mit Kursen.")); read.replaceChildren(); return; }
+    // Vergleichswert: Gewinn am Anfang des Zeitraums. Heute: Stand zum Schluss des Vortags.
+    const g=p=>p.v-p.c+p.r;
+    let base=g(pts[0]);
+    if(intra){ const A=P.held.filter(p=>!only||p.a.id===only); base=A.reduce((x,p)=>x+p.qty*((INTRA.series[p.a.id]?.prev??p.a.prev??p.price)||0)-p.cost,0); }
+    const rest=()=>{ const last=pts[pts.length-1], dg=g(last)-base;
+      read.replaceChildren(h("span",{class:"muted"},intra?"Heute":"Gewinn im Zeitraum"),h("span",{class:"r "+cls(dg)},eurS(dg))); };
+    const pick=i=>{ const p=pts[i]; read.replaceChildren(h("span",{class:"muted"},p.label),
+      h("span",{class:"r"},eur(p.v)," ",h("span",{class:cls(p.v-p.c)},"("+eurS(p.v-p.c)+")"))); };
+    draw(box,pts,!intra,pick,rest); rest();
+  }
+  const legC=h("span",{},h("i",{class:"c"}),"Einstand (eingezahlt)");
+  const card=h("div",{class:"card stack"},chips,read,box,h("div",{class:"legend"},h("span",{},h("i"),"Wert"),legC));
+  card.paint=paint;
+  return card;
+}
+function draw(box,pts,showCost,onPick,onRest){
+  const W=Math.max(280,box.clientWidth||600), H=Math.round(Math.min(260,Math.max(170,W*.36))), T=14, B=20, n=pts.length;
+  let lo=Infinity, hi=-Infinity;
+  for(const p of pts){ lo=Math.min(lo,p.v,showCost?p.c:p.v); hi=Math.max(hi,p.v,showCost?p.c:p.v); }
+  if(hi-lo<1e-9){hi+=1;lo-=1;}
+  const pad=(hi-lo)*.06; lo-=pad; hi+=pad;
+  const X=i=>n===1?0:i*W/(n-1), Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const path=k=>pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[k]).toFixed(1)).join("");
+  const svg=s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Verlauf des Depotwerts"});
+  svg.append(
+    s("line",{x1:0,x2:W,y1:H-B,y2:H-B,stroke:"var(--line)"}),
+    s("path",{d:path("v")+`L${W} ${H-B}L0 ${H-B}Z`,fill:"var(--accent-soft)"}),
+    showCost?s("path",{d:path("c"),fill:"none",stroke:"var(--muted)","stroke-width":1.5,"stroke-dasharray":"4 4"}):"",
+    s("path",{d:path("v"),fill:"none",stroke:"var(--accent)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}),
+    s("text",{x:0,y:11},eur(hi-pad)), s("text",{x:0,y:H-B-5},eur(lo+pad)),
+    s("text",{x:0,y:H-4},pts[0].label), s("text",{x:W,y:H-4,"text-anchor":"end"},pts[n-1].label));
+  const cur=s("line",{y1:T,y2:H-B,stroke:"var(--muted)","stroke-width":1,visibility:"hidden"});
+  const dot=s("circle",{r:4.5,fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2,visibility:"hidden"});
+  svg.append(cur,dot);
+  const at=e=>{ const r=svg.getBoundingClientRect(); const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
+    cur.setAttribute("x1",X(i));cur.setAttribute("x2",X(i));dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(pts[i].v));
+    cur.setAttribute("visibility","visible");dot.setAttribute("visibility","visible"); onPick(i); };
+  const off=()=>{cur.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");onRest();};
+  svg.addEventListener("pointerdown",at); svg.addEventListener("pointermove",at);
+  svg.addEventListener("pointerleave",off); svg.addEventListener("pointercancel",off);
+  box.replaceChildren(svg);
+}
+
+// ---------- Start ----------
+function go(hash){ if(location.hash===hash||(!hash&&!location.hash)) route(); else location.hash=hash; }
+window.addEventListener("hashchange",route);
+$("homeLink").addEventListener("click",e=>{e.preventDefault();go("");});
+let painter=null;
+window.addEventListener("resize",()=>painter?.());
+
+async function load(quiet){
+  if(!D&&!quiet) show(h("p",{class:"muted"},"Kurse werden geholt…"));
+  D=await pb("/api/depot/overview"); compute();
+}
+async function route(){
+  if(!auth?.token) return;
+  painter=null;
+  const m=location.hash.match(/^#(p|kauf|plan)=([a-z0-9]+)(?:&t=([a-z0-9]+))?$/i);
+  window.scrollTo(0,0);
+  try{ if(!D) await load(); }
+  catch(e){ if(auth) show(h("p",{class:"status err"},"Konnte nicht laden. Bitte die Seite neu laden.")); return; }
+  const p=m&&P.pos.find(x=>x.a.id===m[2]);
+  if(m&&!p) return go("");
+  if(m&&m[1]==="p") showPos(p);
+  else if(m&&m[1]==="kauf") showTxForm(p,p.txs.find(t=>t.id===m[3]));
+  else if(m&&m[1]==="plan") showPlanForm(p,p.plans.find(t=>t.id===m[3]));
+  else if(location.hash==="#neu") showAdd();
+  else if(location.hash==="#import") showImport();
+  else showHome();
+}
+async function reload(){ try{ await load(true); }catch(e){ return; } route(); }
+
+function standLine(){
+  const t=P.ts?new Date(P.ts):null;
+  const same=t&&t.toDateString()===new Date().toDateString();
+  return h("p",{class:"foot"},t?`Kurse: ${D.source}, Stand ${same?"":t.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})+" "}${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr. `:"",
+    "Ohne Gewähr, keine Anlageberatung. Keine Verbindung zu einer Bank.");
+}
+function showHome(){
+  if(!D.assets.length){
+    show(h("div",{class:"card stack"},
+      h("p",{class:"title"},"Noch nichts im Depot"),
+      h("p",{class:"muted"},"Trag deine Wertpapiere ein: erst das Wertpapier suchen, dann den Bestand oder die einzelnen Käufe dazu. Die Kurse holt das Tool selbst."),
+      h("button",{class:"btn",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
+      h("button",{class:"btn sec",type:"button",onclick:()=>go("#import")},"Mehrere Käufe auf einmal einfügen")),standLine());
+    return;
+  }
+  const dayP=P.value-P.dayAbs>0?P.dayAbs/(P.value-P.dayAbs):null, gainP=P.cost>0?P.gain/P.cost:null;
+  const chart=chartCard(null);
+  const plans=D.plans.map(pl=>({pl,p:P.pos.find(x=>x.a.id===pl.asset)})).filter(x=>x.p);
+  const etf=P.held.filter(p=>p.a.ter>0), etfVal=etf.reduce((x,p)=>x+p.value,0), cost=etf.reduce((x,p)=>x+p.value*p.a.ter/100,0);
+  show(
+    P.stale&&h("div",{class:"warn"},"Die Kursquelle antwortet gerade nicht für alle Werte. Du siehst den letzten bekannten Stand."),
+    h("section",{class:"hero"},
+      h("div",{class:"lbl"},"Gesamtwert"),
+      h("div",{class:"total"},eur(P.value)),
+      h("div",{class:"kpis"},
+        h("div",{class:"kpi"},h("div",{class:"k"},"Heute"),h("div",{class:"v "+cls(P.dayAbs)},eurS(P.dayAbs)),h("div",{class:"p "+cls(P.dayAbs)},pct(dayP))),
+        h("div",{class:"kpi"},h("div",{class:"k"},"Gewinn gesamt"),h("div",{class:"v "+cls(P.gain)},eurS(P.gain)),h("div",{class:"p "+cls(P.gain)},pct(gainP))),
+        h("div",{class:"kpi"},h("div",{class:"k"},"Einstand"),h("div",{class:"v"},eur(P.cost)),Math.abs(P.real)>0.004?h("div",{class:"p "+cls(P.real)},"verkauft: "+eurS(P.real)):null))),
+    chart,
+    h("section",{},h("h2",{},"Positionen"),
+      h("div",{class:"list"},
+        P.held.length?P.held.map(posRow):h("div",{class:"empty"},"Keine Bestände. Trag einen Kauf ein."),
+        P.pos.filter(p=>!p.qty).map(p=>h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
+          h("div",{class:"l1"},h("span",{class:"nm muted"},p.a.name),h("span",{class:"val muted"},p.txs.length?"verkauft":"noch leer")))))),
+    h("div",{class:"row"},
+      h("button",{class:"btn slim",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
+      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#import")},"Mehrere Käufe einfügen")),
+    plans.length?h("section",{},h("h2",{},"Sparpläne"),h("div",{class:"list"},plans.map(({pl,p})=>planRow(pl,p,true)))):null,
+    etf.length?h("section",{},h("h2",{},"Laufende Kosten der ETFs"),h("div",{class:"card stack"},
+      h("div",{class:"facts"},
+        fact("Kostenquote pro Jahr",(etfVal?100*cost/etfVal:0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %"),
+        fact("Etwa pro Jahr",eur(cost))),
+      h("p",{class:"small muted"},"Diese Kosten werden nicht abgebucht: Sie stecken schon im Kurs, genau wie wiederangelegte Erträge bei thesaurierenden ETFs. Am Gesamtwert oben ändert sich dadurch nichts."))):null,
+    standLine());
+  painter=chart.paint; chart.paint();
+}
+function posRow(p){
+  const gp=p.cost>0?p.gain/p.cost:null, dp=p.a.prev?p.a.price/p.a.prev-1:null;
+  return h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
+    h("div",{class:"l1"},h("span",{class:"nm"},p.a.name),h("span",{class:"val"},eur(p.value))),
+    h("div",{class:"l2"},
+      h("span",{},`${num(p.qty,3)} Stk. · ${eur(p.price)}`,dp==null?null:h("span",{class:"wide "+cls(dp)}," "+pct(dp)+" heute")),
+      h("span",{class:"g "+cls(p.gain)},eurS(p.gain)+" ("+pct(gp)+")")),
+    h("div",{class:"share",title:"Anteil am Depot"},h("i",{style:`width:${P.value?Math.max(1,100*p.value/P.value).toFixed(1):0}%`})));
+}
+function fact(k,v,c,sub){ return h("div",{class:"fact"},h("div",{class:"k"},k),h("div",{class:"v "+(c||"")},v),sub?h("div",{class:"s "+(c||"muted")},sub):null); }
+function planRow(pl,p,withName){
+  return h("div",{class:"line"},
+    h("span",{class:"a"},withName?p.a.name:`${eur(pl.amount)} ${IV[pl.interval]}`,
+      h("span",{class:"x"},(withName?`${eur(pl.amount)} ${IV[pl.interval]} · `:"")+(pl.active?(pl.next?`nächster Kauf am ${dDE(pl.next)}`:"abgelaufen"):"pausiert"))),
+    h("span",{class:"acts"},h("button",{class:"mini",type:"button",onclick:()=>go(`#plan=${p.a.id}&t=${pl.id}`)},"Ändern")));
+}
+
+// ---------- Ein Wertpapier ----------
+function showPos(p){
+  const a=p.a, gp=p.cost>0?p.gain/p.cost:null, dp=a.prev?a.price/a.prev-1:null;
+  const chart=p.txs.length?chartCard(a.id):null;
+  const terIn=h("input",{inputmode:"decimal",placeholder:"z. B. 0,20",value:a.ter?num(a.ter,2):""});
+  const distIn=h("select",{},h("option",{value:""},"nicht angegeben"),h("option",{value:"acc"},"thesaurierend (legt Erträge wieder an)"),h("option",{value:"dist"},"ausschüttend (zahlt Erträge aus)"));
+  distIn.value=a.dist||"";
+  const iStatus=h("p",{class:"status",role:"status"});
+  const saveInfo=async()=>{
+    const ter=terIn.value.trim()?parseNum(terIn.value):0;
+    if(!(ter>=0&&ter<=10)){iStatus.className="status err";iStatus.textContent="Kosten bitte als Prozentzahl, z. B. 0,20.";return;}
+    try{ await pb(rec("depot_assets",a.id),{method:"PATCH",json:{ter,dist:distIn.value}}); a.ter=ter;a.dist=distIn.value; iStatus.className="status";iStatus.textContent="Gespeichert."; }
+    catch(e){ iStatus.className="status err";iStatus.textContent="Konnte nicht speichern."; }
+  };
+  const txs=p.txs.slice().reverse();
+  show(
+    h("section",{class:"stack"},
+      h("div",{},h("div",{class:"title"},a.name),h("p",{class:"small muted"},[a.kind,a.isin,a.wkn&&"WKN "+a.wkn].filter(Boolean).join(" · "))),
+      h("div",{class:"facts"},
+        fact("Wert",eur(p.value)), fact("Gewinn",eurS(p.gain),cls(p.gain),pct(gp)), fact("Kurs",eur(p.price),"",dp==null?null:pct(dp)+" heute"),
+        fact("Stück",num(p.qty)), fact("Ø Kaufkurs",p.qty?eur(p.avg):"–"), fact("Einstand",eur(p.cost)),
+        Math.abs(p.real)>0.004?fact("Gewinn aus Verkäufen",eurS(p.real),cls(p.real)):null,
+        p.value&&P.value?fact("Anteil am Depot",num(100*p.value/P.value,1)+" %"):null)),
+    a.stale&&h("div",{class:"warn"},"Für dieses Wertpapier kommt gerade kein frischer Kurs."),
+    chart,
+    h("div",{class:"row"},
+      h("button",{class:"btn slim",type:"button",onclick:()=>go("#kauf="+a.id)},"Kauf oder Verkauf eintragen"),
+      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#plan="+a.id)},"Sparplan anlegen")),
+    p.plans.length?h("section",{},h("h2",{},"Sparplan"),h("div",{class:"list"},p.plans.map(pl=>planRow(pl,p,false)))):null,
+    h("section",{},h("h2",{},"Käufe und Verkäufe"),
+      h("div",{class:"list"},txs.length?txs.map(t=>h("div",{class:"line"},
+        h("span",{class:"a"},`${t.type==="buy"?"Kauf":"Verkauf"} ${num(t.qty,4)} Stk. zu ${eur(t.price)}`,
+          h("span",{class:"x"},dDE(t.date)+" · "+eur(t.qty*t.price)+(t.fee?" · Gebühr "+eur(t.fee):"")+(t.note&&t.note!=="Sparplan"?" · "+t.note:""),t.plan||t.note==="Sparplan"?h("span",{class:"tag"},"Sparplan"):null)),
+        h("span",{class:"acts"},h("button",{class:"mini",type:"button",onclick:()=>go(`#kauf=${a.id}&t=${t.id}`)},"Ändern")))):h("div",{class:"empty"},"Noch nichts eingetragen."))),
+    h("section",{},h("h2",{},"Kosten und Erträge"),
+      h("div",{class:"card stack"},
+        h("div",{class:"form"},
+          h("label",{class:"field"},h("span",{class:"flbl"},"Kosten (% pro Jahr)"),terIn),
+          h("label",{class:"field"},h("span",{class:"flbl"},"Erträge"),distIn)),
+        h("p",{class:"small muted"},"Nur zur Information. Bei ETFs stecken laufende Kosten und wiederangelegte Erträge schon im Kurs und damit im Wert oben. Ausgezahlte Dividenden rechnet das Tool nicht mit."),
+        h("div",{class:"row"},h("button",{class:"btn sec slim",type:"button",onclick:saveInfo},"Speichern"),iStatus))),
+    h("button",{class:"link",type:"button",onclick:async()=>{
+      if(!confirm(`„${a.name}“ mit allen Käufen und Sparplänen löschen?`)) return;
+      try{ await pb(rec("depot_assets",a.id),{method:"DELETE"}); D=null; go(""); }catch(e){ alert("Konnte nicht löschen."); }
+    }},"Dieses Wertpapier aus dem Depot löschen"),
+    standLine());
+  if(chart){ painter=chart.paint; chart.paint(); }
+}
+
+// ---------- Kauf / Verkauf ----------
+function showTxForm(p,t){
+  const a=p.a; let type=t?.type||"buy";
+  const date=h("input",{type:"date",value:t?.date||todayISO(),max:todayISO(),required:true});
+  const qty=h("input",{inputmode:"decimal",placeholder:"z. B. 12,5",value:t?num(t.qty):"",required:true});
+  const price=h("input",{inputmode:"decimal",placeholder:"z. B. 98,40",value:t?num(t.price,4):(a.price?num(a.price,4):""),required:true});
+  const fee=h("input",{inputmode:"decimal",placeholder:"0",value:t?.fee?num(t.fee,2):""});
+  const noteIn=h("input",{maxlength:200,placeholder:"z. B. Startbestand laut Depotauszug",value:t?.note||""});
+  const sumEl=h("p",{class:"small muted"}), status=h("p",{class:"status",role:"status"});
+  const seg=h("div",{class:"chips"},[["buy","Kauf"],["sell","Verkauf"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(type===v),onclick:e=>{type=v;[...seg.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));}},l)));
+  const upd=()=>{const q=parseNum(qty.value),pr=parseNum(price.value);sumEl.textContent=q>0&&pr>=0?`Das sind ${eur(q*pr)}.`:"";};
+  qty.addEventListener("input",upd); price.addEventListener("input",upd); upd();
+  const form=h("form",{class:"card stack",onsubmit:async e=>{
+    e.preventDefault();
+    const q=parseNum(qty.value), pr=parseNum(price.value), f=fee.value.trim()?parseNum(fee.value):0;
+    if(!(q>0)||!(pr>=0)||!(f>=0)||!date.value){status.className="status err";status.textContent="Bitte Datum, Stück und Kurs prüfen.";return;}
+    const json={date:date.value,type,qty:q,price:pr,fee:f,note:noteIn.value.trim()};
+    try{
+      if(t) await pb(rec("depot_tx",t.id),{method:"PATCH",json});
+      else await pb(rec("depot_tx"),{json:{...json,owner:auth.record.id,asset:a.id}});
+      D=null; go("#p="+a.id);
+    }catch(err){status.className="status err";status.textContent="Konnte nicht speichern.";}
+  }},
+    h("div",{},h("h2",{},t?"Eintrag ändern":"Kauf oder Verkauf eintragen"),h("div",{class:"title"},a.name)),
+    seg,
+    h("div",{class:"form"},
+      h("label",{class:"field"},h("span",{class:"flbl"},"Datum"),date),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Stück"),qty),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Kurs je Stück (€)"),price),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Gebühr (€)"),fee),
+      h("label",{class:"field full"},h("span",{class:"flbl"},"Notiz"),noteIn)),
+    sumEl,
+    h("p",{class:"small muted"},"Für den Startbestand: Stückzahl und durchschnittlichen Kaufkurs aus dem Depotauszug nehmen und als einen Kauf eintragen."),
+    h("div",{class:"row"},h("button",{class:"btn",type:"submit"},"Speichern"),h("button",{class:"btn sec",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),
+      t&&h("button",{class:"btn danger",type:"button",onclick:async()=>{
+        if(!confirm("Diesen Eintrag löschen?")) return;
+        try{ await pb(rec("depot_tx",t.id),{method:"DELETE"}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht löschen.";}
+      }},"Löschen")),
+    status);
+  show(form);
+}
+
+// ---------- Sparplan ----------
+function showPlanForm(p,pl){
+  const a=p.a;
+  const amount=h("input",{inputmode:"decimal",placeholder:"z. B. 100",value:pl?num(pl.amount,2):"",required:true});
+  const iv=h("select",{},Object.entries(IV).map(([k,l])=>h("option",{value:k},l))); iv.value=pl?.interval||"biweekly";
+  const start=h("input",{type:"date",value:pl?.start||todayISO(),required:true});
+  const end=h("input",{type:"date",value:pl?.end||""});
+  const status=h("p",{class:"status",role:"status"});
+  const form=h("form",{class:"card stack",onsubmit:async e=>{
+    e.preventDefault();
+    const am=parseNum(amount.value);
+    if(!(am>=1)||!start.value||(end.value&&end.value<start.value)){status.className="status err";status.textContent="Bitte Betrag und Datum prüfen.";return;}
+    const json={amount:am,interval:iv.value,start:start.value,end:end.value||""};
+    try{
+      if(pl) await pb(rec("depot_plans",pl.id),{method:"PATCH",json});
+      else await pb(rec("depot_plans"),{json:{...json,active:true,owner:auth.record.id,asset:a.id}});
+      D=null; go("#p="+a.id);
+    }catch(err){status.className="status err";status.textContent="Konnte nicht speichern.";}
+  }},
+    h("div",{},h("h2",{},pl?"Sparplan ändern":"Sparplan anlegen"),h("div",{class:"title"},a.name)),
+    h("div",{class:"form"},
+      h("label",{class:"field"},h("span",{class:"flbl"},"Betrag je Kauf (€)"),amount),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Rhythmus"),iv),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Erster Kauf am"),start),
+      h("label",{class:"field"},h("span",{class:"flbl"},"Letzter Kauf am (leer = läuft weiter)"),end)),
+    h("div",{class:"info"},"Das Tool trägt die Käufe selbst ein, zum Kurs des jeweiligen Tages (am Wochenende zum Kurs des nächsten Handelstags). Liegt der erste Kauf in der Vergangenheit, werden alle Käufe seitdem nachgetragen. Der echte Kurs in Trade Republic kann leicht abweichen; jeden Eintrag kannst du nachträglich ändern."),
+    h("div",{class:"row"},h("button",{class:"btn",type:"submit"},"Speichern"),h("button",{class:"btn sec",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),
+      pl&&h("button",{class:"btn sec",type:"button",onclick:async()=>{
+        try{ await pb(rec("depot_plans",pl.id),{method:"PATCH",json:{active:!pl.active}}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht speichern.";}
+      }},pl.active?"Pausieren":"Fortsetzen"),
+      pl&&h("button",{class:"btn danger",type:"button",onclick:async()=>{
+        if(!confirm("Sparplan löschen? Die schon eingetragenen Käufe bleiben.")) return;
+        try{ await pb(rec("depot_plans",pl.id),{method:"DELETE"}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht löschen.";}
+      }},"Löschen")),
+    status);
+  show(form);
+}
+
+// ---------- Wertpapier hinzufügen ----------
+function showAdd(){
+  const q=h("input",{type:"search",placeholder:"ISIN, WKN oder Name",autocomplete:"off",autocapitalize:"off",required:true});
+  const out=h("div",{}), status=h("p",{class:"status",role:"status"});
+  const add=async it=>{
+    status.className="status";status.textContent="Wird angelegt…";
+    try{ const a=await pb("/api/depot/assets",{json:{isin:it.isin}}); D=null; go("#kauf="+a.id); }
+    catch(e){status.className="status err";status.textContent=e.message||"Konnte nicht anlegen.";}
+  };
+  const form=h("form",{class:"card stack",onsubmit:async e=>{
+    e.preventDefault(); status.className="status";status.textContent="Suche…"; out.replaceChildren();
+    try{
+      const d=await pb("/api/depot/search?q="+encodeURIComponent(q.value.trim()));
+      status.textContent=d.items.length?"":"Nichts gefunden. Am sichersten ist die ISIN (steht im Depotauszug).";
+      if(d.items.length) out.replaceChildren(h("div",{class:"list"},d.items.map(it=>h("button",{class:"pos",type:"button",onclick:()=>add(it)},
+        h("div",{class:"l1"},h("span",{class:"nm"},it.name),h("span",{class:"val muted"},it.kind)),
+        h("div",{class:"l2"},h("span",{},it.isin+(it.wkn?" · WKN "+it.wkn:"")),h("span",{},P.pos.some(p=>p.a.isin===it.isin)?"schon im Depot":"Hinzufügen →"))))));
+    }catch(err){status.className="status err";status.textContent=err.message||"Die Suche hat nicht geklappt.";}
+  }},
+    h("h2",{},"Wertpapier hinzufügen"),
+    h("div",{class:"row"},h("div",{style:"flex:1;min-width:180px"},q),h("button",{class:"btn",type:"submit"},"Suchen")),
+    h("p",{class:"small muted"},"Gesucht wird bei Lang & Schwarz, dem Handelsplatz von Trade Republic. Aktien und ETFs findest du dort fast alle."),
+    status);
+  show(form,out,h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
+  q.focus();
+}
+
+// ---------- Mehrere Käufe einfügen ----------
+function showImport(){
+  const ta=h("textarea",{placeholder:"03.03.2025;IE00B4L5Y983;Kauf;40;98,50\n10.06.2025;DE0007164600;Kauf;5;250,00;1,00",spellcheck:"false"});
+  const status=h("p",{class:"status",role:"status"}), btn=h("button",{class:"btn",type:"submit"},"Einfügen");
+  const parse=()=>{
+    const rows=[], bad=[];
+    ta.value.split(/\r?\n/).forEach((ln,i)=>{
+      ln=ln.trim(); if(!ln||/^datum/i.test(ln)) return;
+      const c=ln.split(/[;\t]/).map(x=>x.trim());
+      let d=c[0]; const m=d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); if(m) d=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+      const type=/^(k|buy)/i.test(c[2]||"")?"buy":/^(v|sell)/i.test(c[2]||"")?"sell":"";
+      const qty=parseNum(c[3]), price=parseNum(c[4]), fee=c[5]?parseNum(c[5]):0, isin=(c[1]||"").toUpperCase();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(dayOf(d))||!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(isin)||!type||!(qty>0)||!(price>=0)||!(fee>=0)) bad.push(i+1);
+      else rows.push({date:d,isin,type,qty,price,fee,note:c[6]||""});
+    });
+    return {rows,bad};
+  };
+  const form=h("form",{class:"card stack",onsubmit:async e=>{
+    e.preventDefault();
+    const {rows,bad}=parse();
+    if(bad.length){status.className="status err";status.textContent="Diese Zeilen verstehe ich nicht: "+bad.join(", ")+". Es wurde nichts eingefügt.";return;}
+    if(!rows.length){status.className="status err";status.textContent="Keine Zeilen gefunden.";return;}
+    btn.disabled=true; const ids={}; let n=0;
+    try{
+      for(const isin of new Set(rows.map(r=>r.isin))){ status.className="status";status.textContent=`Suche ${isin}…`; ids[isin]=(await pb("/api/depot/assets",{json:{isin}})).id; }
+      for(const r of rows){ status.textContent=`Trage ein: ${++n} von ${rows.length}…`;
+        await pb(rec("depot_tx"),{json:{owner:auth.record.id,asset:ids[r.isin],date:r.date,type:r.type,qty:r.qty,price:r.price,fee:r.fee,note:r.note}}); }
+      D=null; go("");
+    }catch(err){ D=null; btn.disabled=false; status.className="status err";
+      status.textContent=`Abgebrochen nach ${Math.max(0,n-1)} von ${rows.length} Zeilen: ${err.message||"Fehler"}. Die schon eingetragenen Zeilen bitte nicht noch einmal einfügen.`; }
+  }},
+    h("h2",{},"Mehrere Käufe auf einmal einfügen"),
+    h("p",{class:"small muted"},"Eine Zeile je Kauf oder Verkauf, getrennt mit Strichpunkt:"),
+    h("p",{class:"mono small"},"Datum;ISIN;Kauf oder Verkauf;Stück;Kurs;Gebühr"),
+    ta,
+    h("p",{class:"small muted"},"Datum als 03.03.2025, Zahlen mit Komma. Die Gebühr darf fehlen. Unbekannte Wertpapiere werden automatisch angelegt."),
+    h("div",{class:"row"},btn,h("button",{class:"btn sec",type:"button",onclick:()=>go("")},"Abbrechen")),
+    status);
+  show(form);
+}
+
+// ---------- Aktuell halten ----------
+// alle 2 Minuten frische Kurse, solange die Seite offen und sichtbar ist und kein Formular bearbeitet wird
+function tick(){
+  if(document.hidden||!auth?.token||!D) return;
+  if(/^#(kauf|plan|neu|import)/.test(location.hash)) return;
+  if(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const y=window.scrollY; reload().then(()=>window.scrollTo(0,y));
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tick(); });
+
+// ---------- Login ----------
+function showLogin(){ clearInterval(timer); D=null; view.replaceChildren(); $("login").hidden=false; $("who").hidden=true; }
+function showApp(){ $("login").hidden=true; $("who").hidden=false; $("whoName").textContent=`Angemeldet als ${auth?.record?.name||auth?.record?.email||""}`; }
+$("login").addEventListener("submit",async e=>{
+  e.preventDefault(); $("lStatus").textContent="";
+  try{
+    const r=await fetch(API+"/api/collections/users/auth-with-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identity:$("lEmail").value.trim(),password:$("lPass").value})});
+    if(!r.ok) throw new Error();
+    const d=await r.json(); saveAuth({token:d.token,record:d.record}); $("lPass").value=""; start();
+  }catch(err){$("lStatus").textContent="Anmeldung fehlgeschlagen. E-Mail und Passwort prüfen.";$("lStatus").className="status err";}
+});
+$("logout").addEventListener("click",()=>{saveAuth(null);try{localStorage.removeItem("quiz-auth");localStorage.removeItem("bg-auth");}catch(e){}showLogin();});
+
+async function start(){
+  if(!auth?.token){showLogin();return;}
+  try{const r=await pb("/api/collections/users/auth-refresh",{method:"POST"}); saveAuth({token:r.token,record:r.record});}
+  catch(e){if(!auth) return; /* offline o. ä.: alten Token weiterverwenden */}
+  showApp(); clearInterval(timer); timer=setInterval(tick,120e3); route();
+}
+start();
+</script>
+</body>
+</html>

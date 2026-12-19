@@ -143,6 +143,20 @@ footer .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em}
   </svg>
 </template>
 
+<!-- Bild für die Depot-Kachel: Wertkurve mit Einstandslinie und Anteilsbalken -->
+<template id="art-depot">
+  <svg class="art" viewBox="0 0 300 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="128" fill="#1F2B24"/>
+    <g stroke="#2C3B32" stroke-width="1"><path d="M0 32H300M0 64H300M0 96H300"/></g>
+    <path d="M0 92H300" stroke="#F4EFE6" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>
+    <path d="M0 100C30 96 44 104 70 90s34-8 56-22 30 10 52-6 34-30 60-34 38-8 62-18V128H0Z" fill="#D9A84E" opacity=".16"/>
+    <path d="M0 100C30 96 44 104 70 90s34-8 56-22 30 10 52-6 34-30 60-34 38-8 62-18" fill="none" stroke="#D9A84E" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="238" cy="28" r="5" fill="#D9A84E" stroke="#1F2B24" stroke-width="2"/>
+    <rect x="22" y="18" width="64" height="9" rx="4.5" fill="#F4EFE6"/>
+    <rect x="22" y="33" width="38" height="7" rx="3.5" fill="#8BC596"/>
+  </svg>
+</template>
+
 <script>
 // Neue Spiele hier eintragen. "sub" ist die Unteradresse: backgammon -> backgammon.<domain>
 const APPS = [
@@ -150,6 +164,8 @@ const APPS = [
     desc: "Der ewige Punktestand Koni gegen Mondel. Mit Verlauf und Fotoerkennung.", tag: "2 Spieler" },
   { sub: "quiz", name: "Quiz", art: "art-quiz",
     desc: "Quizabend reihum an einem Handy oder jeder am eigenen, dazu Schnellrunde und Solo. 750 Fragen in 19 Kategorien.", tag: "1 bis viele Spieler" },
+  { sub: "depot", name: "Depot", art: "art-depot", list: "tools",
+    desc: "Dein Depot von Hand nachgebaut: Wert, Gewinn und Verlauf mit aktuellen Kursen. Jeder sieht nur sein eigenes.", tag: "Privat" },
   { sub: "wetter", name: "Wetter", art: "art-wetter", list: "tools",
     desc: "Sechs Tage im Detail: Temperatur, Sonne, Niederschlag und Wind je Stunde.", tag: "Vorhersage" },
 ];
