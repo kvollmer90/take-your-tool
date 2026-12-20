@@ -57,6 +57,13 @@ http://depot.{$DOMAIN} {
 	}
 }
 
+# Lisa: lisa.<domain> (Weihnachtsüberraschung, nur Dateien, keine Kachel auf der Startseite;
+# bei Cloudflare Access eine eigene Anwendung nur für diese Adresse)
+http://lisa.{$DOMAIN} {
+	root * /srv/lisa
+	file_server
+}
+
 # Heimnetz ohne Domain (http://nuc90 oder IP): Startseite unter /, Spiele unter /<spiel>/
 :80 {
 	import pocketbase_api
@@ -78,6 +85,11 @@ http://depot.{$DOMAIN} {
 	redir /depot /depot/
 	handle_path /depot/* {
 		root * /srv/depot
+		file_server
+	}
+	redir /lisa /lisa/
+	handle_path /lisa/* {
+		root * /srv/lisa
 		file_server
 	}
 	handle {

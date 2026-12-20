@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#16324F">
+<meta name="format-detection" content="telephone=no">
+<title>Frohe Weihnachten</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --night:#16324F; --night2:#0E2238; --snow:#FFFFFF; --card:#FFFDF8; --ink:#22303C; --muted:#6B7A88;
+  --red:#D8433B; --red2:#B5322B; --green:#2E8B62; --gold:#F2B531; --sky1:#BFE3F7; --sky2:#F4FBFF;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --emoji: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--night2);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;
+  background:linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);-webkit-font-smoothing:antialiased;
+  touch-action:manipulation;overflow-x:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* Schnee im Hintergrund */
+.flakes{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flakes i{position:absolute;top:-20px;color:#fff;opacity:.7;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+@media (prefers-reduced-motion: reduce){.flakes{display:none}}
+
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 14px 36px}
+header{text-align:center;color:#fff;padding:8px 0 14px}
+header h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:.01em}
+.steps{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.steps span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--emoji);font-size:1.1rem;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);transition:.3s}
+.steps span.now{background:var(--gold);border-color:#fff;transform:scale(1.12)}
+.steps span.done{background:var(--green);border-color:#fff}
+
+.card{background:var(--card);border-radius:22px;padding:22px 18px;box-shadow:0 12px 30px rgba(0,0,0,.3);text-align:center}
+.card h2{margin:0 0 8px;font-size:1.45rem;font-weight:800;line-height:1.2}
+.card p{margin:8px 0}
+.big{font-family:var(--emoji);font-size:3.6rem;line-height:1.1;margin:4px 0 10px}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:1.1rem;
+  padding:14px 30px;min-height:52px;margin-top:14px;box-shadow:0 5px 0 var(--red2);transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
+.hint{color:var(--muted);font-size:.9rem}
+[hidden]{display:none !important}
+
+/* Spielfläche */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));
+  box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.75);
+  font-weight:800}
+.hud small{font-weight:600;color:var(--muted)}
+.bar{flex:1;height:12px;border-radius:99px;background:#DCE8F0;overflow:hidden;max-width:180px}
+.bar b{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
+canvas.game{display:block;width:100%;height:300px;touch-action:none;-webkit-user-select:none;user-select:none}
+.say{position:absolute;left:0;right:0;top:64px;text-align:center;font-weight:800;font-size:1.15rem;color:var(--red);
+  pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 1px 0 #fff}
+.say.on{opacity:1}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.93);padding:18px;text-align:center}
+.over h2{margin:0 0 6px;font-size:1.4rem;font-weight:800}
+.over p{margin:6px 0}
+
+/* Memo */
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.memo button{aspect-ratio:1;border:0;border-radius:16px;background:var(--red);box-shadow:0 4px 0 var(--red2);position:relative;
+  font-family:var(--emoji);font-size:clamp(1.7rem,9vw,2.6rem);padding:0;color:transparent}
+.memo button::before{content:"🎄";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.7em;opacity:.9}
+.memo button.open,.memo button.hit{background:#fff;color:inherit;box-shadow:0 4px 0 #D5DEE5;animation:turn .25s ease-out}
+@keyframes turn{from{transform:scaleX(.1)}}
+.memo button.open::before,.memo button.hit::before{content:none}
+.memo button.hit{background:#DFF3E7;box-shadow:0 4px 0 #B9DEC8}
+
+/* Finale */
+.gift{font-family:var(--emoji);font-size:7rem;line-height:1;border:0;background:none;padding:10px;animation:wob 1.4s ease-in-out infinite}
+.gift.t1{animation-duration:.7s}.gift.t2{animation-duration:.35s}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+.voucher{border:3px dashed var(--gold);border-radius:18px;padding:20px 16px;margin-top:6px;background:
+  radial-gradient(circle at 12% 15%,rgba(242,181,49,.18),transparent 40%),radial-gradient(circle at 90% 85%,rgba(216,67,59,.12),transparent 45%),#fff;
+  animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.voucher .lab{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:800}
+.voucher h2{font-size:1.6rem;margin:6px 0 10px}
+.voucher .txt{white-space:pre-line;font-size:1.05rem}
+.voucher .von{margin-top:14px;font-weight:800}
+.again{display:block;margin:18px auto 0;border:0;background:none;color:rgba(255,255,255,.7);text-decoration:underline;font-size:.9rem;padding:10px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+@media (min-width:700px){
+  main{padding-top:40px}
+  header h1{font-size:1.9rem}
+  canvas.game{height:340px}
+  .memo{gap:14px;padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="flakes" id="flakes" aria-hidden="true"></div>
+<canvas id="confetti" hidden></canvas>
+<main>
+  <header>
+    <h1 id="title">Frohe Weihnachten, Lisa!</h1>
+    <div class="steps" id="steps" aria-hidden="true">
+      <span>🐴</span><span>🐶</span><span>🧠</span><span>🎁</span>
+    </div>
+  </header>
+
+  <!-- Start -->
+  <section class="card" id="s-start">
+    <div class="big">🐴🎅🐶</div>
+    <h2>Dein Geschenk ist gut versteckt</h2>
+    <p>Koni hat es Contina und Marty anvertraut. Die beiden rücken es erst heraus, wenn du drei kleine Aufgaben mit ihnen geschafft hast. Koni schaut als Weihnachtsmann zu.</p>
+    <button class="btn" id="go" type="button">Los geht’s</button>
+  </section>
+
+  <!-- Aufgabe 1 und 2: Spielfläche -->
+  <section class="stage" id="s-game" hidden>
+    <div class="hud">
+      <span id="hud-name"></span>
+      <div class="bar"><b id="hud-bar"></b></div>
+      <small id="hud-count"></small>
+    </div>
+    <canvas class="game" id="cv"></canvas>
+    <div class="say" id="say"></div>
+    <div class="over" id="over">
+      <div>
+        <div class="big" id="ov-emoji"></div>
+        <h2 id="ov-title"></h2>
+        <p id="ov-text"></p>
+        <button class="btn" id="ov-btn" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aufgabe 3: Memo -->
+  <section class="stage" id="s-memo" hidden>
+    <div class="hud">
+      <span>Aufgabe 3: Paare finden</span>
+      <div class="bar"><b id="memo-bar"></b></div>
+      <small id="memo-count"></small>
+    </div>
+    <div class="memo" id="memo"></div>
+    <div class="over" id="memo-over">
+      <div>
+        <div class="big" id="mo-emoji">🧠</div>
+        <h2 id="mo-title">Aufgabe 3: Paare finden</h2>
+        <p id="mo-text">Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.</p>
+        <button class="btn" id="mo-btn" type="button">Start</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finale -->
+  <section class="card" id="s-final" hidden>
+    <div id="gift-wrap">
+      <h2>Geschafft!</h2>
+      <div class="big">🐴🎅🐶</div>
+      <p>Contina und Marty geben dein Geschenk frei, Koni überreicht es dir. Tipp es an, um es auszupacken.</p>
+      <button class="gift" id="gift" type="button" aria-label="Geschenk auspacken">🎁</button>
+      <p class="hint" id="gift-hint">Noch 3-mal tippen</p>
+    </div>
+    <div class="voucher" id="voucher" hidden>
+      <div class="lab">Gutschein</div>
+      <h2 id="v-title"></h2>
+      <div class="txt" id="v-text"></div>
+      <div class="von" id="v-von"></div>
+    </div>
+  </section>
+
+  <button class="again" id="again" type="button" hidden>Nochmal von vorn spielen</button>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'lisa-weihnachten-stand';
+var EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+// Der Gutschein-Text. Liegt neben der Seite eine Datei gutschein.json
+// ({"titel":"…","text":"…","von":"…"}), wird sie stattdessen genommen.
+var GUTSCHEIN = { titel: 'Dein Gutschein', text: 'Hier steht bald, was du bekommst.', von: '' };
+fetch('gutschein.json', { cache: 'no-store' })
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(j){ if (j && typeof j === 'object') { for (var k in GUTSCHEIN) if (typeof j[k] === 'string') GUTSCHEIN[k] = j[k]; } })
+  .catch(function(){});
+
+// ---------- Schnee ----------
+(function(){
+  var box = $('flakes'), html = '';
+  for (var i = 0; i < 26; i++) {
+    html += '<i style="left:' + (Math.random()*100).toFixed(1) + '%;font-size:' + (8 + Math.random()*14).toFixed(0) +
+      'px;animation-duration:' + (7 + Math.random()*9).toFixed(1) + 's;animation-delay:-' + (Math.random()*16).toFixed(1) + 's">❄</i>';
+  }
+  box.innerHTML = html;
+})();
+
+// ---------- Ablauf ----------
+// Stand: 0 Start, 1 Contina, 2 Marty, 3 Memo, 4 Finale
+var step = 0;
+try { step = Math.max(0, Math.min(4, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, String(step)); } catch(e){} }
+
+function show(n){
+  step = n; save();
+  stopLoop();
+  $('s-start').hidden = n !== 0;
+  $('s-game').hidden = !(n === 1 || n === 2);
+  $('s-memo').hidden = n !== 3;
+  $('s-final').hidden = n !== 4;
+  $('again').hidden = n === 0;
+  var dots = $('steps').children;
+  for (var i = 0; i < dots.length; i++) {
+    dots[i].className = (i + 1 < n) ? 'done' : (i + 1 === n ? 'now' : '');
+  }
+  if (n === 1) introGame(runner);
+  if (n === 2) introGame(catcher);
+  if (n === 3) introMemo();
+  if (n === 4) initFinal();
+  window.scrollTo(0, 0);
+}
+$('go').onclick = function(){ show(1); };
+$('again').onclick = function(){ show(0); };
+
+// ---------- Gemeinsames für die zwei Bewegungsspiele ----------
+var cv = $('cv'), ctx = cv.getContext('2d'), W = 0, H = 0;
+var raf = 0, last = 0, current = null, running = false, sayTimer = 0;
+
+function fit(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', function(){ if (current && !$('s-game').hidden) { fit(); current.draw(); } });
+
+function emoji(ch, x, y, size, flip, rot){
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  if (flip) ctx.scale(-1, 1);
+  ctx.font = size + 'px ' + EMOJI;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(ch, 0, 0);
+  ctx.restore();
+}
+function say(text){
+  var el = $('say');
+  el.textContent = text; el.classList.add('on');
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(function(){ el.classList.remove('on'); }, 900);
+}
+function hud(game){
+  $('hud-name').textContent = game.name;
+  $('hud-count').textContent = game.score + ' / ' + game.goal;
+  $('hud-bar').style.width = (100 * game.score / game.goal) + '%';
+}
+function overlay(em, title, text, btn, fn){
+  $('ov-emoji').textContent = em;
+  $('ov-title').textContent = title;
+  $('ov-text').textContent = text;
+  $('ov-btn').textContent = btn;
+  $('ov-btn').onclick = fn;
+  $('over').hidden = false;
+}
+function introGame(game){
+  current = game;
+  game.reset();
+  fit(); hud(game); game.draw();
+  overlay(game.emoji, game.name, game.intro, 'Start', function(){
+    $('over').hidden = true;
+    startLoop();
+  });
+}
+function win(game){
+  stopLoop();
+  overlay('🎉', 'Geschafft!', game.outro, 'Weiter', function(){ show(step + 1); });
+}
+function startLoop(){
+  running = true; last = 0;
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+}
+function stopLoop(){ running = false; cancelAnimationFrame(raf); }
+function tick(t){
+  if (!running) return;
+  var dt = last ? Math.min((t - last) / 1000, 0.034) : 0.016;
+  last = t;
+  current.update(dt);
+  current.draw();
+  hud(current);
+  if (current.score >= current.goal) { win(current); return; }
+  raf = requestAnimationFrame(tick);
+}
+function ground(y){
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, y, W, H - y);
+  ctx.fillStyle = '#E3EEF5';
+  ctx.fillRect(0, y, W, 3);
+}
+
+// ---------- Aufgabe 1: Contina springt ----------
+var runner = {
+  name: 'Aufgabe 1: Contina springt',
+  emoji: '🐴',
+  intro: 'Contina galoppiert durch den Schnee, Koni feuert an der Strecke an. Tipp auf das Bild, damit sie springt, und bring sie fehlerfrei über 8 Hindernisse. Fällt eine Stange, zählt der Sprung nicht.',
+  outro: 'Acht saubere Sprünge, was für ein Ritt! Koni klatscht, Contina ist zufrieden. Jetzt ist Marty dran.',
+  goal: 8, score: 0,
+  reset: function(){
+    this.score = 0; this.y = 0; this.vy = 0; this.obs = []; this.next = 1.1; this.t = 0; this.trees = []; this.koni = 260;
+    for (var i = 0; i < 5; i++) this.trees.push({ x: Math.random() * 600, s: 26 + Math.random() * 20 });
+  },
+  jump: function(){ if (this.y === 0) this.vy = 640; },
+  update: function(dt){
+    var speed = 235 + this.score * 6, hx = 72, fenceH = 40;
+    this.t += dt;
+    this.vy -= 1750 * dt;
+    this.y += this.vy * dt;
+    if (this.y <= 0) { this.y = 0; this.vy = 0; }
+    this.next -= dt;
+    if (this.next <= 0) { this.obs.push({ x: W + 30, hit: false, done: false }); this.next = 1.35 + Math.random() * 0.9; }
+    for (var i = 0; i < this.trees.length; i++) {
+      var tr = this.trees[i]; tr.x -= speed * 0.35 * dt;
+      if (tr.x < -40) { tr.x = W + 40 + Math.random() * 120; tr.s = 26 + Math.random() * 20; }
+    }
+    this.koni -= speed * 0.35 * dt;
+    if (this.koni < -60) this.koni = W + 200 + Math.random() * 200;
+    for (i = this.obs.length - 1; i >= 0; i--) {
+      var o = this.obs[i];
+      o.x -= speed * dt;
+      if (!o.hit && !o.done && Math.abs(o.x - hx) < 28 && this.y < fenceH - 8) { o.hit = true; say('Stange gefallen!'); }
+      if (!o.done && o.x < hx - 34) { o.done = true; if (!o.hit) { this.score++; say(['Super!', 'Sauber!', 'Klasse!', 'Drüber!'][this.score % 4]); } }
+      if (o.x < -40) this.obs.splice(i, 1);
+    }
+  },
+  draw: function(){
+    var gy = H - 46, hx = 72;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < this.trees.length; i++) emoji('🎄', this.trees[i].x, gy + 2, this.trees[i].s);
+    emoji('🎅', this.koni, gy + 2 - Math.abs(Math.sin(this.t * 6)) * 5, 40);
+    ground(gy);
+    for (i = 0; i < this.obs.length; i++) {
+      var o = this.obs[i];
+      ctx.fillStyle = '#8A5A3B';
+      ctx.fillRect(o.x - 13, gy - 44, 5, 44); ctx.fillRect(o.x + 8, gy - 44, 5, 44);
+      if (o.hit) {
+        ctx.save(); ctx.translate(o.x, gy - 4); ctx.rotate(0.25);
+        ctx.fillStyle = '#D8433B'; ctx.fillRect(-20, -3, 40, 6);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-6, -3, 12, 6);
+        ctx.restore();
+      } else {
+        for (var b = 0; b < 2; b++) {
+          var by = gy - 40 + b * 16;
+          ctx.fillStyle = '#D8433B'; ctx.fillRect(o.x - 16, by, 32, 6);
+          ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5, by, 10, 6);
+        }
+      }
+    }
+    var bob = this.y === 0 ? Math.abs(Math.sin(this.t * 11)) * 4 : 0;
+    var rot = this.y > 0 ? Math.max(-0.35, Math.min(0.35, -this.vy / 1800)) : 0;
+    emoji('🐎', hx, gy - this.y - bob + 4, 58, true, rot);
+  }
+};
+
+// ---------- Aufgabe 2: Marty fängt ----------
+var catcher = {
+  name: 'Aufgabe 2: Marty schnappt zu',
+  emoji: '🐶',
+  intro: 'Koni wirft Leckerlis vom Schlitten! Zieh Marty mit dem Finger nach links und rechts und fang 12 Knochen. Manchmal wirft Koni frech einen Schneeball: Jeder Treffer kostet einen Knochen.',
+  outro: 'Marty ist satt und glücklich. Nur noch eine Aufgabe bis zu deinem Geschenk.',
+  goal: 12, score: 0,
+  reset: function(){ this.score = 0; this.x = 0; this.tx = null; this.items = []; this.next = 0.5; this.dir = 1; this.keys = 0; this.t = 0; },
+  move: function(x){ this.tx = Math.max(30, Math.min(W - 30, x)); },
+  kx: function(){ return W / 2 + (Math.sin(this.t * 1.1) * 0.6 + Math.sin(this.t * 2.7 + 1) * 0.4) * (W / 2 - 34); },
+  update: function(dt){
+    this.t += dt;
+    if (this.tx === null) { this.x = this.tx = W / 2; }
+    if (this.keys) this.move(this.tx + this.keys * 420 * dt);
+    var dx = this.tx - this.x;
+    if (Math.abs(dx) > 1) this.dir = dx > 0 ? 1 : -1;
+    this.x += dx * Math.min(1, dt * 18);
+    this.next -= dt;
+    if (this.next <= 0) {
+      this.items.push({ x: this.kx(), y: 66, v: 150 + Math.random() * 80 + this.score * 4, bad: Math.random() < 0.28 });
+      this.next = 0.55 + Math.random() * 0.45;
+    }
+    var my = H - 46;
+    for (var i = this.items.length - 1; i >= 0; i--) {
+      var it = this.items[i];
+      it.y += it.v * dt;
+      if (it.y > my - 48 && it.y < my + 4 && Math.abs(it.x - this.x) < 36) {
+        if (it.bad) { this.score = Math.max(0, this.score - 1); say('Brrr, Schneeball!'); }
+        else { this.score++; say(['Lecker!', 'Schnapp!', 'Mjam!'][this.score % 3]); }
+        this.items.splice(i, 1);
+      } else if (it.y > H + 30) this.items.splice(i, 1);
+    }
+  },
+  draw: function(){
+    var gy = H - 46;
+    ctx.clearRect(0, 0, W, H);
+    emoji('🎄', 34, gy + 2, 40); emoji('🎄', W - 30, gy + 2, 32);
+    ground(gy);
+    for (var i = 0; i < this.items.length; i++) {
+      var it = this.items[i];
+      if (it.bad) {
+        ctx.beginPath(); ctx.arc(it.x, it.y - 12, 13, 0, 6.3);
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#9DBFD6'; ctx.stroke();
+      } else emoji('🦴', it.x, it.y, 30, false, it.y / 40);
+    }
+    emoji('🛷', this.kx() + 4, 62, 34); emoji('🎅', this.kx(), 50, 36);
+    var x = this.tx === null ? W / 2 : this.x;
+    emoji('🐕', x, gy + 4, 52, this.dir > 0);
+  }
+};
+
+// ---------- Steuerung ----------
+function px(e){ return e.clientX - cv.getBoundingClientRect().left; }
+cv.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  if (!running) return;
+  if (current === runner) runner.jump();
+  if (current === catcher) catcher.move(px(e));
+});
+cv.addEventListener('pointermove', function(e){
+  if (running && current === catcher) catcher.move(px(e));
+});
+window.addEventListener('keydown', function(e){
+  if (!running) return;
+  if (current === runner && (e.key === ' ' || e.key === 'ArrowUp')) { e.preventDefault(); runner.jump(); }
+  if (current === catcher) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); catcher.keys = -1; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); catcher.keys = 1; }
+  }
+});
+window.addEventListener('keyup', function(e){
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') catcher.keys = 0;
+});
+document.addEventListener('visibilitychange', function(){ last = 0; });
+
+// ---------- Aufgabe 3: Memo ----------
+var PAIRS = ['🐴', '🐶', '🥕', '🦴', '🍎', '🎅'];
+var memoOpen = [], memoHits = 0, memoLock = false;
+function memoHud(){
+  $('memo-count').textContent = memoHits + ' / ' + PAIRS.length;
+  $('memo-bar').style.width = (100 * memoHits / PAIRS.length) + '%';
+}
+function introMemo(){
+  var cards = PAIRS.concat(PAIRS), i, j, tmp;
+  for (i = cards.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp; }
+  var box = $('memo'); box.textContent = '';
+  memoOpen = []; memoHits = 0; memoLock = false;
+  cards.forEach(function(ch){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'Karte');
+    b.onclick = function(){ flip(b); };
+    box.appendChild(b);
+  });
+  memoHud();
+  $('mo-emoji').textContent = '🧠';
+  $('mo-title').textContent = 'Aufgabe 3: Paare finden';
+  $('mo-text').textContent = 'Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.';
+  $('mo-btn').textContent = 'Start';
+  $('mo-btn').onclick = function(){ $('memo-over').hidden = true; };
+  $('memo-over').hidden = false;
+}
+function flip(b){
+  if (memoLock || b.classList.contains('open') || b.classList.contains('hit')) return;
+  b.classList.add('open');
+  memoOpen.push(b);
+  if (memoOpen.length < 2) return;
+  var a = memoOpen[0], c = memoOpen[1];
+  memoOpen = [];
+  if (a.textContent === c.textContent) {
+    a.className = c.className = 'hit';
+    memoHits++; memoHud();
+    if (memoHits === PAIRS.length) setTimeout(function(){
+      $('mo-emoji').textContent = '🎉';
+      $('mo-title').textContent = 'Alle Paare gefunden!';
+      $('mo-text').textContent = 'Das war die letzte Aufgabe. Koni holt jetzt dein Geschenk.';
+      $('mo-btn').textContent = 'Zum Geschenk';
+      $('mo-btn').onclick = function(){ show(4); };
+      $('memo-over').hidden = false;
+    }, 600);
+  } else {
+    memoLock = true;
+    setTimeout(function(){ a.classList.remove('open'); c.classList.remove('open'); memoLock = false; }, 800);
+  }
+}
+
+// ---------- Finale ----------
+var taps = 0;
+function initFinal(){
+  taps = 0;
+  $('gift').className = 'gift';
+  $('gift-hint').textContent = 'Noch 3-mal tippen';
+  $('gift-wrap').hidden = false;
+  $('voucher').hidden = true;
+}
+$('gift').onclick = function(){
+  taps++;
+  if (taps < 3) {
+    $('gift').className = 'gift t' + taps;
+    $('gift-hint').textContent = taps === 1 ? 'Noch 2-mal tippen' : 'Noch 1-mal tippen';
+    return;
+  }
+  $('v-title').textContent = GUTSCHEIN.titel;
+  $('v-text').textContent = GUTSCHEIN.text;
+  $('v-von').textContent = GUTSCHEIN.von;
+  $('v-von').hidden = !GUTSCHEIN.von;
+  $('gift-wrap').hidden = true;
+  $('voucher').hidden = false;
+  confetti();
+};
+function confetti(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = $('confetti'), x = c.getContext('2d'), w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  c.hidden = false; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cols = ['#D8433B', '#2E8B62', '#F2B531', '#ffffff', '#4FA3E0'], ps = [], t0 = 0, prev = 0;
+  for (var i = 0; i < 140; i++) ps.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.6, vx: (Math.random() - 0.5) * 120,
+    vy: 140 + Math.random() * 220, r: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - 0.5) * 10, c: cols[i % cols.length] });
+  function f(t){
+    if (!t0) { t0 = prev = t; }
+    var dt = Math.min((t - prev) / 1000, 0.034); prev = t;
+    x.clearRect(0, 0, w, h);
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore();
+    }
+    if (t - t0 < 5000) requestAnimationFrame(f); else { x.clearRect(0, 0, w, h); c.hidden = true; }
+  }
+  requestAnimationFrame(f);
+}
+
+show(step);
+})();
+</script>
+</body>
+</html>
