@@ -4,97 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#16324F">
+<meta name="theme-color" content="#0B1B3A">
 <meta name="format-detection" content="telephone=no">
 <title>Frohe Weihnachten</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --night:#16324F; --night2:#0E2238; --snow:#FFFFFF; --card:#FFFDF8; --ink:#22303C; --muted:#6B7A88;
-  --red:#D8433B; --red2:#B5322B; --green:#2E8B62; --gold:#F2B531; --sky1:#BFE3F7; --sky2:#F4FBFF;
-  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --emoji: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  --night:#0B1B3A; --night2:#132B5C; --card:#FFFDF8; --ink:#1E2A3A; --muted:#6B7A88;
+  --red:#E0483E; --red2:#A82E27; --green:#2E9B6A; --green2:#1F6B4A; --gold:#FFC53D; --gold2:#D9962A;
+  --font:"Fredoka", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 *{box-sizing:border-box}
-html{background:var(--night2);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;
-  background:linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);-webkit-font-smoothing:antialiased;
-  touch-action:manipulation;overflow-x:hidden;
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;
+  background:radial-gradient(120% 80% at 50% 0%,#1C3B7A 0%,var(--night2) 45%,var(--night) 100%) fixed;
+  -webkit-font-smoothing:antialiased;touch-action:manipulation;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-
-/* Schnee im Hintergrund */
-.flakes{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.flakes i{position:absolute;top:-20px;color:#fff;opacity:.7;font-style:normal;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
-@media (prefers-reduced-motion: reduce){.flakes{display:none}}
-
-main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 14px 36px}
-header{text-align:center;color:#fff;padding:8px 0 14px}
-header h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:.01em}
-.steps{display:flex;justify-content:center;gap:8px;margin-top:12px}
-.steps span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--emoji);font-size:1.1rem;
-  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);transition:.3s}
-.steps span.now{background:var(--gold);border-color:#fff;transform:scale(1.12)}
-.steps span.done{background:var(--green);border-color:#fff}
-
-.card{background:var(--card);border-radius:22px;padding:22px 18px;box-shadow:0 12px 30px rgba(0,0,0,.3);text-align:center}
-.card h2{margin:0 0 8px;font-size:1.45rem;font-weight:800;line-height:1.2}
-.card p{margin:8px 0}
-.big{font-family:var(--emoji);font-size:3.6rem;line-height:1.1;margin:4px 0 10px}
-.btn{display:inline-block;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:1.1rem;
-  padding:14px 30px;min-height:52px;margin-top:14px;box-shadow:0 5px 0 var(--red2);transition:transform .08s, box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
-.hint{color:var(--muted);font-size:.9rem}
 [hidden]{display:none !important}
 
-/* Spielfläche */
-.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));
-  box-shadow:0 12px 30px rgba(0,0,0,.3)}
-.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.75);
-  font-weight:800}
-.hud small{font-weight:600;color:var(--muted)}
-.bar{flex:1;height:12px;border-radius:99px;background:#DCE8F0;overflow:hidden;max-width:180px}
-.bar b{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
-canvas.game{display:block;width:100%;height:300px;touch-action:none;-webkit-user-select:none;user-select:none}
-.say{position:absolute;left:0;right:0;top:64px;text-align:center;font-weight:800;font-size:1.15rem;color:var(--red);
-  pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 1px 0 #fff}
-.say.on{opacity:1}
-.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.93);padding:18px;text-align:center}
-.over h2{margin:0 0 6px;font-size:1.4rem;font-weight:800}
-.over p{margin:6px 0}
+.flakes{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flakes i{position:absolute;top:-20px;color:#fff;opacity:.55;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(40px) rotate(180deg)}}
+@media (prefers-reduced-motion: reduce){.flakes{display:none}}
 
-/* Memo */
-.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
-.memo button{aspect-ratio:1;border:0;border-radius:16px;background:var(--red);box-shadow:0 4px 0 var(--red2);position:relative;
-  font-family:var(--emoji);font-size:clamp(1.7rem,9vw,2.6rem);padding:0;color:transparent}
-.memo button::before{content:"🎄";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.7em;opacity:.9}
-.memo button.open,.memo button.hit{background:#fff;color:inherit;box-shadow:0 4px 0 #D5DEE5;animation:turn .25s ease-out}
-@keyframes turn{from{transform:scaleX(.1)}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:10px 12px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;padding:6px 4px 10px}
+header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);
+  font-family:var(--emoji);font-size:1.2rem;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.round:active{transform:scale(.93)}
+
+.card{background:linear-gradient(180deg,#fff,var(--card));border-radius:26px;padding:24px 20px;text-align:center;
+  box-shadow:0 18px 40px rgba(0,0,0,.4), inset 0 0 0 3px rgba(255,197,61,.35);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
+  background:repeating-linear-gradient(135deg,var(--red) 0 14px,#fff 14px 28px)}
+.card h2{margin:6px 0 8px;font-size:1.5rem;font-weight:700;line-height:1.15}
+.card p{margin:8px 0}
+.big{font-family:var(--emoji);font-size:3.4rem;line-height:1.1;margin:6px 0 8px}
+.bounce span{display:inline-block;animation:hop 1.6s ease-in-out infinite}
+.bounce span:nth-child(2){animation-delay:.2s}.bounce span:nth-child(3){animation-delay:.4s}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.btn{display:inline-block;border:0;border-radius:999px;background:linear-gradient(180deg,#F2655A,var(--red));color:#fff;font-weight:700;font-size:1.1rem;
+  padding:13px 30px;min-height:52px;margin-top:12px;box-shadow:0 5px 0 var(--red2),0 10px 18px rgba(224,72,62,.35);transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
+.btn.alt{background:linear-gradient(180deg,#fff,#EEF3F7);color:var(--ink);box-shadow:0 5px 0 #C9D4DD;font-size:.95rem;padding:10px 20px;min-height:44px}
+.hint{color:var(--muted);font-size:.9rem}
+.link{display:block;margin:14px auto 0;border:0;background:none;color:rgba(255,255,255,.75);text-decoration:underline;font-size:.9rem;padding:10px}
+
+/* Karte */
+.map{position:relative;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4), inset 0 0 0 3px rgba(255,255,255,.18)}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.st{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;text-align:center;width:120px}
+.st b{display:grid;place-items:center;width:66px;height:66px;margin:0 auto;border-radius:50%;font-family:var(--emoji);font-size:1.9rem;font-weight:400;
+  background:radial-gradient(circle at 35% 30%,#fff,#DCE8F2);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.35);position:relative}
+.st small{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:99px;background:rgba(11,27,58,.78);color:#fff;font-size:.78rem;font-weight:600;white-space:nowrap}
+.st.lock b{filter:grayscale(1) brightness(.7);opacity:.75}
+.st.lock b::after{content:"🔒";position:absolute;right:-8px;bottom:-8px;font-size:1.1rem}
+.st.open b{border-color:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+.st.done b{border-color:var(--green);background:radial-gradient(circle at 35% 30%,#fff,#C9EFD9)}
+.st.done b::after{content:"✓";position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;
+  font:700 1rem var(--font);display:grid;place-items:center;border:2px solid #fff}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,197,61,.7)}50%{transform:scale(1.09);box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,197,61,0)}}
+.tray{margin-top:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.12);color:#fff;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tray .lab{font-size:.85rem;opacity:.85;margin-bottom:8px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tile{width:36px;height:42px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:1.25rem;border:0;padding:0;
+  background:linear-gradient(180deg,#FFE08A,var(--gold));color:#5A3B00;box-shadow:0 3px 0 var(--gold2)}
+.tile.q{background:rgba(255,255,255,.16);color:rgba(255,255,255,.6);box-shadow:none}
+.tile.slot{background:#EEF3F7;color:var(--ink);box-shadow:inset 0 2px 0 #C9D4DD}
+.tile.used{opacity:.25}
+
+/* Spiel */
+.hud{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:18px 18px 0 0;background:rgba(255,255,255,.94);font-weight:600;font-size:.92rem}
+.hud .nm{white-space:nowrap}
+.hud .info{white-space:nowrap;font-family:var(--font)}
+.bar{flex:1;height:12px;border-radius:99px;background:#DCE8F0;overflow:hidden;min-width:30px}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#6FD39E);border-radius:99px;transition:width .2s}
+.stage{position:relative;border-radius:0 0 22px 22px;overflow:hidden;background:#CDEBFB;box-shadow:0 18px 40px rgba(0,0,0,.4);
+  height:min(62vh,540px);height:min(62dvh,540px);min-height:360px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#board{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12px;
+  background:linear-gradient(180deg,#27407A,#5B6FA8 60%,#DCEBF5)}
+.status{text-align:center;color:#fff;font-weight:600;font-size:1.05rem;min-height:1.5em;margin-bottom:10px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,27,58,.72);padding:16px;text-align:center;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.over .box{background:linear-gradient(180deg,#fff,var(--card));border-radius:22px;padding:18px 16px;max-width:400px;width:100%;
+  box-shadow:0 14px 30px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.over h2{margin:0 0 6px;font-size:1.3rem;font-weight:700;line-height:1.15}
+.over p{margin:6px 0;font-size:.98rem}
+.over .big{font-size:2.8rem;margin:0 0 4px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* Paare */
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:400px;width:100%;margin:0 auto}
+.memo button{aspect-ratio:1;border:0;border-radius:16px;background:linear-gradient(160deg,#F2655A,var(--red));box-shadow:0 4px 0 var(--red2);position:relative;
+  font-family:var(--emoji);font-size:clamp(1.6rem,8.5vw,2.4rem);padding:0;color:transparent}
+.memo button::before{content:"❄";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.85);font-size:.8em}
+.memo button.open,.memo button.hit{background:#fff;color:inherit;box-shadow:0 4px 0 #C9D4DD;animation:turn .25s ease-out}
 .memo button.open::before,.memo button.hit::before{content:none}
 .memo button.hit{background:#DFF3E7;box-shadow:0 4px 0 #B9DEC8}
+.memo button.shuf{animation:wig .5s ease-in-out}
+@keyframes turn{from{transform:scaleX(.1)}}
+@keyframes wig{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
+
+/* Glöckchen */
+.bells{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:320px;width:100%;margin:0 auto}
+.bells button{aspect-ratio:1;border:0;border-radius:28px;font-family:var(--emoji);font-size:3.2rem;padding:0;box-shadow:0 7px 0 rgba(0,0,0,.3);transition:transform .08s, filter .08s;filter:brightness(.72) saturate(.9)}
+.bells button.on{filter:brightness(1.25) saturate(1.2);transform:scale(1.07)}
+.bells button:nth-child(1){background:#E0483E}.bells button:nth-child(2){background:#2E9B6A}
+.bells button:nth-child(3){background:#FFC53D}.bells button:nth-child(4){background:#3D8BE0}
 
 /* Finale */
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .gift{font-family:var(--emoji);font-size:7rem;line-height:1;border:0;background:none;padding:10px;animation:wob 1.4s ease-in-out infinite}
 .gift.t1{animation-duration:.7s}.gift.t2{animation-duration:.35s}
 @keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
 .voucher{border:3px dashed var(--gold);border-radius:18px;padding:20px 16px;margin-top:6px;background:
-  radial-gradient(circle at 12% 15%,rgba(242,181,49,.18),transparent 40%),radial-gradient(circle at 90% 85%,rgba(216,67,59,.12),transparent 45%),#fff;
+  radial-gradient(circle at 12% 15%,rgba(255,197,61,.22),transparent 40%),radial-gradient(circle at 90% 85%,rgba(224,72,62,.14),transparent 45%),#fff;
   animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.voucher .lab{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:800}
+.voucher .lab{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:700}
 .voucher h2{font-size:1.6rem;margin:6px 0 10px}
 .voucher .txt{white-space:pre-line;font-size:1.05rem}
-.voucher .von{margin-top:14px;font-weight:800}
-.again{display:block;margin:18px auto 0;border:0;background:none;color:rgba(255,255,255,.7);text-decoration:underline;font-size:.9rem;padding:10px}
+.voucher .von{margin-top:14px;font-weight:700}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 
-@media (min-width:700px){
-  main{padding-top:40px}
-  header h1{font-size:1.9rem}
-  canvas.game{height:340px}
-  .memo{gap:14px;padding:20px}
-}
+@media (min-width:700px){ main{padding-top:28px} header h1{font-size:1.7rem} }
 </style>
 </head>
 <body>
@@ -102,62 +142,61 @@ canvas.game{display:block;width:100%;height:300px;touch-action:none;-webkit-user
 <canvas id="confetti" hidden></canvas>
 <main>
   <header>
-    <h1 id="title">Frohe Weihnachten, Lisa!</h1>
-    <div class="steps" id="steps" aria-hidden="true">
-      <span>🐴</span><span>🐶</span><span>🧠</span><span>🎁</span>
-    </div>
+    <h1>Frohe Weihnachten, Lisa!</h1>
+    <button class="round" id="snd" type="button" aria-label="Ton an oder aus">🔊</button>
   </header>
 
-  <!-- Start -->
   <section class="card" id="s-start">
-    <div class="big">🐴🎅🐶</div>
+    <div class="big bounce"><span>🐴</span><span>🎅</span><span>🐶</span></div>
     <h2>Dein Geschenk ist gut versteckt</h2>
-    <p>Koni hat es Contina und Marty anvertraut. Die beiden rücken es erst heraus, wenn du drei kleine Aufgaben mit ihnen geschafft hast. Koni schaut als Weihnachtsmann zu.</p>
+    <p>Koni hat es Contina und Marty anvertraut. Die beiden rücken es erst heraus, wenn du den ganzen Weihnachtsweg geschafft hast: sechs Stationen, und an jeder gibt es Buchstaben für das Lösungswort.</p>
+    <p class="hint">Am schönsten mit Ton. Am iPhone dafür den Stummschalter ausmachen.</p>
     <button class="btn" id="go" type="button">Los geht’s</button>
   </section>
 
-  <!-- Aufgabe 1 und 2: Spielfläche -->
-  <section class="stage" id="s-game" hidden>
+  <section id="s-map" hidden>
+    <div class="map" id="map"><canvas id="mapcv"></canvas></div>
+    <div class="tray">
+      <div class="lab" id="tray-lab">Deine Buchstaben fürs Lösungswort</div>
+      <div class="tiles" id="tray"></div>
+    </div>
+  </section>
+
+  <section id="s-game" hidden>
     <div class="hud">
-      <span id="hud-name"></span>
+      <span class="nm" id="hud-name"></span>
       <div class="bar"><b id="hud-bar"></b></div>
-      <small id="hud-count"></small>
+      <span class="info" id="hud-info"></span>
     </div>
-    <canvas class="game" id="cv"></canvas>
-    <div class="say" id="say"></div>
-    <div class="over" id="over">
-      <div>
-        <div class="big" id="ov-emoji"></div>
-        <h2 id="ov-title"></h2>
-        <p id="ov-text"></p>
-        <button class="btn" id="ov-btn" type="button"></button>
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div id="board" hidden></div>
+      <div class="over" id="over">
+        <div class="box">
+          <div class="big" id="ov-emoji"></div>
+          <h2 id="ov-title"></h2>
+          <p id="ov-text"></p>
+          <button class="btn" id="ov-btn" type="button"></button>
+          <div><button class="btn alt" id="ov-btn2" type="button" hidden></button></div>
+        </div>
       </div>
     </div>
+    <button class="link" id="tomap" type="button">Zurück zur Karte</button>
   </section>
 
-  <!-- Aufgabe 3: Memo -->
-  <section class="stage" id="s-memo" hidden>
-    <div class="hud">
-      <span>Aufgabe 3: Paare finden</span>
-      <div class="bar"><b id="memo-bar"></b></div>
-      <small id="memo-count"></small>
-    </div>
-    <div class="memo" id="memo"></div>
-    <div class="over" id="memo-over">
-      <div>
-        <div class="big" id="mo-emoji">🧠</div>
-        <h2 id="mo-title">Aufgabe 3: Paare finden</h2>
-        <p id="mo-text">Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.</p>
-        <button class="btn" id="mo-btn" type="button">Start</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Finale -->
   <section class="card" id="s-final" hidden>
-    <div id="gift-wrap">
+    <div id="f-word">
+      <div class="big">🔐</div>
+      <h2>Das Schloss am Geschenk</h2>
+      <p>Bring deine Buchstaben in die richtige Reihenfolge. Tipp sie nacheinander an.</p>
+      <div class="word" id="slots"></div>
+      <div class="tiles" id="pool"></div>
+      <p class="hint" id="f-hint">&nbsp;</p>
+      <button class="btn alt" id="f-help" type="button" hidden>Koni gibt einen Tipp</button>
+    </div>
+    <div id="f-gift" hidden>
+      <div class="big bounce"><span>🐴</span><span>🎅</span><span>🐶</span></div>
       <h2>Geschafft!</h2>
-      <div class="big">🐴🎅🐶</div>
       <p>Contina und Marty geben dein Geschenk frei, Koni überreicht es dir. Tipp es an, um es auszupacken.</p>
       <button class="gift" id="gift" type="button" aria-label="Geschenk auspacken">🎁</button>
       <p class="hint" id="gift-hint">Noch 3-mal tippen</p>
@@ -168,374 +207,971 @@ canvas.game{display:block;width:100%;height:300px;touch-action:none;-webkit-user
       <div class="txt" id="v-text"></div>
       <div class="von" id="v-von"></div>
     </div>
+    <div><button class="btn alt" id="f-map" type="button">Zur Karte</button></div>
   </section>
 
-  <button class="again" id="again" type="button" hidden>Nochmal von vorn spielen</button>
+  <button class="link" id="again" type="button" hidden>Alles von vorn beginnen</button>
 </main>
 
 <script>
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var KEY = 'lisa-weihnachten-stand';
-var EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+var EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+var FONT = '"Fredoka", ui-rounded, system-ui, sans-serif';
+var TEST = location.hash === '#test';
+var rnd = Math.random;
 
+// ====== Von Koni anzupassen ======
+// Lösungswort für das Schloss am Ende (nur Buchstaben, am besten 6 bis 12).
+var LOESUNG = 'BESCHERUNG';
 // Der Gutschein-Text. Liegt neben der Seite eine Datei gutschein.json
 // ({"titel":"…","text":"…","von":"…"}), wird sie stattdessen genommen.
 var GUTSCHEIN = { titel: 'Dein Gutschein', text: 'Hier steht bald, was du bekommst.', von: '' };
+// =================================
 fetch('gutschein.json', { cache: 'no-store' })
   .then(function(r){ return r.ok ? r.json() : null; })
   .then(function(j){ if (j && typeof j === 'object') { for (var k in GUTSCHEIN) if (typeof j[k] === 'string') GUTSCHEIN[k] = j[k]; } })
   .catch(function(){});
 
-// ---------- Schnee ----------
 (function(){
-  var box = $('flakes'), html = '';
-  for (var i = 0; i < 26; i++) {
-    html += '<i style="left:' + (Math.random()*100).toFixed(1) + '%;font-size:' + (8 + Math.random()*14).toFixed(0) +
-      'px;animation-duration:' + (7 + Math.random()*9).toFixed(1) + 's;animation-delay:-' + (Math.random()*16).toFixed(1) + 's">❄</i>';
-  }
-  box.innerHTML = html;
+  var html = '';
+  for (var i = 0; i < 24; i++) html += '<i style="left:' + (rnd()*100).toFixed(1) + '%;font-size:' + (8 + rnd()*14).toFixed(0) +
+    'px;animation-duration:' + (8 + rnd()*10).toFixed(1) + 's;animation-delay:-' + (rnd()*18).toFixed(1) + 's">❄</i>';
+  $('flakes').innerHTML = html;
 })();
 
-// ---------- Ablauf ----------
-// Stand: 0 Start, 1 Contina, 2 Marty, 3 Memo, 4 Finale
-var step = 0;
-try { step = Math.max(0, Math.min(4, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch(e){}
-function save(){ try { localStorage.setItem(KEY, String(step)); } catch(e){} }
+// ====== Spielstand ======
+var KEY = 'lisa-weihnachten-v2';
+var S = { done: [0,0,0,0,0,0], mute: false, open: false, started: false };
+try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv && sv.done && sv.done.length === 6) S = sv; } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function allDone(){ return S.done.every(function(d){ return d; }); }
 
-function show(n){
-  step = n; save();
-  stopLoop();
-  $('s-start').hidden = n !== 0;
-  $('s-game').hidden = !(n === 1 || n === 2);
-  $('s-memo').hidden = n !== 3;
-  $('s-final').hidden = n !== 4;
-  $('again').hidden = n === 0;
-  var dots = $('steps').children;
-  for (var i = 0; i < dots.length; i++) {
-    dots[i].className = (i + 1 < n) ? 'done' : (i + 1 === n ? 'now' : '');
+// Buchstaben des Lösungsworts fest gemischt auf die sechs Stationen verteilen
+var WORD = LOESUNG.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+var PERM = (function(){
+  var a = WORD.split(''), seed = 7;
+  for (var k = 0; k < WORD.length; k++) seed = (seed * 31 + WORD.charCodeAt(k)) % 2147483647;
+  function r(){ seed = (seed * 48271) % 2147483647; return seed / 2147483647; }
+  for (var t = 0; t < 5; t++) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    if (a.join('') !== WORD) break;
   }
-  if (n === 1) introGame(runner);
-  if (n === 2) introGame(catcher);
-  if (n === 3) introMemo();
-  if (n === 4) initFinal();
-  window.scrollTo(0, 0);
+  return a;
+})();
+function lettersFor(i){
+  var n = PERM.length, base = Math.floor(n / 6), extra = n % 6, start = 0;
+  for (var k = 0; k < i; k++) start += base + (k < extra ? 1 : 0);
+  return PERM.slice(start, start + base + (i < extra ? 1 : 0));
 }
-$('go').onclick = function(){ show(1); };
-$('again').onclick = function(){ show(0); };
 
-// ---------- Gemeinsames für die zwei Bewegungsspiele ----------
+// ====== Ton ======
+var A = { ctx: null, master: null, sfx: null, nbuf: null };
+function audioOn(){
+  try {
+    if (!A.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch(e){} }
+      A.ctx = new AC();
+      A.master = A.ctx.createGain(); A.master.gain.value = S.mute ? 0 : 1; A.master.connect(A.ctx.destination);
+      A.sfx = A.ctx.createGain(); A.sfx.gain.value = 0.9; A.sfx.connect(A.master);
+      var len = A.ctx.sampleRate, b = A.ctx.createBuffer(1, len, len), d = b.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = rnd() * 2 - 1;
+      A.nbuf = b;
+    }
+    if (A.ctx.state === 'suspended' && !document.hidden) A.ctx.resume();
+  } catch(e){}
+}
+function tone(f, t, d, o){
+  if (!A.ctx) return; o = o || {};
+  var c = A.ctx, os = c.createOscillator(), g = c.createGain(); t = t || c.currentTime;
+  os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+  if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(o.vol || 0.2, t + (o.att || 0.012));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  os.connect(g); g.connect(o.dest || A.sfx); os.start(t); os.stop(t + d + 0.05);
+}
+function noise(t, d, o){
+  if (!A.ctx) return; o = o || {};
+  var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); t = t || c.currentTime;
+  s.buffer = A.nbuf; s.loop = true; f.type = o.ft || 'highpass'; f.frequency.value = o.f || 3000;
+  g.gain.setValueAtTime(o.vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(f); f.connect(g); g.connect(o.dest || A.sfx); s.start(t, rnd() * 0.5); s.stop(t + d + 0.05);
+}
+function now(){ return A.ctx ? A.ctx.currentTime : 0; }
+var sfx = {
+  click: function(){ tone(660, 0, 0.06, { type: 'triangle', vol: 0.15 }); },
+  jump: function(){ tone(300, 0, 0.16, { type: 'triangle', to: 720, vol: 0.18 }); },
+  land: function(){ noise(0, 0.09, { ft: 'lowpass', f: 500, vol: 0.35 }); },
+  hoof: function(){ noise(0, 0.035, { ft: 'lowpass', f: 900, vol: 0.09 }); },
+  pole: function(){ tone(170, 0, 0.22, { type: 'square', to: 70, vol: 0.2 }); noise(0, 0.15, { ft: 'lowpass', f: 1200, vol: 0.3 }); },
+  coin: function(){ var t = now(); tone(988, t, 0.08, { type: 'triangle', vol: 0.18 }); tone(1319, t + 0.07, 0.16, { type: 'triangle', vol: 0.18 }); },
+  gold: function(){ var t = now(); [1047, 1319, 1568, 2093].forEach(function(f, i){ tone(f, t + i * 0.06, 0.14, { type: 'triangle', vol: 0.16 }); }); },
+  bad: function(){ tone(330, 0, 0.3, { type: 'sawtooth', to: 110, vol: 0.14 }); },
+  flip: function(){ noise(0, 0.03, { f: 2500, vol: 0.2 }); tone(520, 0, 0.05, { type: 'triangle', vol: 0.1 }); },
+  match: function(){ var t = now(); tone(784, t, 0.1, { type: 'triangle', vol: 0.18 }); tone(1047, t + 0.09, 0.1, { type: 'triangle', vol: 0.18 }); tone(1319, t + 0.18, 0.2, { type: 'triangle', vol: 0.18 }); },
+  win: function(){ var t = now(); [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone(f, t + i * 0.1, 0.22, { type: 'triangle', vol: 0.2 }); tone(f / 2, t + i * 0.1, 0.22, { vol: 0.12 }); }); },
+  fail: function(){ var t = now(); [392, 349, 311, 262].forEach(function(f, i){ tone(f, t + i * 0.16, 0.2, { type: 'triangle', vol: 0.16 }); }); },
+  throwIt: function(){ noise(0, 0.14, { ft: 'bandpass', f: 1500, vol: 0.25 }); },
+  splat: function(){ noise(0, 0.12, { ft: 'lowpass', f: 2200, vol: 0.4 }); tone(240, 0, 0.1, { to: 90, vol: 0.2 }); },
+  bark: function(){ var t = now(); [0, 0.17].forEach(function(o){ tone(520, t + o, 0.1, { type: 'square', to: 210, vol: 0.14 }); noise(t + o, 0.07, { ft: 'bandpass', f: 900, vol: 0.2 }); }); },
+  neigh: function(){ var t = now(); for (var i = 0; i < 9; i++) tone(1500 - i * 110 + (i % 2 ? 120 : 0), t + i * 0.055, 0.07, { type: 'sawtooth', vol: 0.06 }); },
+  hoho: function(){ var t = now(); [0, 0.24, 0.48].forEach(function(o){ tone(190, t + o, 0.18, { type: 'sawtooth', to: 120, vol: 0.12 }); }); },
+  bell: function(i, t){ var f = [523.25, 659.25, 783.99, 1046.5][i]; t = t || now(); tone(f, t, 0.5, { vol: 0.3 }); tone(f * 2.76, t, 0.25, { vol: 0.08 }); tone(f * 2, t, 0.35, { vol: 0.1 }); },
+  letter: function(){ var t = now(); tone(880, t, 0.1, { vol: 0.2 }); tone(1760, t + 0.05, 0.25, { vol: 0.12 }); },
+  unlock: function(){ var t = now(); noise(t, 0.05, { f: 4000, vol: 0.3 }); tone(440, t + 0.05, 0.1, { type: 'square', vol: 0.1 }); [659, 880, 1319].forEach(function(f, i){ tone(f, t + 0.15 + i * 0.09, 0.25, { type: 'triangle', vol: 0.18 }); }); },
+  fanfare: function(){ var t = now(); [[523, 0], [523, 0.15], [523, 0.3], [659, 0.45], [784, 0.75], [1047, 0.95]].forEach(function(n){ tone(n[0], t + n[1], 0.28, { type: 'triangle', vol: 0.2 }); tone(n[0] * 1.5, t + n[1], 0.28, { vol: 0.08 }); }); }
+};
+
+// Musik: gemeinfreie Weihnachtslieder, im Browser erzeugt
+var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function hz(n){ var o = parseInt(n.slice(-1), 10), k = NOTE[n[0]] + (n[1] === 'b' ? -1 : n[1] === '#' ? 1 : 0); return 440 * Math.pow(2, (k - 9) / 12 + (o - 4)); }
+function mel(s){ return s.trim().split(/\s+/).map(function(x){ var p = x.split(':'); return [p[0], parseFloat(p[1] || '1')]; }); }
+var JB1 = 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 ';
+var TUNES = {
+  jingle: { bpm: 176, cb: 4, jing: 1,
+    mel: mel(JB1 + 'E4 D4 D4 E4 D4:2 G4:2 ' + JB1 + 'G4 G4 F4 D4 C4:4'),
+    ch: 'C C C C F C D G C C C C F C G C'.split(' ') },
+  santa: { bpm: 126, cb: 2, jing: 1,
+    mel: mel('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),
+    ch: 'C C F C F C G C C F C G C F C G C C F C F C G C'.split(' ') },
+  froh: { bpm: 92, cb: 2,
+    mel: mel('G4:2 A4:2 G4:1.5 F4:.5 E4 F4 G4:2 A4:2 G4:1.5 F4:.5 E4 F4 G4:2 G4:2 A4:2 B4 C5 B4:2 A4:2 G4:4 D4:1.5 E4:.5 D4 E4 F4:1.5 G4:.5 F4:2 E4:1.5 F4:.5 E4 F4 G4:1.5 A4:.5 G4:2 C5 B4 A4 G4 C5 A4 G4 F4 E4:2 D4:2 C4:4'),
+    ch: 'C F C C C F C C C C D G G D G G G G G G C C C C C C F F C G C C'.split(' ') },
+  stille: { bpm: 96, cb: 3,
+    mel: mel('G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3 r:3'),
+    ch: 'C C C C G G C C F F C C F F C C G G C C C G C C'.split(' ') }
+};
+var ROOT = { C: 65.41, D: 73.42, F: 87.31, G: 98.0 };
+var M = { name: null, ev: null, len: 0, i: 0, t0: 0, timer: 0, gain: null, T: null };
+function music(name){
+  if (M.name === name && (M.gain || !name)) return;
+  M.name = name;
+  clearInterval(M.timer);
+  if (M.gain && A.ctx) { var og = M.gain; og.gain.setTargetAtTime(0, A.ctx.currentTime, 0.05); setTimeout(function(){ try { og.disconnect(); } catch(e){} }, 600); }
+  M.gain = null;
+  if (!name || !A.ctx) return;
+  var T = TUNES[name], ev = [], b = 0;
+  T.mel.forEach(function(n){ if (n[0] !== 'r') ev.push({ b: b, k: 0, f: hz(n[0]) * 2, d: n[1] }); b += n[1]; });
+  for (var c = 0; c * T.cb < b; c++) ev.push({ b: c * T.cb, k: 1, r: ROOT[T.ch[c % T.ch.length]], d: T.cb });
+  if (T.jing) for (var q = 0; q < b; q++) ev.push({ b: q, k: 2, acc: q % 2 === 0 });
+  ev.sort(function(x, y){ return x.b - y.b; });
+  M.T = T; M.ev = ev; M.len = b; M.i = 0; M.t0 = A.ctx.currentTime + 0.15;
+  M.gain = A.ctx.createGain(); M.gain.gain.value = 0.5; M.gain.connect(A.master);
+  M.timer = setInterval(sched, 50);
+  sched();
+}
+function sched(){
+  var c = A.ctx; if (!c || !M.gain || c.state !== 'running') return;
+  var spb = 60 / M.T.bpm, g = M.gain, guard = 0;
+  while (guard++ < 200) {
+    var e = M.ev[M.i], tt = M.t0 + e.b * spb;
+    if (tt < c.currentTime - 0.3) { M.t0 = c.currentTime + 0.05 - e.b * spb; tt = c.currentTime + 0.05; }
+    if (tt > c.currentTime + 0.3) break;
+    if (e.k === 0) {
+      tone(e.f, tt, Math.max(0.12, e.d * spb * 0.95), { type: 'triangle', vol: 0.16, dest: g });
+      tone(e.f * 2, tt, Math.min(0.5, e.d * spb * 0.6), { vol: 0.05, dest: g });
+    } else if (e.k === 1) {
+      var d = e.d * spb * 0.96;
+      tone(e.r, tt, d, { type: 'triangle', vol: 0.2, att: 0.03, dest: g });
+      tone(e.r * 2, tt, d, { vol: 0.07, att: 0.05, dest: g });
+      tone(e.r * 2.52, tt, d, { vol: 0.05, att: 0.05, dest: g });
+      tone(e.r * 3, tt, d, { vol: 0.05, att: 0.05, dest: g });
+    } else {
+      noise(tt, e.acc ? 0.07 : 0.04, { f: 6500, vol: e.acc ? 0.07 : 0.035, dest: g });
+    }
+    M.i++;
+    if (M.i >= M.ev.length) { M.i = 0; M.t0 += M.len * spb; }
+  }
+}
+function setMute(m){
+  S.mute = m; save();
+  $('snd').textContent = m ? '🔇' : '🔊';
+  if (A.master) A.master.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.03);
+}
+$('snd').onclick = function(){ audioOn(); setMute(!S.mute); };
+document.addEventListener('visibilitychange', function(){
+  E.last = 0;
+  if (!A.ctx) return;
+  if (document.hidden) A.ctx.suspend(); else A.ctx.resume();
+});
+['pointerdown', 'touchend', 'click'].forEach(function(ev){ document.addEventListener(ev, audioOn, true); });
+
+// ====== Zeichenhilfen ======
 var cv = $('cv'), ctx = cv.getContext('2d'), W = 0, H = 0;
-var raf = 0, last = 0, current = null, running = false, sayTimer = 0;
-
 function fit(){
   var dpr = Math.min(window.devicePixelRatio || 1, 3);
   W = cv.clientWidth; H = cv.clientHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener('resize', function(){ if (current && !$('s-game').hidden) { fit(); current.draw(); } });
+function em(c, ch, x, y, size, flip, rot){
+  c.save(); c.translate(x, y);
+  if (rot) c.rotate(rot);
+  if (flip) c.scale(-1, 1);
+  c.font = size + 'px ' + EMO; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.globalAlpha = 1; c.fillStyle = '#000';
+  c.fillText(ch, 0, 0); c.restore();
+}
+function shadow(x, y, rx, a){
+  ctx.fillStyle = 'rgba(40,70,110,' + (a || 0.22) + ')';
+  ctx.beginPath(); ctx.ellipse(x, y, rx, rx * 0.28, 0, 0, 6.3); ctx.fill();
+}
+function hash(n){ var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
+function pine(c, x, base, h, dark){
+  c.fillStyle = '#6B4226'; c.fillRect(x - h * 0.05, base - h * 0.16, h * 0.1, h * 0.16);
+  for (var i = 0; i < 3; i++) {
+    var w = h * (0.42 - i * 0.09), top = base - h * (0.5 + i * 0.25), bot = base - h * (0.12 + i * 0.23);
+    c.fillStyle = dark ? '#1B4F4A' : (i % 2 ? '#2E9B6A' : '#23805A');
+    c.beginPath(); c.moveTo(x, top); c.lineTo(x + w, bot); c.lineTo(x - w, bot); c.closePath(); c.fill();
+    c.fillStyle = dark ? 'rgba(255,255,255,.55)' : '#fff';
+    c.beginPath(); c.moveTo(x, top); c.lineTo(x + w * 0.42, top + (bot - top) * 0.42); c.lineTo(x + w * 0.15, top + (bot - top) * 0.34);
+    c.lineTo(x, top + (bot - top) * 0.5); c.lineTo(x - w * 0.18, top + (bot - top) * 0.34); c.lineTo(x - w * 0.42, top + (bot - top) * 0.42); c.closePath(); c.fill();
+  }
+}
+var STARS = []; for (var si = 0; si < 60; si++) STARS.push([rnd(), rnd() * 0.6, 0.6 + rnd() * 1.4, rnd() * 6]);
+function sky(c, w, h, mode, t){
+  var g = c.createLinearGradient(0, 0, 0, h);
+  if (mode === 'night') { g.addColorStop(0, '#081530'); g.addColorStop(0.6, '#23407E'); g.addColorStop(1, '#5B74B5'); }
+  else if (mode === 'dusk') { g.addColorStop(0, '#2B2F6B'); g.addColorStop(0.5, '#A8558F'); g.addColorStop(0.85, '#FFB37A'); g.addColorStop(1, '#FFD9A8'); }
+  else { g.addColorStop(0, '#4FB2F0'); g.addColorStop(0.65, '#BFE6FB'); g.addColorStop(1, '#F1FAFF'); }
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if (mode !== 'day') {
+    for (var i = 0; i < STARS.length; i++) {
+      var s = STARS[i]; c.globalAlpha = (mode === 'dusk' ? 0.5 : 0.9) * (0.55 + 0.45 * Math.sin(t * 2 + s[3]));
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(s[0] * w, s[1] * h, s[2], 0, 6.3); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  var mx = w * 0.8, my = h * 0.16, mr = Math.min(w, h) * 0.07;
+  var gl = c.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3.2);
+  gl.addColorStop(0, mode === 'day' ? 'rgba(255,244,190,.9)' : 'rgba(255,255,230,.55)'); gl.addColorStop(1, 'rgba(255,255,230,0)');
+  c.fillStyle = gl; c.beginPath(); c.arc(mx, my, mr * 3.2, 0, 6.3); c.fill();
+  c.fillStyle = mode === 'day' ? '#FFE98A' : '#FFFBE0'; c.beginPath(); c.arc(mx, my, mr, 0, 6.3); c.fill();
+}
+function hills(c, w, base, amp, off, col, L){
+  c.fillStyle = col; c.beginPath(); c.moveTo(0, base + 900);
+  for (var x = 0; x <= w + 8; x += 8) c.lineTo(x, base - amp * (Math.sin((x + off) / L) + 0.5 * Math.sin((x + off) / (L * 0.37) + 1.3)));
+  c.lineTo(w + 8, base + 900); c.closePath(); c.fill();
+}
+var FL = []; for (var fi = 0; fi < 46; fi++) FL.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2.2, v: 0.04 + rnd() * 0.07, p: rnd() * 6 });
+function snowfall(dt, t, wind){
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (var i = 0; i < FL.length; i++) {
+    var f = FL[i]; f.y += f.v * dt; f.x += (Math.sin(t + f.p) * 0.01 + (wind || 0)) * dt;
+    if (f.y > 1) { f.y = -0.02; f.x = rnd(); } if (f.x < 0) f.x += 1; if (f.x > 1) f.x -= 1;
+    ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, 6.3); ctx.fill();
+  }
+}
+function landscape(mode, scroll, gy){
+  sky(ctx, W, H, mode, E.t);
+  var far = mode === 'day' ? '#A9D3EE' : mode === 'dusk' ? '#7C5A9A' : '#2B4A8C';
+  var mid = mode === 'day' ? '#D3EAF8' : mode === 'dusk' ? '#C7A2C6' : '#5673AE';
+  hills(ctx, W, gy - 70, 26, scroll * 0.08, far, 90);
+  var sp = 120, o = scroll * 0.18, first = Math.floor(o / sp), k, id;
+  for (k = -1; k < W / sp + 2; k++) { id = first + k; pine(ctx, id * sp - o + hash(id) * 60, gy - 30 + hash(id + 9) * 14, 46 + hash(id + 3) * 34, true); }
+  hills(ctx, W, gy - 22, 14, scroll * 0.3, mid, 70);
+  sp = 210; o = scroll * 0.45; first = Math.floor(o / sp);
+  for (k = -1; k < W / sp + 2; k++) { id = first + k; pine(ctx, id * sp - o + hash(id + 50) * 90, gy + 4, 70 + hash(id + 70) * 40, false); }
+  var g = ctx.createLinearGradient(0, gy, 0, H);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, mode === 'day' ? '#D5E8F4' : '#B9C8E6');
+  ctx.fillStyle = g; ctx.fillRect(0, gy, W, H - gy);
+  ctx.fillStyle = 'rgba(120,160,200,.25)'; ctx.fillRect(0, gy, W, 3);
+}
 
-function emoji(ch, x, y, size, flip, rot){
-  ctx.save();
-  ctx.translate(x, y);
-  if (rot) ctx.rotate(rot);
-  if (flip) ctx.scale(-1, 1);
-  ctx.font = size + 'px ' + EMOJI;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(ch, 0, 0);
-  ctx.restore();
-}
-function say(text){
-  var el = $('say');
-  el.textContent = text; el.classList.add('on');
-  clearTimeout(sayTimer);
-  sayTimer = setTimeout(function(){ el.classList.remove('on'); }, 900);
-}
-function hud(game){
-  $('hud-name').textContent = game.name;
-  $('hud-count').textContent = game.score + ' / ' + game.goal;
-  $('hud-bar').style.width = (100 * game.score / game.goal) + '%';
-}
-function overlay(em, title, text, btn, fn){
-  $('ov-emoji').textContent = em;
-  $('ov-title').textContent = title;
-  $('ov-text').textContent = text;
-  $('ov-btn').textContent = btn;
-  $('ov-btn').onclick = fn;
+// ====== Spielrahmen ======
+var E = { t: 0, last: 0, raf: 0, running: false, parts: [], floats: [], shake: 0, round: 0, fails: 0, idx: -1 };
+var cur = null;
+E.burst = function(x, y, col, n, sp){
+  for (var i = 0; i < (n || 10); i++) { var a = rnd() * 6.3, v = (sp || 140) * (0.3 + rnd());
+    E.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.5 + rnd() * 0.4, r: 2 + rnd() * 4, c: col }); }
+};
+E.say = function(text, x, y, col){ E.floats.push({ x: x, y: y, text: text, life: 1, c: col || '#E0483E' }); };
+E.hud = function(p, info){ $('hud-bar').style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; $('hud-info').textContent = info || ''; };
+function overlay(o){
+  $('ov-emoji').textContent = o.em; $('ov-title').textContent = o.title; $('ov-text').textContent = o.text;
+  $('ov-btn').textContent = o.btn; $('ov-btn').onclick = function(){ sfx.click(); o.fn(); };
+  $('ov-btn2').hidden = !o.btn2;
+  if (o.btn2) { $('ov-btn2').textContent = o.btn2; $('ov-btn2').onclick = function(){ sfx.click(); o.fn2(); }; }
   $('over').hidden = false;
 }
-function introGame(game){
-  current = game;
-  game.reset();
-  fit(); hud(game); game.draw();
-  overlay(game.emoji, game.name, game.intro, 'Start', function(){
-    $('over').hidden = true;
-    startLoop();
-  });
-}
-function win(game){
-  stopLoop();
-  overlay('🎉', 'Geschafft!', game.outro, 'Weiter', function(){ show(step + 1); });
-}
-function startLoop(){
-  running = true; last = 0;
-  cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(tick);
-}
-function stopLoop(){ running = false; cancelAnimationFrame(raf); }
+function stopLoop(){ E.running = false; cancelAnimationFrame(E.raf); }
 function tick(t){
-  if (!running) return;
-  var dt = last ? Math.min((t - last) / 1000, 0.034) : 0.016;
-  last = t;
-  current.update(dt);
-  current.draw();
-  hud(current);
-  if (current.score >= current.goal) { win(current); return; }
-  raf = requestAnimationFrame(tick);
+  if (!E.running) return;
+  var dt = E.last ? Math.min((t - E.last) / 1000, 0.034) : 0.016; E.last = t; E.t += dt;
+  cur.update(dt);
+  render(dt);
+  if (E.running) E.raf = requestAnimationFrame(tick);
 }
-function ground(y){
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, y, W, H - y);
-  ctx.fillStyle = '#E3EEF5';
-  ctx.fillRect(0, y, W, 3);
+function render(dt){
+  ctx.save();
+  if (E.shake > 0) { ctx.translate((rnd() - 0.5) * E.shake * 14, (rnd() - 0.5) * E.shake * 14); E.shake = Math.max(0, E.shake - dt * 2.5); }
+  cur.draw(dt);
+  for (var i = E.parts.length - 1; i >= 0; i--) {
+    var p = E.parts[i]; p.life -= dt; if (p.life <= 0) { E.parts.splice(i, 1); continue; }
+    p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    ctx.globalAlpha = Math.min(1, p.life / 0.3); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (i = E.floats.length - 1; i >= 0; i--) {
+    var f = E.floats[i]; f.life -= dt; if (f.life <= 0) { E.floats.splice(i, 1); continue; }
+    f.y -= 34 * dt; ctx.globalAlpha = Math.min(1, f.life * 2.5);
+    ctx.font = '700 20px ' + FONT; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineJoin = 'round';
+    var hw = ctx.measureText(f.text).width / 2 + 8, fx = Math.max(hw, Math.min(W - hw, f.x));
+    ctx.strokeText(f.text, fx, f.y); ctx.fillStyle = f.c; ctx.fillText(f.text, fx, f.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
+function openGame(i){
+  E.idx = i; cur = G[i]; E.round = 0; E.fails = 0;
+  showScreen('game');
+  music(cur.tune);
+  introRound();
+}
+function introRound(){
+  stopLoop(); if (cur.stop) cur.stop();
+  E.parts = []; E.floats = []; E.shake = 0; E.t = 0; E.last = 0;
+  $('hud-name').textContent = cur.icon + ' ' + cur.name + (cur.rounds > 1 ? ' ' + (E.round + 1) + '/' + cur.rounds : '');
+  $('board').hidden = !cur.dom; cv.style.visibility = cur.dom ? 'hidden' : 'visible';
+  fit(); E.hud(0, '');
+  cur.init(E.round);
+  if (!cur.dom) render(0);
+  overlay({ em: cur.icon, title: cur.name + (cur.rounds > 1 ? ' · Runde ' + (E.round + 1) + ' von ' + cur.rounds : ''), text: cur.intro[E.round], btn: 'Start',
+    fn: function(){ $('over').hidden = true; if (cur.begin) cur.begin(); if (!cur.dom) { E.running = true; E.last = 0; E.raf = requestAnimationFrame(tick); } },
+    btn2: TEST ? 'Test: überspringen' : null, fn2: function(){ E.win(); } });
+}
+E.win = function(text){
+  stopLoop(); if (cur.stop) cur.stop();
+  if (E.round + 1 < cur.rounds) {
+    sfx.win();
+    overlay({ em: '⭐', title: 'Runde geschafft!', text: text || 'Weiter so, die nächste Runde wird etwas kniffliger.', btn: 'Weiter', fn: function(){ E.round++; E.fails = 0; introRound(); } });
+    return;
+  }
+  var first = !S.done[E.idx]; S.done[E.idx] = 1; save();
+  sfx.fanfare();
+  var ls = lettersFor(E.idx), lt = ls.length ? ' Dafür bekommst du ' + (ls.length > 1 ? 'die Buchstaben ' : 'den Buchstaben ') + ls.join(' und ') + '.' : '';
+  overlay({ em: '🎉', title: 'Station geschafft!', text: cur.outro + (first ? lt : ''), btn: allDone() ? 'Zum Geschenk' : 'Zur Karte', fn: function(){ if (allDone()) showFinal(); else showMap(); } });
+};
+E.fail = function(text){
+  stopLoop(); if (cur.stop) cur.stop();
+  E.fails++; sfx.fail();
+  overlay({ em: '🙈', title: 'Noch nicht ganz', text: text, btn: 'Nochmal', fn: introRound,
+    btn2: (E.fails >= 3 || TEST) ? 'Koni hilft: Runde überspringen' : null, fn2: function(){ E.win('Koni hat ein Auge zugedrückt.'); } });
+};
+function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(x){} if (E.running && cur.down) { var p = pos(e); cur.down(p.x, p.y); } });
+cv.addEventListener('pointermove', function(e){ if (E.running && cur.move) { var p = pos(e); cur.move(p.x, p.y); } });
+cv.addEventListener('pointerup', function(e){ if (E.running && cur.up) { var p = pos(e); cur.up(p.x, p.y); } });
+cv.addEventListener('pointercancel', function(){ if (E.running && cur.up) cur.up(-1, -1); });
+window.addEventListener('keydown', function(e){ if (E.running && cur.key && !e.repeat) { if (cur.key(e.key, true)) e.preventDefault(); } });
+window.addEventListener('keyup', function(e){ if (E.running && cur.key) cur.key(e.key, false); });
+window.addEventListener('resize', function(){ if (cur && !$('s-game').hidden && !cur.dom) { fit(); if (cur.resize) cur.resize(); render(0); } if (!$('s-map').hidden) drawMap(); });
 
-// ---------- Aufgabe 1: Contina springt ----------
+// ====== Station 1: Springstunde ======
 var runner = {
-  name: 'Aufgabe 1: Contina springt',
-  emoji: '🐴',
-  intro: 'Contina galoppiert durch den Schnee, Koni feuert an der Strecke an. Tipp auf das Bild, damit sie springt, und bring sie fehlerfrei über 8 Hindernisse. Fällt eine Stange, zählt der Sprung nicht.',
-  outro: 'Acht saubere Sprünge, was für ein Ritt! Koni klatscht, Contina ist zufrieden. Jetzt ist Marty dran.',
-  goal: 8, score: 0,
-  reset: function(){
-    this.score = 0; this.y = 0; this.vy = 0; this.obs = []; this.next = 1.1; this.t = 0; this.trees = []; this.koni = 260;
-    for (var i = 0; i < 5; i++) this.trees.push({ x: Math.random() * 600, s: 26 + Math.random() * 20 });
+  icon: '🐴', name: 'Springstunde', tune: 'jingle', rounds: 3,
+  intro: [
+    'Contina galoppiert durch den Schnee. Tipp auf das Bild, damit sie springt, und bring sie ins Ziel. Mehr als 3 Abwürfe darfst du dir nicht leisten. Je 3 Möhren machen einen Abwurf wieder gut.',
+    'Jetzt kommen Mauern dazu. Für die braucht Contina einen hohen Sprung: Finger länger gedrückt halten!',
+    'Letzte Runde, mit Girlanden-Toren: Hier muss der Sprung flach bleiben, also nur kurz tippen. Mauer = lang halten, Tor = kurz tippen.'
+  ],
+  outro: 'Was für ein Ritt! Koni klatscht, Contina ist stolz.',
+  init: function(r){
+    var sp = [230, 255, 280][r], n = [12, 16, 20][r], x = 560, i;
+    this.sp = sp; this.d = 0; this.y = 0; this.vy = 0; this.hold = false; this.ht = 0; this.faults = 0; this.car = 0; this.step = 0;
+    this.obs = []; this.cs = []; this.kon = [];
+    for (i = 0; i < n; i++) {
+      var q = rnd(), ty = 'f';
+      if (r === 1) ty = (i === 1 || q < 0.42) ? 'w' : 'f';
+      if (r === 2) ty = i === 1 ? 'b' : (q < 0.3 ? 'f' : q < 0.65 ? 'w' : 'b');
+      if (i === 0) ty = 'f';
+      this.obs.push({ x: x, ty: ty });
+      var gap = sp * (1.3 + rnd() * 0.6);
+      if (rnd() < 0.75) this.cs.push({ x: x + gap / 2, y: rnd() < 0.5 ? 20 : 84 });
+      x += gap;
+    }
+    this.end = x + 60;
+    for (i = 2; i < n; i += 5) this.kon.push({ x: this.obs[i].x + 110, said: false });
+    this.resize();
   },
-  jump: function(){ if (this.y === 0) this.vy = 640; },
+  resize: function(){ this.hx = Math.max(64, W * 0.2); this.gy = H - 64; },
+  down: function(){ if (this.y <= 0) { this.vy = 436; this.hold = true; this.ht = 0.3; sfx.jump(); } },
+  up: function(){ this.hold = false; },
+  key: function(k, d){ if (k === ' ' || k === 'ArrowUp') { if (d) this.down(); else this.up(); return true; } },
   update: function(dt){
-    var speed = 235 + this.score * 6, hx = 72, fenceH = 40;
-    this.t += dt;
-    this.vy -= 1750 * dt;
-    this.y += this.vy * dt;
-    if (this.y <= 0) { this.y = 0; this.vy = 0; }
-    this.next -= dt;
-    if (this.next <= 0) { this.obs.push({ x: W + 30, hit: false, done: false }); this.next = 1.35 + Math.random() * 0.9; }
-    for (var i = 0; i < this.trees.length; i++) {
-      var tr = this.trees[i]; tr.x -= speed * 0.35 * dt;
-      if (tr.x < -40) { tr.x = W + 40 + Math.random() * 120; tr.s = 26 + Math.random() * 20; }
-    }
-    this.koni -= speed * 0.35 * dt;
-    if (this.koni < -60) this.koni = W + 200 + Math.random() * 200;
-    for (i = this.obs.length - 1; i >= 0; i--) {
-      var o = this.obs[i];
-      o.x -= speed * dt;
-      if (!o.hit && !o.done && Math.abs(o.x - hx) < 28 && this.y < fenceH - 8) { o.hit = true; say('Stange gefallen!'); }
-      if (!o.done && o.x < hx - 34) { o.done = true; if (!o.hit) { this.score++; say(['Super!', 'Sauber!', 'Klasse!', 'Drüber!'][this.score % 4]); } }
-      if (o.x < -40) this.obs.splice(i, 1);
-    }
-  },
-  draw: function(){
-    var gy = H - 46, hx = 72;
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < this.trees.length; i++) emoji('🎄', this.trees[i].x, gy + 2, this.trees[i].s);
-    emoji('🎅', this.koni, gy + 2 - Math.abs(Math.sin(this.t * 6)) * 5, 40);
-    ground(gy);
+    var air = this.y > 0, hx = this.hx, gy = this.gy, i;
+    this.d += this.sp * dt;
+    var g = (this.hold && this.ht > 0 && this.vy > 0) ? 700 : 1900; this.ht -= dt;
+    this.vy -= g * dt; this.y += this.vy * dt;
+    if (this.y <= 0) { this.y = 0; this.vy = 0; if (air) { sfx.land(); E.burst(hx, gy, '#fff', 8, 90); } }
+    if (this.y === 0) { this.step -= dt; if (this.step <= 0) { this.step = 0.2; sfx.hoof(); E.parts.push({ x: hx - 18, y: gy, vx: -60, vy: -50, life: 0.35, r: 2.5, c: '#fff' }); } }
     for (i = 0; i < this.obs.length; i++) {
-      var o = this.obs[i];
-      ctx.fillStyle = '#8A5A3B';
-      ctx.fillRect(o.x - 13, gy - 44, 5, 44); ctx.fillRect(o.x + 8, gy - 44, 5, 44);
-      if (o.hit) {
-        ctx.save(); ctx.translate(o.x, gy - 4); ctx.rotate(0.25);
-        ctx.fillStyle = '#D8433B'; ctx.fillRect(-20, -3, 40, 6);
-        ctx.fillStyle = '#fff'; ctx.fillRect(-6, -3, 12, 6);
-        ctx.restore();
+      var o = this.obs[i], dx = o.x - this.d;
+      if (o.done) continue;
+      if (!o.hit) {
+        var bad = false, high = false;
+        if (o.ty === 'f' && Math.abs(dx) < 27 && this.y < 28) bad = true;
+        if (o.ty === 'w' && Math.abs(dx) < 31 && this.y < 68) bad = true;
+        if (o.ty === 'b') { if (Math.abs(dx) < 27 && this.y < 28) bad = true; else if (Math.abs(dx) < 46 && this.y > 66) bad = high = true; }
+        if (bad) {
+          o.hit = true; this.faults++; sfx.pole(); E.shake = 0.5; E.burst(hx + dx, gy - 30, '#E0483E', 8);
+          E.say(o.ty === 'w' ? 'Zu flach!' : high ? 'Zu hoch!' : 'Abwurf!', hx + 40, gy - 110);
+          if (this.faults > 3) { E.fail('Das waren mehr als 3 Abwürfe. Contina schüttelt sich kurz und will es gleich nochmal versuchen.'); return; }
+        }
+      }
+      if (dx < -38) { o.done = true; if (!o.hit) E.say(['Sauber!', 'Klasse!', 'Drüber!', 'Super!'][i % 4], hx + 20, gy - 120, '#2E9B6A'); }
+    }
+    for (i = 0; i < this.cs.length; i++) {
+      var c = this.cs[i];
+      if (!c.got && Math.abs(c.x - this.d) < 28 && Math.abs(c.y - (this.y + 24)) < 32) {
+        c.got = true; this.car++; sfx.coin(); E.burst(hx + c.x - this.d, gy - c.y, '#FF9D2E', 8, 100);
+        if (this.car % 3 === 0 && this.faults > 0) { this.faults--; E.say('Ein Abwurf weniger!', hx + 40, gy - 130, '#2E9B6A'); }
+      }
+    }
+    for (i = 0; i < this.kon.length; i++) { var k = this.kon[i]; if (!k.said && k.x - this.d < 90) { k.said = true; sfx.hoho(); E.say('Hopp, Contina!', hx + k.x - this.d, gy - 90, '#B5322B'); } }
+    E.hud(this.d / this.end, '🥕' + this.car + ' ❌' + this.faults + '/3');
+    if (this.d >= this.end) E.win();
+  },
+  draw: function(dt){
+    var gy = this.gy, hx = this.hx, d = this.d, i, x;
+    landscape(['day', 'dusk', 'night'][E.round], d, gy);
+    for (i = 0; i < this.kon.length; i++) { x = hx + this.kon[i].x - d; if (x > -60 && x < W + 60) { shadow(x, gy + 2, 20); em(ctx, '🎅', x, gy + 2 - Math.abs(Math.sin(E.t * 7)) * 8, 46); } }
+    x = hx + this.end - d;
+    if (x < W + 60) { ctx.fillStyle = '#6B4226'; ctx.fillRect(x - 3, gy - 120, 6, 120); em(ctx, '🏁', x + 22, gy - 82, 44); }
+    for (i = 0; i < this.obs.length; i++) {
+      var o = this.obs[i]; x = hx + o.x - d;
+      if (x < -80 || x > W + 80) continue;
+      shadow(x, gy + 2, 26, 0.18);
+      if (o.ty === 'w') {
+        var hgt = o.hit ? 52 : 74;
+        ctx.fillStyle = '#B4473A'; ctx.fillRect(x - 15, gy - hgt, 30, hgt);
+        ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5;
+        for (var r = 1; r < hgt / 12; r++) { ctx.beginPath(); ctx.moveTo(x - 15, gy - r * 12); ctx.lineTo(x + 15, gy - r * 12); ctx.stroke(); }
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, gy - hgt, 19, 7, 0, 0, 6.3); ctx.fill();
       } else {
-        for (var b = 0; b < 2; b++) {
-          var by = gy - 40 + b * 16;
-          ctx.fillStyle = '#D8433B'; ctx.fillRect(o.x - 16, by, 32, 6);
-          ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5, by, 10, 6);
+        if (o.ty === 'b') {
+          ctx.fillStyle = '#8A5A3B'; ctx.fillRect(x - 50, gy - 150, 6, 150); ctx.fillRect(x + 44, gy - 150, 6, 150);
+          ctx.strokeStyle = '#1F6B4A'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x - 47, gy - 138); ctx.quadraticCurveTo(x, gy - 112, x + 47, gy - 138); ctx.stroke();
+          for (var b = 0; b < 5; b++) { var u = b / 4; ctx.fillStyle = b % 2 ? '#FFC53D' : '#E0483E'; ctx.beginPath(); ctx.arc(x - 47 + 94 * u, gy - 134 + 52 * u * (1 - u), 4.5, 0, 6.3); ctx.fill(); }
+        }
+        ctx.fillStyle = '#8A5A3B'; ctx.fillRect(x - 14, gy - 42, 5, 42); ctx.fillRect(x + 9, gy - 42, 5, 42);
+        if (o.hit && !(o.ty === 'b' && this.y > 40)) {
+          ctx.save(); ctx.translate(x, gy - 5); ctx.rotate(0.22);
+          ctx.fillStyle = '#E0483E'; ctx.fillRect(-22, -3, 44, 7); ctx.fillStyle = '#fff'; ctx.fillRect(-7, -3, 14, 7); ctx.restore();
+        } else for (var p = 0; p < 2; p++) {
+          var py = gy - 36 + p * 15; ctx.fillStyle = '#E0483E'; ctx.fillRect(x - 18, py, 36, 7); ctx.fillStyle = '#fff'; ctx.fillRect(x - 6, py, 12, 7);
         }
       }
     }
-    var bob = this.y === 0 ? Math.abs(Math.sin(this.t * 11)) * 4 : 0;
-    var rot = this.y > 0 ? Math.max(-0.35, Math.min(0.35, -this.vy / 1800)) : 0;
-    emoji('🐎', hx, gy - this.y - bob + 4, 58, true, rot);
+    for (i = 0; i < this.cs.length; i++) { var c = this.cs[i]; x = hx + c.x - d; if (!c.got && x > -30 && x < W + 30) em(ctx, '🥕', x, gy - c.y + 12 + Math.sin(E.t * 5 + i) * 3, 28); }
+    shadow(hx, gy + 3, 30 * (1 - Math.min(0.6, this.y / 220)));
+    var bob = this.y === 0 ? Math.abs(Math.sin(E.t * 14)) * 5 : 0, rot = this.y > 0 ? Math.max(-0.4, Math.min(0.4, -this.vy / 1500)) : 0;
+    em(ctx, '🐎', hx, gy - this.y - bob + 8, 66, true, rot);
+    snowfall(dt, E.t, -0.03);
   }
 };
 
-// ---------- Aufgabe 2: Marty fängt ----------
+// ====== Station 2: Leckerli-Regen ======
 var catcher = {
-  name: 'Aufgabe 2: Marty schnappt zu',
-  emoji: '🐶',
-  intro: 'Koni wirft Leckerlis vom Schlitten! Zieh Marty mit dem Finger nach links und rechts und fang 12 Knochen. Manchmal wirft Koni frech einen Schneeball: Jeder Treffer kostet einen Knochen.',
-  outro: 'Marty ist satt und glücklich. Nur noch eine Aufgabe bis zu deinem Geschenk.',
-  goal: 12, score: 0,
-  reset: function(){ this.score = 0; this.x = 0; this.tx = null; this.items = []; this.next = 0.5; this.dir = 1; this.keys = 0; this.t = 0; },
-  move: function(x){ this.tx = Math.max(30, Math.min(W - 30, x)); },
-  kx: function(){ return W / 2 + (Math.sin(this.t * 1.1) * 0.6 + Math.sin(this.t * 2.7 + 1) * 0.4) * (W / 2 - 34); },
+  icon: '🐶', name: 'Leckerli-Regen', tune: 'santa', rounds: 3,
+  intro: [
+    'Koni wirft Leckerlis vom Schlitten! Zieh Marty mit dem Finger hin und her und fang 20 Punkte. Achtung, Schneebälle kosten ein Herz. Fünf Knochen in Folge geben einen Extrapunkt.',
+    'Es wird windig, die Leckerlis treiben zur Seite. Goldene Knochen zählen dreifach, und ein Herz gibt ein verlorenes Herz zurück. Ziel: 30 Punkte.',
+    'Koni dreht auf und wirft manchmal zwei Sachen gleichzeitig. Ziel: 40 Punkte.'
+  ],
+  outro: 'Marty ist satt und wedelt wie verrückt.',
+  init: function(r){ this.goal = [20, 30, 40][r]; this.score = 0; this.hearts = 3; this.x = W / 2; this.tx = W / 2; this.items = []; this.next = 0.6; this.dir = 1; this.keys = 0; this.row = 0; this.gy = H - 64; },
+  resize: function(){ this.gy = H - 64; },
+  kx: function(){ var s = 0.9 + E.round * 0.25; return W / 2 + (Math.sin(E.t * 1.1 * s) * 0.6 + Math.sin(E.t * 2.7 * s + 1) * 0.4) * (W / 2 - 40); },
+  down: function(x){ this.tx = Math.max(30, Math.min(W - 30, x)); },
+  move: function(x){ this.down(x); },
+  key: function(k, d){ if (k === 'ArrowLeft') { this.keys = d ? -1 : (this.keys === -1 ? 0 : this.keys); return true; } if (k === 'ArrowRight') { this.keys = d ? 1 : (this.keys === 1 ? 0 : this.keys); return true; } },
+  spawn: function(){
+    var r = E.round, q = rnd(), ty = q < [0.2, 0.26, 0.3][r] ? 's' : (r > 0 && q > 0.9) ? 'g' : (r > 0 && q > 0.86 && this.hearts < 3) ? 'h' : 'b';
+    this.items.push({ x: this.kx(), y: 74, v: 150 + rnd() * 70 + r * 25, vx: (rnd() - 0.5) * 30, ty: ty, a: rnd() * 6 });
+  },
   update: function(dt){
-    this.t += dt;
-    if (this.tx === null) { this.x = this.tx = W / 2; }
-    if (this.keys) this.move(this.tx + this.keys * 420 * dt);
-    var dx = this.tx - this.x;
-    if (Math.abs(dx) > 1) this.dir = dx > 0 ? 1 : -1;
+    var r = E.round, i;
+    if (this.keys) this.down(this.tx + this.keys * 440 * dt);
+    var dx = this.tx - this.x; if (Math.abs(dx) > 1.5) this.dir = dx > 0 ? 1 : -1;
     this.x += dx * Math.min(1, dt * 18);
     this.next -= dt;
-    if (this.next <= 0) {
-      this.items.push({ x: this.kx(), y: 66, v: 150 + Math.random() * 80 + this.score * 4, bad: Math.random() < 0.28 });
-      this.next = 0.55 + Math.random() * 0.45;
-    }
-    var my = H - 46;
-    for (var i = this.items.length - 1; i >= 0; i--) {
+    if (this.next <= 0) { this.spawn(); if (r === 2 && rnd() < 0.3) this.spawn(); this.next = [0.62, 0.52, 0.46][r] + rnd() * 0.3; sfx.throwIt(); }
+    var wind = r > 0 ? Math.sin(E.t * 0.8) * 45 : 0, my = this.gy;
+    for (i = this.items.length - 1; i >= 0; i--) {
       var it = this.items[i];
-      it.y += it.v * dt;
-      if (it.y > my - 48 && it.y < my + 4 && Math.abs(it.x - this.x) < 36) {
-        if (it.bad) { this.score = Math.max(0, this.score - 1); say('Brrr, Schneeball!'); }
-        else { this.score++; say(['Lecker!', 'Schnapp!', 'Mjam!'][this.score % 3]); }
+      it.y += it.v * dt; it.x += (it.vx + wind) * dt; it.a += dt * 3;
+      if (it.x < 16) it.x = 16; if (it.x > W - 16) it.x = W - 16;
+      if (it.y > my - 50 && it.y < my + 6 && Math.abs(it.x - this.x) < 38) {
         this.items.splice(i, 1);
-      } else if (it.y > H + 30) this.items.splice(i, 1);
+        if (it.ty === 's') {
+          this.hearts--; this.row = 0; sfx.splat(); E.shake = 0.5; E.burst(it.x, it.y, '#fff', 14); E.say('Brrr!', this.x, my - 70);
+          if (this.hearts <= 0) { E.fail('Drei Schneebälle auf die Nase, Marty muss sich erst mal schütteln.'); return; }
+        } else if (it.ty === 'h') {
+          this.hearts = Math.min(3, this.hearts + 1); sfx.gold(); E.burst(it.x, it.y, '#E0483E', 10, 90); E.say('Herz zurück!', this.x, my - 70, '#E0483E');
+        } else {
+          var pts = it.ty === 'g' ? 3 : 1; this.row++;
+          if (this.row % 5 === 0) { pts++; E.say('Serie! +1', this.x, my - 96, '#D9962A'); sfx.bark(); }
+          this.score += pts; (it.ty === 'g' ? sfx.gold : sfx.coin)();
+          E.burst(it.x, it.y, it.ty === 'g' ? '#FFC53D' : '#fff', 8, 90); E.say('+' + pts, this.x, my - 70, '#2E9B6A');
+        }
+      } else if (it.y > H + 30) { this.items.splice(i, 1); if (it.ty === 'b' || it.ty === 'g') this.row = 0; }
+    }
+    E.hud(this.score / this.goal, '❤️'.repeat(this.hearts) + ' ' + Math.min(this.score, this.goal) + '/' + this.goal);
+    if (this.score >= this.goal) E.win();
+  },
+  draw: function(dt){
+    var gy = this.gy, i, kx = this.kx();
+    landscape(['dusk', 'night', 'night'][E.round], 0, gy);
+    em(ctx, '🛷', kx + 6, 80, 40); em(ctx, '🎅', kx, 66, 42);
+    for (i = 0; i < this.items.length; i++) {
+      var it = this.items[i];
+      if (it.ty === 's') {
+        var g = ctx.createRadialGradient(it.x - 4, it.y - 16, 2, it.x, it.y - 12, 15);
+        g.addColorStop(0, '#fff'); g.addColorStop(1, '#BFD6EA'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(it.x, it.y - 12, 14, 0, 6.3); ctx.fill();
+      } else if (it.ty === 'h') { em(ctx, '❤️', it.x, it.y, 28 + Math.sin(E.t * 8) * 2); }
+      else {
+        if (it.ty === 'g') { ctx.fillStyle = 'rgba(255,197,61,.6)'; ctx.beginPath(); ctx.arc(it.x, it.y - 10, 20 + Math.sin(E.t * 10) * 3, 0, 6.3); ctx.fill(); }
+        ctx.save(); ctx.translate(it.x, it.y - 10); ctx.rotate(it.a); em(ctx, '🦴', 0, 11, 32); ctx.restore();
+      }
+    }
+    shadow(this.x, gy + 3, 26);
+    em(ctx, '🐕', this.x, gy + 8 - Math.abs(Math.sin(E.t * 9)) * 3, 58, this.dir > 0);
+    snowfall(dt, E.t, E.round > 0 ? Math.sin(E.t * 0.8) * 0.12 : 0);
+  }
+};
+
+// ====== Station 3: Paare finden ======
+var MEMO = ['🐴', '🐶', '🥕', '🦴', '🍎', '🎅', '🎄', '⭐'];
+var memo = {
+  icon: '🃏', name: 'Paare finden', tune: 'froh', rounds: 2, dom: true,
+  intro: [
+    'Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.',
+    'Jetzt acht Paare. Und Vorsicht: Nach vier Fehlversuchen vertauscht Koni heimlich zwei Karten!'
+  ],
+  outro: 'Alles wieder sortiert, ein Gedächtnis wie ein Elefant.',
+  init: function(r){
+    var n = r === 0 ? 6 : 8, cards = MEMO.slice(0, n).concat(MEMO.slice(0, n)), i, j, x, self = this, box = $('board');
+    for (i = cards.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); x = cards[i]; cards[i] = cards[j]; cards[j] = x; }
+    this.n = n; this.open = []; this.hits = 0; this.miss = 0; this.lock = false;
+    box.innerHTML = '<div class="status" id="m-status">&nbsp;</div><div class="memo" id="memo"></div>';
+    cards.forEach(function(ch){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'Karte');
+      b.onclick = function(){ self.flip(b); }; $('memo').appendChild(b);
+    });
+    E.hud(0, '0/' + n);
+  },
+  flip: function(b){
+    var self = this;
+    if (this.lock || b.classList.contains('open') || b.classList.contains('hit')) return;
+    b.classList.add('open'); sfx.flip(); this.open.push(b);
+    if (this.open.length < 2) return;
+    var a = this.open[0], c = this.open[1]; this.open = [];
+    if (a.textContent === c.textContent) {
+      a.className = c.className = 'hit'; this.hits++; sfx.match();
+      if (a.textContent === '🐶') sfx.bark(); if (a.textContent === '🐴') sfx.neigh(); if (a.textContent === '🎅') sfx.hoho();
+      E.hud(this.hits / this.n, this.hits + '/' + this.n);
+      if (this.hits === this.n) this.tm = setTimeout(function(){ E.win(); }, 700);
+    } else {
+      this.lock = true; this.miss++;
+      this.tm = setTimeout(function(){
+        a.classList.remove('open'); c.classList.remove('open'); self.lock = false;
+        if (E.round === 1 && self.miss % 4 === 0) self.shuffle();
+      }, 850);
     }
   },
-  draw: function(){
-    var gy = H - 46;
-    ctx.clearRect(0, 0, W, H);
-    emoji('🎄', 34, gy + 2, 40); emoji('🎄', W - 30, gy + 2, 32);
-    ground(gy);
-    for (var i = 0; i < this.items.length; i++) {
-      var it = this.items[i];
-      if (it.bad) {
-        ctx.beginPath(); ctx.arc(it.x, it.y - 12, 13, 0, 6.3);
-        ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#9DBFD6'; ctx.stroke();
-      } else emoji('🦴', it.x, it.y, 30, false, it.y / 40);
+  shuffle: function(){
+    var cl = [].filter.call($('memo').children, function(b){ return !b.classList.contains('hit'); });
+    if (cl.length < 4) return;
+    var a = cl[Math.floor(rnd() * cl.length)], b; do { b = cl[Math.floor(rnd() * cl.length)]; } while (b === a || b.textContent === a.textContent);
+    var x = a.textContent; a.textContent = b.textContent; b.textContent = x;
+    a.classList.add('shuf'); b.classList.add('shuf'); sfx.hoho();
+    $('m-status').textContent = 'Koni hat zwei Karten vertauscht!';
+    this.tm2 = setTimeout(function(){ a.classList.remove('shuf'); b.classList.remove('shuf'); if ($('m-status')) $('m-status').innerHTML = '&nbsp;'; }, 1600);
+  },
+  stop: function(){ clearTimeout(this.tm); clearTimeout(this.tm2); }
+};
+
+// ====== Station 4: Schneeballschlacht ======
+var whack = {
+  icon: '⛄', name: 'Schneeballschlacht', tune: 'jingle', rounds: 3,
+  intro: [
+    'Koni versteckt sich hinter den Schneehügeln. Tipp ihn an, sobald er auftaucht, und triff ihn 14-mal in 40 Sekunden. Aber nicht Contina oder Marty treffen, das kostet zwei Punkte!',
+    'Koni wird schneller und frecher. 20 Treffer in 40 Sekunden!',
+    'Finale im Abendrot: Koni taucht nur noch ganz kurz auf. 24 Treffer in 40 Sekunden!'
+  ],
+  outro: 'Koni ergibt sich, er ist von oben bis unten voller Schnee.',
+  init: function(r){
+    this.goal = [14, 20, 24][r]; this.time = 40; this.score = 0; this.next = 0.5; this.spots = []; this.balls = [];
+    for (var j = 0; j < 3; j++) for (var i = 0; i < 3; i++) this.spots.push({ i: i, j: j, who: null, t: 0, dur: 0, hit: 0 });
+  },
+  xy: function(s){ return { x: W * (0.19 + s.i * 0.31) + (s.j === 1 ? W * 0.04 : -W * 0.02), y: H * (0.47 + s.j * 0.22) }; },
+  pop: function(s){ if (!s.who) return 0; var a = Math.min(1, s.t / 0.16), b = Math.min(1, (s.dur - s.t) / 0.16); return Math.max(0, Math.min(a, b)); },
+  down: function(x, y){
+    var best = null, i;
+    for (i = 0; i < this.spots.length; i++) {
+      var s = this.spots[i], p = this.xy(s);
+      if (s.who && !s.hit && this.pop(s) > 0.35 && Math.abs(x - p.x) < 50 && y > p.y - 86 && y < p.y + 14) best = s;
     }
-    emoji('🛷', this.kx() + 4, 62, 34); emoji('🎅', this.kx(), 50, 36);
-    var x = this.tx === null ? W / 2 : this.x;
-    emoji('🐕', x, gy + 4, 52, this.dir > 0);
+    this.balls.push({ x: x, y: y, t: 0 }); sfx.throwIt();
+    if (!best) { E.burst(x, y, '#fff', 6, 70); return; }
+    var q = this.xy(best); best.hit = 0.001; sfx.splat(); E.burst(q.x, q.y - 40, '#fff', 16, 170);
+    if (best.who === '🎅') { this.score++; E.say(['Treffer!', 'Volltreffer!', 'Patsch!'][this.score % 3], q.x, q.y - 84, '#2E9B6A'); if (this.score % 5 === 0) sfx.hoho(); }
+    else { this.score = Math.max(0, this.score - 2); E.shake = 0.5; E.say('Hey! −2', q.x, q.y - 84); (best.who === '🐴' ? sfx.neigh : sfx.bark)(); }
+  },
+  update: function(dt){
+    var r = E.round, i;
+    this.time -= dt; this.next -= dt;
+    if (this.next <= 0) {
+      var free = this.spots.filter(function(s){ return !s.who; });
+      if (free.length) { var s = free[Math.floor(rnd() * free.length)], q = rnd(); s.who = q < 0.68 ? '🎅' : q < 0.84 ? '🐴' : '🐶'; s.t = 0; s.hit = 0; s.dur = [1.35, 1.0, 0.85][r] * (0.85 + rnd() * 0.4); }
+      this.next = [0.62, 0.45, 0.38][r] * (0.7 + rnd() * 0.6);
+    }
+    for (i = 0; i < this.spots.length; i++) { var p = this.spots[i]; if (p.who) { p.t += dt; if (p.hit) { p.hit += dt; if (p.hit > 0.3) p.who = null; } else if (p.t >= p.dur) p.who = null; } }
+    for (i = this.balls.length - 1; i >= 0; i--) { this.balls[i].t += dt; if (this.balls[i].t > 0.12) this.balls.splice(i, 1); }
+    E.hud(this.score / this.goal, '⏱' + Math.max(0, Math.ceil(this.time)) + ' 🎯' + this.score + '/' + this.goal);
+    if (this.score >= this.goal) { E.win(); return; }
+    if (this.time <= 0) E.fail('Die Zeit ist um: ' + this.score + ' von ' + this.goal + ' Treffern. Koni lacht sich ins Fäustchen.');
+  },
+  draw: function(dt){
+    var i, j;
+    sky(ctx, W, H, ['day', 'day', 'dusk'][E.round], E.t);
+    hills(ctx, W, H * 0.3, 18, 40, E.round === 2 ? '#8E6AA8' : '#B5DAF1', 80);
+    for (i = 0; i < 7; i++) pine(ctx, W * (0.04 + i * 0.16), H * 0.335 + hash(i) * 10, 60 + hash(i + 4) * 36, true);
+    var g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, '#F4FAFE'); g.addColorStop(1, '#CFE2F1');
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.33, W, H);
+    for (j = 0; j < 3; j++) for (i = 0; i < 3; i++) {
+      var s = this.spots[j * 3 + i], p = this.xy(s), pop = this.pop(s);
+      if (s.who) {
+        ctx.save(); ctx.beginPath(); ctx.rect(p.x - 60, p.y - 130, 120, 136); ctx.clip();
+        var wob = s.hit ? Math.sin(s.hit * 60) * 6 : 0;
+        em(ctx, s.who, p.x + wob, p.y + 42 - pop * 62, 58, false, s.hit ? 0.3 : 0);
+        if (s.hit) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x + wob, p.y + 12 - pop * 62, 14, 0, 6.3); ctx.fill(); }
+        ctx.restore();
+      }
+      var mg = ctx.createRadialGradient(p.x - 14, p.y - 14, 4, p.x, p.y, 64);
+      mg.addColorStop(0, '#fff'); mg.addColorStop(1, '#C3D9EC');
+      ctx.fillStyle = 'rgba(90,130,175,.18)'; ctx.beginPath(); ctx.ellipse(p.x + 4, p.y + 22, 60, 14, 0, 0, 6.3); ctx.fill();
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 58, 26, 0, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = 'rgba(140,175,210,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    for (i = 0; i < this.balls.length; i++) {
+      var b = this.balls[i], u = b.t / 0.12, bx = W / 2 + (b.x - W / 2) * u, by = H + (b.y - H) * u;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 12 - 5 * u, 0, 6.3); ctx.fill();
+    }
+    snowfall(dt, E.t, 0);
   }
 };
 
-// ---------- Steuerung ----------
-function px(e){ return e.clientX - cv.getBoundingClientRect().left; }
-cv.addEventListener('pointerdown', function(e){
-  e.preventDefault();
-  if (!running) return;
-  if (current === runner) runner.jump();
-  if (current === catcher) catcher.move(px(e));
-});
-cv.addEventListener('pointermove', function(e){
-  if (running && current === catcher) catcher.move(px(e));
-});
-window.addEventListener('keydown', function(e){
-  if (!running) return;
-  if (current === runner && (e.key === ' ' || e.key === 'ArrowUp')) { e.preventDefault(); runner.jump(); }
-  if (current === catcher) {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); catcher.keys = -1; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); catcher.keys = 1; }
+// ====== Station 5: Irrgarten ======
+var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+var maze = {
+  icon: '🐾', name: 'Irrgarten', tune: 'santa', rounds: 3,
+  intro: [
+    'Marty hat sich im verschneiten Irrgarten verlaufen. Wisch in die Richtung, in die er laufen soll; er rennt bis zur nächsten Abzweigung. Sammle alle Knochen und bring ihn dann zu Contina.',
+    'Ein größerer Irrgarten, und ein Schneemann dreht darin seine Runden. Erwischt er Marty, geht es zurück zum Start. Die Knochen behältst du.',
+    'Der große Irrgarten: 4 Knochen und zwei Schneemänner. Schau genau, wohin sie laufen, bevor du losrennst.'
+  ],
+  outro: 'Marty hat Contina gefunden, die zwei stecken die Nasen zusammen.',
+  init: function(r){
+    var c = this.c = [6, 8, 9][r], rr = this.r = [8, 10, 11][r], n = c * rr, i;
+    this.nb = r === 2 ? 4 : 3;
+    var w = this.w = []; for (i = 0; i < n; i++) w.push(15);
+    var seen = [], st = [0]; seen[0] = 1;
+    while (st.length) {
+      var cell = st[st.length - 1], x = cell % c, y = Math.floor(cell / c), opts = [];
+      for (var d = 0; d < 4; d++) { var nx = x + DX[d], ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < c && ny < rr && !seen[ny * c + nx]) opts.push(d); }
+      if (!opts.length) { st.pop(); continue; }
+      var dd = opts[Math.floor(rnd() * opts.length)], nc = (y + DY[dd]) * c + x + DX[dd];
+      w[cell] &= ~(1 << dd); w[nc] &= ~(1 << ((dd + 2) % 4)); seen[nc] = 1; st.push(nc);
+    }
+    for (i = 0; i < [3, 9, 14][r]; i++) {
+      var ex = 1 + Math.floor(rnd() * (c - 2)), ey = 1 + Math.floor(rnd() * (rr - 2)), ed = Math.floor(rnd() * 4);
+      w[ey * c + ex] &= ~(1 << ed); w[(ey + DY[ed]) * c + ex + DX[ed]] &= ~(1 << ((ed + 2) % 4));
+    }
+    this.px = 0; this.py = 0; this.fx = 0; this.fy = 0; this.dir = -1; this.want = -1; this.mv = 0; this.face = 1; this.got = 0; this.sx = null;
+    this.bones = [];
+    while (this.bones.length < this.nb) {
+      var bx = Math.floor(rnd() * c), by = Math.floor(rnd() * rr);
+      if (bx + by < 4 || (bx === c - 1 && by === rr - 1)) continue;
+      if (this.bones.some(function(b){ return Math.abs(b.x - bx) + Math.abs(b.y - by) < 3; })) continue;
+      this.bones.push({ x: bx, y: by });
+    }
+    this.sms = [];
+    if (r > 0) this.sms.push({ x: c - 1, y: 0, fx: c - 1, fy: 0, dir: 2, mv: 0 });
+    if (r > 1) this.sms.push({ x: 0, y: rr - 1, fx: 0, fy: rr - 1, dir: 0, mv: 0 });
+    this.resize();
+  },
+  resize: function(){ this.cs = Math.floor(Math.min((W - 20) / this.c, (H - 20) / this.r)); this.ox = (W - this.cs * this.c) / 2; this.oy = (H - this.cs * this.r) / 2; },
+  free: function(x, y, d){ return !(this.w[y * this.c + x] & (1 << d)); },
+  down: function(x, y){ this.sx = x; this.sy = y; },
+  up: function(x, y){
+    if (x < 0 || this.sx == null) { this.sx = null; return; }
+    var dx = x - this.sx, dy = y - this.sy;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) { dx = x - (this.ox + (this.fx + 0.5) * this.cs); dy = y - (this.oy + (this.fy + 0.5) * this.cs); }
+    this.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    this.sx = null;
+  },
+  key: function(k, d){ var m = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[k]; if (m != null) { if (d) this.want = m; return true; } },
+  update: function(dt){
+    var self = this, d;
+    if (!this.mv) {
+      if (this.want >= 0) { this.dir = this.free(this.px, this.py, this.want) ? this.want : -1; this.want = -1; }
+      if (this.dir >= 0 && this.free(this.px, this.py, this.dir)) { this.mv = 0.0001; if (this.dir === 1) this.face = 1; if (this.dir === 3) this.face = -1; }
+      else this.dir = -1;
+    }
+    if (this.mv) {
+      this.mv += 7.5 * dt;
+      var p = Math.min(1, this.mv);
+      this.fx = this.px + DX[this.dir] * p; this.fy = this.py + DY[this.dir] * p;
+      if (p >= 1) {
+        this.px += DX[this.dir]; this.py += DY[this.dir]; this.fx = this.px; this.fy = this.py; this.mv = 0;
+        var stop = false;
+        this.bones.forEach(function(b){ if (!b.got && b.x === self.px && b.y === self.py) { b.got = true; self.got++; sfx.coin(); stop = true;
+          E.burst(self.ox + (b.x + 0.5) * self.cs, self.oy + (b.y + 0.5) * self.cs, '#FFC53D', 12, 110);
+          E.say(self.got === self.nb ? 'Alle Knochen! Ab zu Contina!' : 'Knochen ' + self.got + ' von ' + self.nb, W / 2, self.oy + 40, '#2E9B6A'); } });
+        if (this.px === this.c - 1 && this.py === this.r - 1) {
+          if (this.got === this.nb) { sfx.neigh(); E.hud(1, '🦴 ' + this.nb + '/' + this.nb); E.win(); return; }
+          E.say('Erst alle Knochen suchen!', W / 2, this.oy + 40); stop = true;
+        }
+        var open = []; for (d = 0; d < 4; d++) if (this.free(this.px, this.py, d)) open.push(d);
+        if (stop || open.length !== 2) this.dir = -1;
+        else if (!this.free(this.px, this.py, this.dir)) { var back = (this.dir + 2) % 4; this.dir = open[0] === back ? open[1] : open[0]; }
+      }
+    }
+    for (var k = 0; k < this.sms.length; k++) {
+      var s = this.sms[k];
+      if (!s.mv) {
+        var o = []; for (d = 0; d < 4; d++) if (this.free(s.x, s.y, d) && d !== (s.dir + 2) % 4) o.push(d);
+        if (!o.length) o.push((s.dir + 2) % 4);
+        s.dir = o[Math.floor(rnd() * o.length)]; s.mv = 0.0001;
+      }
+      s.mv += 2.3 * dt; var q = Math.min(1, s.mv);
+      s.fx = s.x + DX[s.dir] * q; s.fy = s.y + DY[s.dir] * q;
+      if (q >= 1) { s.x += DX[s.dir]; s.y += DY[s.dir]; s.fx = s.x; s.fy = s.y; s.mv = 0; }
+      if (Math.abs(s.fx - this.fx) + Math.abs(s.fy - this.fy) < 0.7 && (this.px + this.py > 0 || this.mv)) {
+        sfx.splat(); sfx.bark(); E.shake = 0.6; E.say('Brrr! Zurück zum Start', W / 2, this.oy + 40);
+        this.px = this.py = this.fx = this.fy = 0; this.mv = 0; this.dir = -1; this.want = -1;
+      }
+    }
+    E.hud(this.got / this.nb, '🦴 ' + this.got + '/' + this.nb);
+  },
+  draw: function(dt){
+    var c = this.c, r = this.r, cs = this.cs, ox = this.ox, oy = this.oy, x, y, i;
+    sky(ctx, W, H, 'night', E.t);
+    ctx.fillStyle = '#EEF6FC'; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(ox - 6, oy - 6, c * cs + 12, r * cs + 12, 14); else ctx.rect(ox - 6, oy - 6, c * cs + 12, r * cs + 12);
+    ctx.fill();
+    for (i = 0; i < c * r; i++) if (hash(i) > 0.7) { ctx.fillStyle = 'rgba(160,195,225,.35)'; ctx.beginPath(); ctx.arc(ox + (i % c + hash(i + 1)) * cs, oy + (Math.floor(i / c) + hash(i + 2)) * cs, 3, 0, 6.3); ctx.fill(); }
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.lineCap = 'round'; ctx.lineWidth = pass ? 3 : 9; ctx.strokeStyle = pass ? '#fff' : '#1F6B4A';
+      ctx.beginPath();
+      for (y = 0; y < r; y++) for (x = 0; x < c; x++) {
+        var w = this.w[y * c + x], X = ox + x * cs, Y = oy + y * cs - (pass ? 3 : 0);
+        if (w & 1) { ctx.moveTo(X, Y); ctx.lineTo(X + cs, Y); }
+        if (w & 8) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + cs); }
+        if (y === r - 1 && (w & 4)) { ctx.moveTo(X, Y + cs); ctx.lineTo(X + cs, Y + cs); }
+        if (x === c - 1 && (w & 2)) { ctx.moveTo(X + cs, Y); ctx.lineTo(X + cs, Y + cs); }
+      }
+      ctx.stroke();
+    }
+    var es = cs * 0.68;
+    for (i = 0; i < this.bones.length; i++) { var b = this.bones[i]; if (!b.got) em(ctx, '🦴', ox + (b.x + 0.5) * cs, oy + (b.y + 0.5) * cs + es * 0.3 + Math.sin(E.t * 4 + i) * 2, es * 0.8); }
+    if (this.got === this.nb) { ctx.fillStyle = 'rgba(255,197,61,' + (0.35 + 0.25 * Math.sin(E.t * 6)) + ')'; ctx.beginPath(); ctx.arc(ox + (c - 0.5) * cs, oy + (r - 0.5) * cs, cs * 0.48, 0, 6.3); ctx.fill(); }
+    em(ctx, '🐴', ox + (c - 0.5) * cs, oy + (r - 0.5) * cs + es * 0.35, es);
+    for (i = 0; i < this.sms.length; i++) em(ctx, '⛄', ox + (this.sms[i].fx + 0.5) * cs, oy + (this.sms[i].fy + 0.5) * cs + es * 0.35, es);
+    em(ctx, '🐕', ox + (this.fx + 0.5) * cs, oy + (this.fy + 0.5) * cs + es * 0.35 - (this.mv ? Math.abs(Math.sin(E.t * 16)) * 3 : 0), es, this.face > 0);
+    snowfall(dt, E.t, 0);
   }
-});
-window.addEventListener('keyup', function(e){
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') catcher.keys = 0;
-});
-document.addEventListener('visibilitychange', function(){ last = 0; });
+};
 
-// ---------- Aufgabe 3: Memo ----------
-var PAIRS = ['🐴', '🐶', '🥕', '🦴', '🍎', '🎅'];
-var memoOpen = [], memoHits = 0, memoLock = false;
-function memoHud(){
-  $('memo-count').textContent = memoHits + ' / ' + PAIRS.length;
-  $('memo-bar').style.width = (100 * memoHits / PAIRS.length) + '%';
+// ====== Station 6: Glöckchen ======
+var bells = {
+  icon: '🔔', name: 'Glöckchen', tune: null, rounds: 2, dom: true,
+  intro: [
+    'Koni spielt dir eine Melodie auf vier Glöckchen vor. Schau und hör genau hin und spiel sie nach. Jedes Mal kommt ein Ton dazu, bis die Melodie 5 Töne lang ist.',
+    'Jetzt schneller und bis 7 Töne. Das schaffst du!'
+  ],
+  outro: 'Was für ein Gehör! Koni nimmt dich sofort in sein Glockenorchester auf.',
+  init: function(r){
+    var self = this, box = $('board');
+    this.max = r === 0 ? 5 : 7; this.first = this.len = r === 0 ? 3 : 4; this.gap = r === 0 ? 620 : 460; this.seq = []; this.pos = 0; this.listen = true; this.tms = [];
+    box.innerHTML = '<div class="status" id="b-status">Gleich geht’s los …</div><div class="bells" id="bells"></div>';
+    for (var i = 0; i < 4; i++) (function(i){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = '🔔'; b.setAttribute('aria-label', 'Glöckchen ' + (i + 1));
+      b.addEventListener('pointerdown', function(e){ e.preventDefault(); self.tap(i); }); $('bells').appendChild(b);
+    })(i);
+    this.prog();
+  },
+  prog: function(){ E.hud((this.len - this.first) / (this.max - this.first + 1), 'Töne: ' + this.len + '/' + this.max); },
+  begin: function(){ this.seq = []; for (var i = 0; i < this.len; i++) this.seq.push(Math.floor(rnd() * 4)); this.play(); },
+  later: function(fn, ms){ this.tms.push(setTimeout(fn, ms)); },
+  light: function(i, ms){ var b = $('bells').children[i]; b.classList.add('on'); sfx.bell(i); this.later(function(){ b.classList.remove('on'); }, ms); },
+  play: function(){
+    var self = this; this.listen = true; this.pos = 0;
+    $('b-status').textContent = 'Hör zu …';
+    this.seq.forEach(function(n, k){ self.later(function(){ self.light(n, self.gap * 0.6); }, 700 + k * self.gap); });
+    this.later(function(){ self.listen = false; $('b-status').textContent = 'Du bist dran!'; }, 700 + this.seq.length * this.gap);
+  },
+  tap: function(i){
+    var self = this;
+    if (this.listen) return;
+    this.light(i, 220);
+    if (i !== this.seq[this.pos]) {
+      this.listen = true; sfx.bad(); $('b-status').textContent = 'Fast! Koni spielt es nochmal vor.';
+      this.later(function(){ self.play(); }, 1100); return;
+    }
+    this.pos++;
+    if (this.pos < this.seq.length) return;
+    this.listen = true;
+    if (this.len >= this.max) { $('b-status').textContent = 'Perfekt gespielt!'; E.hud(1,'Töne: ' + this.len + '/' + this.max); this.later(function(){ E.win(); }, 600); return; }
+    this.len++; this.prog(); $('b-status').textContent = 'Richtig! Jetzt ' + this.len + ' Töne.'; sfx.match();
+    this.later(function(){ self.seq.push(Math.floor(rnd() * 4)); self.play(); }, 1000);
+  },
+  stop: function(){ (this.tms || []).forEach(clearTimeout); this.tms = []; }
+};
+
+var G = [runner, catcher, memo, whack, maze, bells];
+
+// ====== Karte ======
+var SPOTS = [[26, 572], [72, 486], [30, 398], [72, 308], [28, 220], [70, 134], [42, 52]];
+function drawMap(){
+  var c = $('mapcv'), x = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3), i;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sky(x, w, h, 'night', 1);
+  hills(x, w, 120, 26, 0, '#2B4A8C', 70);
+  for (i = 0; i < 6; i++) pine(x, w * (0.05 + i * 0.19), 118 + hash(i) * 18, 50 + hash(i + 2) * 30, true);
+  hills(x, w, 170, 18, 200, '#DCEBF8', 90);
+  var g = x.createLinearGradient(0, 160, 0, h); g.addColorStop(0, '#F3F9FE'); g.addColorStop(1, '#C4D7EE');
+  x.fillStyle = g; x.fillRect(0, 190, w, h);
+  for (i = 0; i < 40; i++) { x.fillStyle = 'rgba(150,185,220,.3)'; x.beginPath(); x.ellipse(hash(i) * w, 205 + hash(i + 40) * (h - 215), 14 + hash(i + 9) * 20, 4, 0, 0, 6.3); x.fill(); }
+  var P = SPOTS.map(function(s){ return [s[0] / 100 * w, s[1]]; });
+  function path(){ x.beginPath(); x.moveTo(P[0][0], P[0][1]); for (var k = 1; k < P.length; k++) { var a = P[k - 1], b = P[k]; x.bezierCurveTo(a[0], (a[1] + b[1]) / 2 - 10, b[0], (a[1] + b[1]) / 2 + 10, b[0], b[1]); } }
+  x.lineCap = 'round'; x.strokeStyle = 'rgba(90,120,170,.35)'; x.lineWidth = 26; path(); x.stroke();
+  x.strokeStyle = '#E8D9B8'; x.lineWidth = 18; path(); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 3; x.setLineDash([2, 14]); path(); x.stroke(); x.setLineDash([]);
+  [[8, 330, 64], [92, 400, 74], [6, 500, 80], [94, 226, 60], [52, 620, 66], [92, 600, 56], [50, 270, 50]].forEach(function(d){ pine(x, d[0] / 100 * w, d[1], d[2], false); });
+  em(x, '⛄', w * 0.52, 470, 34); em(x, '🦌', w * 0.5, 196, 32); em(x, '🏠', w * 0.14, 92, 46); em(x, '🛷', w * 0.9, 316, 28);
 }
-function introMemo(){
-  var cards = PAIRS.concat(PAIRS), i, j, tmp;
-  for (i = cards.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp; }
-  var box = $('memo'); box.textContent = '';
-  memoOpen = []; memoHits = 0; memoLock = false;
-  cards.forEach(function(ch){
-    var b = document.createElement('button');
-    b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'Karte');
-    b.onclick = function(){ flip(b); };
-    box.appendChild(b);
+function buildMap(){
+  var map = $('map'); [].slice.call(map.querySelectorAll('.st')).forEach(function(n){ n.remove(); });
+  var firstOpen = S.done.indexOf(0);
+  G.forEach(function(g, i){
+    var b = document.createElement('button'); b.type = 'button';
+    var state = S.done[i] ? 'done' : (i === firstOpen ? 'open' : 'lock');
+    b.className = 'st ' + state; b.style.left = SPOTS[i][0] + '%'; b.style.top = SPOTS[i][1] + 'px';
+    b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = g.icon; b.lastChild.textContent = g.name;
+    b.onclick = function(){ if (state === 'lock') { sfx.bad(); return; } sfx.click(); openGame(i); };
+    map.appendChild(b);
   });
-  memoHud();
-  $('mo-emoji').textContent = '🧠';
-  $('mo-title').textContent = 'Aufgabe 3: Paare finden';
-  $('mo-text').textContent = 'Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.';
-  $('mo-btn').textContent = 'Start';
-  $('mo-btn').onclick = function(){ $('memo-over').hidden = true; };
-  $('memo-over').hidden = false;
+  var f = document.createElement('button'); f.type = 'button'; f.className = 'st ' + (allDone() ? 'open' : 'lock');
+  f.style.left = SPOTS[6][0] + '%'; f.style.top = SPOTS[6][1] + 'px'; f.innerHTML = '<b>🎁</b><small>Dein Geschenk</small>';
+  f.onclick = function(){ if (!allDone()) { sfx.bad(); return; } sfx.click(); showFinal(); };
+  map.appendChild(f);
+  var tray = $('tray'), n = 0; tray.textContent = '';
+  for (var i = 0; i < 6; i++) lettersFor(i).forEach(function(ch){
+    var t = document.createElement('span'); t.className = 'tile' + (S.done[i] ? '' : ' q'); t.textContent = S.done[i] ? ch : '?'; tray.appendChild(t); if (S.done[i]) n++;
+  });
+  $('tray-lab').textContent = 'Deine Buchstaben fürs Lösungswort: ' + n + ' von ' + PERM.length;
 }
-function flip(b){
-  if (memoLock || b.classList.contains('open') || b.classList.contains('hit')) return;
-  b.classList.add('open');
-  memoOpen.push(b);
-  if (memoOpen.length < 2) return;
-  var a = memoOpen[0], c = memoOpen[1];
-  memoOpen = [];
-  if (a.textContent === c.textContent) {
-    a.className = c.className = 'hit';
-    memoHits++; memoHud();
-    if (memoHits === PAIRS.length) setTimeout(function(){
-      $('mo-emoji').textContent = '🎉';
-      $('mo-title').textContent = 'Alle Paare gefunden!';
-      $('mo-text').textContent = 'Das war die letzte Aufgabe. Koni holt jetzt dein Geschenk.';
-      $('mo-btn').textContent = 'Zum Geschenk';
-      $('mo-btn').onclick = function(){ show(4); };
-      $('memo-over').hidden = false;
-    }, 600);
-  } else {
-    memoLock = true;
-    setTimeout(function(){ a.classList.remove('open'); c.classList.remove('open'); memoLock = false; }, 800);
-  }
+function showScreen(name){
+  stopLoop(); if (cur && cur.stop) cur.stop();
+  ['start', 'map', 'game', 'final'].forEach(function(s){ $('s-' + s).hidden = s !== name; });
+  $('again').hidden = name !== 'map';
+  window.scrollTo(0, 0);
 }
-
-// ---------- Finale ----------
-var taps = 0;
-function initFinal(){
-  taps = 0;
-  $('gift').className = 'gift';
-  $('gift-hint').textContent = 'Noch 3-mal tippen';
-  $('gift-wrap').hidden = false;
-  $('voucher').hidden = true;
+function showMap(){
+  showScreen('map'); music('froh'); buildMap(); drawMap();
+  var o = $('map').querySelector('.st.open'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'center' });
 }
-$('gift').onclick = function(){
-  taps++;
-  if (taps < 3) {
-    $('gift').className = 'gift t' + taps;
-    $('gift-hint').textContent = taps === 1 ? 'Noch 2-mal tippen' : 'Noch 1-mal tippen';
-    return;
-  }
-  $('v-title').textContent = GUTSCHEIN.titel;
-  $('v-text').textContent = GUTSCHEIN.text;
-  $('v-von').textContent = GUTSCHEIN.von;
-  $('v-von').hidden = !GUTSCHEIN.von;
-  $('gift-wrap').hidden = true;
-  $('voucher').hidden = false;
-  confetti();
+$('go').onclick = function(){ audioOn(); sfx.click(); S.started = true; save(); showMap(); };
+$('tomap').onclick = function(){ sfx.click(); showMap(); };
+$('f-map').onclick = function(){ sfx.click(); showMap(); };
+$('again').onclick = function(){
+  if (!confirm('Wirklich alles von vorn beginnen? Alle Stationen sind dann wieder offen.')) return;
+  S.done = [0,0,0,0,0,0]; S.open = false; S.started = false; save(); music(null); showScreen('start');
 };
+
+// ====== Finale ======
+var F = { pick: [], tries: 0, taps: 0 };
+function showFinal(){
+  showScreen('final');
+  if (S.open) { reveal(true); return; }
+  music('froh');
+  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true;
+  F.pick = []; F.tries = 0; $('f-help').hidden = true; $('f-hint').innerHTML = '&nbsp;';
+  drawWord();
+}
+function drawWord(){
+  var slots = $('slots'), pool = $('pool'); slots.textContent = ''; pool.textContent = '';
+  for (var i = 0; i < WORD.length; i++) (function(i){
+    var s = document.createElement('button'); s.type = 'button'; s.className = 'tile slot'; s.textContent = i < F.pick.length ? PERM[F.pick[i]] : '';
+    s.onclick = function(){ if (i < F.pick.length) { F.pick.splice(i, 1); sfx.flip(); drawWord(); } };
+    slots.appendChild(s);
+  })(i);
+  PERM.forEach(function(ch, k){
+    var t = document.createElement('button'); t.type = 'button'; t.className = 'tile' + (F.pick.indexOf(k) >= 0 ? ' used' : ''); t.textContent = ch;
+    t.onclick = function(){ if (F.pick.indexOf(k) >= 0 || F.pick.length >= WORD.length) return; F.pick.push(k); sfx.letter(); drawWord(); check(); };
+    pool.appendChild(t);
+  });
+}
+function check(){
+  if (F.pick.length < WORD.length) return;
+  var w = F.pick.map(function(k){ return PERM[k]; }).join('');
+  if (w === WORD) { sfx.unlock(); setTimeout(function(){ $('f-word').hidden = true; $('f-gift').hidden = false; F.taps = 0; $('gift').className = 'gift'; $('gift-hint').textContent = 'Noch 3-mal tippen'; }, 700); return; }
+  F.tries++; sfx.bad();
+  $('slots').classList.add('shake'); setTimeout(function(){ $('slots').classList.remove('shake'); F.pick = []; drawWord(); }, 500);
+  $('f-hint').textContent = 'Das ist es noch nicht. Ein Tipp auf ein Feld oben legt den Buchstaben zurück.';
+  if (F.tries >= 2) $('f-help').hidden = false;
+}
+$('f-help').onclick = function(){
+  var n = Math.min(WORD.length - 1, 1 + Math.floor(F.tries / 2) * 2), used = [];
+  for (var i = 0; i < n; i++) for (var k = 0; k < PERM.length; k++) if (PERM[k] === WORD[i] && used.indexOf(k) < 0) { used.push(k); break; }
+  F.pick = used; sfx.hoho(); drawWord();
+  $('f-hint').textContent = 'Koni flüstert: Es fängt mit „' + WORD.slice(0, n) + '“ an.';
+};
+$('gift').onclick = function(){
+  F.taps++; sfx.bell(Math.min(3, F.taps));
+  if (F.taps < 3) { $('gift').className = 'gift t' + F.taps; $('gift-hint').textContent = F.taps === 1 ? 'Noch 2-mal tippen' : 'Noch 1-mal tippen'; return; }
+  S.open = true; save(); reveal(false);
+};
+function reveal(again){
+  $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false;
+  $('v-title').textContent = GUTSCHEIN.titel; $('v-text').textContent = GUTSCHEIN.text;
+  $('v-von').textContent = GUTSCHEIN.von; $('v-von').hidden = !GUTSCHEIN.von;
+  if (!again) sfx.fanfare();
+  music('stille'); confetti();
+}
 function confetti(){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var c = $('confetti'), x = c.getContext('2d'), w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
   c.hidden = false; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var cols = ['#D8433B', '#2E8B62', '#F2B531', '#ffffff', '#4FA3E0'], ps = [], t0 = 0, prev = 0;
-  for (var i = 0; i < 140; i++) ps.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.6, vx: (Math.random() - 0.5) * 120,
-    vy: 140 + Math.random() * 220, r: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - 0.5) * 10, c: cols[i % cols.length] });
+  var cols = ['#E0483E', '#2E9B6A', '#FFC53D', '#ffffff', '#4FA3E0'], ps = [], t0 = 0, prev = 0;
+  for (var i = 0; i < 160; i++) ps.push({ x: rnd() * w, y: -20 - rnd() * h, vx: (rnd() - 0.5) * 120, vy: 130 + rnd() * 220, r: 4 + rnd() * 6, a: rnd() * 6, va: (rnd() - 0.5) * 10, c: cols[i % cols.length] });
   function f(t){
     if (!t0) { t0 = prev = t; }
     var dt = Math.min((t - prev) / 1000, 0.034); prev = t;
     x.clearRect(0, 0, w, h);
-    for (var i = 0; i < ps.length; i++) {
-      var p = ps[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
-      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore();
-    }
-    if (t - t0 < 5000) requestAnimationFrame(f); else { x.clearRect(0, 0, w, h); c.hidden = true; }
+    for (var i = 0; i < ps.length; i++) { var p = ps[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }
+    if (t - t0 < 8000) requestAnimationFrame(f); else { x.clearRect(0, 0, w, h); c.hidden = true; }
   }
   requestAnimationFrame(f);
 }
 
-show(step);
+// ====== Start ======
+$('snd').textContent = S.mute ? '🔇' : '🔊';
+if (TEST) window.LISA = { S: S, E: E, G: G, A: A, M: M, cur: function(){ return cur; }, word: WORD, perm: PERM, open: openGame, map: showMap, fin: showFinal, save: save, letters: lettersFor };
+if (S.started) {
+  // Ton darf erst nach dem ersten Tippen starten, deshalb die Karte zunächst ohne Musik zeigen
+  showScreen('map'); buildMap(); drawMap();
+  var once = function(){ document.removeEventListener('click', once, true); setTimeout(function(){ if (!$('s-map').hidden) music('froh'); }, 50); };
+  document.addEventListener('click', once, true);
+} else showScreen('start');
 })();
 </script>
 </body>
