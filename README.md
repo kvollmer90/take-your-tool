@@ -222,6 +222,26 @@ Später wird dieser Endpunkt durch das lokale OpenCV-Skript ersetzt. Die Seite m
 - Löschen: nur das zuletzt eingetragene Spiel, nie eines aus der alten App.
 - Ändern: nur über die Admin-Oberfläche.
 
+## PC-Verwaltung (privaten PC wecken und herunterfahren)
+
+Seite `pc.take-your-tool.com` (im Heimnetz `http://nuc90/pc/`), keine Kachel auf der Startseite. Zeigt an/aus, „Einschalten“ (Wake-on-LAN) und „Herunterfahren“ mit Rückfrage.
+
+Der Weg ist absichtlich schmal:
+
+- Die Seite fragt PocketBase (`/api/pc/...`). PocketBase lässt nur das Konto aus `PC_OWNER_EMAIL` durch, unabhängig von Cloudflare.
+- PocketBase fragt den Schaltdienst `pcctl` (eigener Container im Host-Netz, Port 8791, nur aus dem Docker-Netz und nur mit `PCCTL_TOKEN`). Er kann genau drei Dinge: Port 22 des PCs prüfen, Wecksignal schicken, per SSH „Herunterfahren“ auslösen.
+- Am PC läuft der OpenSSH-Server von Windows nur für das Konto `pcaus` (keine Adminrechte), nur mit dem Schlüssel des NUC, nur von `192.168.2.132`, und führt immer nur `shutdown /s /t 20` aus. Keine Shell, keine Dateien, keine Weiterleitung.
+
+Einrichten:
+
+1. NUC: `scripts/pc-einrichten.sh` (legt Schlüssel und Geheimnis an, trägt `PC_*` in die `.env` ein, öffnet Port 8791 nur für Docker), danach `scripts/update.sh`.
+2. PC, als Administrator: `scripts\windows\pc-fernsteuerung-einrichten.ps1 -NucKey "<öffentlicher Schlüssel aus Schritt 1>"`.
+3. NUC: `scripts/pc-einrichten.sh pc-merken` und den Fingerabdruck mit dem vom PC vergleichen.
+4. Im Speedport dem PC eine feste Adresse geben (`192.168.2.92`). Im BIOS des PCs (ASUS): *Advanced → APM Configuration → Power On By PCI-E: Enabled*, *ErP Ready: Disabled*.
+5. Cloudflare: im Tunnel den Public Hostname `pc` → `http://caddy:80`, bei Access eine eigene Anwendung für `pc.take-your-tool.com` nur mit Konis Adresse.
+
+Rückbau am PC: `scripts\windows\pc-fernsteuerung-entfernen.ps1`.
+
 ## 7. Aktualisieren über GitHub
 
 Der Code liegt im privaten Repo `kvollmer90/take-your-tool`. `.env` und `data/` sind ausgeschlossen und bleiben nur auf dem NUC.

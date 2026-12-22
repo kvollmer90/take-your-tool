@@ -64,9 +64,24 @@ http://lisa.{$DOMAIN} {
 	file_server
 }
 
+# PC-Verwaltung: pc.<domain> (privaten PC wecken und herunterfahren, keine Kachel auf der Startseite;
+# bei Cloudflare Access eine eigene Anwendung nur für Konis Adresse, der Server prüft den Besitzer zusätzlich selbst)
+http://pc.{$DOMAIN} {
+	import pocketbase_api
+	handle {
+		root * /srv/pc
+		file_server
+	}
+}
+
 # Heimnetz ohne Domain (http://nuc90 oder IP): Startseite unter /, Spiele unter /<spiel>/
 :80 {
 	import pocketbase_api
+	redir /pc /pc/
+	handle_path /pc/* {
+		root * /srv/pc
+		file_server
+	}
 	redir /backgammon /backgammon/
 	handle_path /backgammon/* {
 		root * /srv/backgammon

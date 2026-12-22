@@ -17,6 +17,26 @@ services:
     # Admin-Oberfläche nur lokal auf dem NUC (per SSH-Tunnel erreichbar), nie nach außen
     ports:
       - "127.0.0.1:8090:8090"
+    # Weg zum Schaltdienst pcctl (PC-Verwaltung), der im Host-Netz läuft
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # PC-Verwaltung: weckt den privaten PC (Wake-on-LAN), prüft an/aus, löst "Herunterfahren" aus.
+  # Braucht das Host-Netz, weil das Wecksignal ein Rundruf im Heimnetz ist. Sonst so eng wie möglich:
+  # kein root, nichts beschreibbar, Schlüssel nur lesbar. Ohne Einträge in der .env antwortet er nur mit 503.
+  pcctl:
+    build: ./pcctl
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      - PCCTL_TOKEN=${PCCTL_TOKEN:-}
+      - PC_MAC=${PC_MAC:-}
+      - PC_IP=${PC_IP:-}
+    volumes:
+      - ./data/pcctl:/keys:ro
 
   caddy:
     image: caddy:2
