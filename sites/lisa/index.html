@@ -48,7 +48,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .bounce span{display:inline-block;animation:hop 1.6s ease-in-out infinite}
 .bounce span:nth-child(2){animation-delay:.2s}.bounce span:nth-child(3){animation-delay:.4s}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.btn{display:inline-block;border:0;border-radius:999px;background:linear-gradient(180deg,#F2655A,var(--red));color:#fff;font-weight:700;font-size:1.1rem;
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:999px;background:linear-gradient(180deg,#F2655A,var(--red));color:#fff;font-weight:700;font-size:1.1rem;
   padding:13px 30px;min-height:52px;margin-top:12px;box-shadow:0 5px 0 var(--red2),0 10px 18px rgba(224,72,62,.35);transition:transform .08s, box-shadow .08s}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
 .btn.alt{background:linear-gradient(180deg,#fff,#EEF3F7);color:var(--ink);box-shadow:0 5px 0 #C9D4DD;font-size:.95rem;padding:10px 20px;min-height:44px}
@@ -207,6 +207,10 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
       <div class="txt" id="v-text"></div>
       <div class="von" id="v-von"></div>
     </div>
+    <div id="f-next" hidden>
+      <p>Damit du den perfekten Sattel für Contina und dich findest, hat Koni dir etwas vorbereitet:</p>
+      <a class="btn" id="f-sattel" href="sattel/">Zu deinem Sattel-Planer 🐴</a>
+    </div>
     <div><button class="btn alt" id="f-map" type="button">Zur Karte</button></div>
   </section>
 
@@ -227,7 +231,7 @@ var rnd = Math.random;
 var LOESUNG = 'BESCHERUNG';
 // Der Gutschein-Text. Liegt neben der Seite eine Datei gutschein.json
 // ({"titel":"…","text":"…","von":"…"}), wird sie stattdessen genommen.
-var GUTSCHEIN = { titel: 'Dein Gutschein', text: 'Hier steht bald, was du bekommst.', von: '' };
+var GUTSCHEIN = { titel: 'Ein neuer Sattel für Contina', text: 'Hier steht bald, was du bekommst.', von: 'Dein Koni' };
 // =================================
 fetch('gutschein.json', { cache: 'no-store' })
   .then(function(r){ return r.ok ? r.json() : null; })
@@ -572,16 +576,15 @@ window.addEventListener('resize', function(){ if (cur && !$('s-game').hidden && 
 
 // ====== Station 1: Springstunde ======
 var runner = {
-  icon: '🐴', name: 'Springstunde', tune: 'jingle', rounds: 3,
+  icon: '🐴', name: 'Springstunde', tune: 'jingle', rounds: 2,
   intro: [
-    'Contina galoppiert durch den Schnee. Tipp auf das Bild, damit sie springt, und bring sie ins Ziel. Mehr als 3 Abwürfe darfst du dir nicht leisten. Je 3 Möhren machen einen Abwurf wieder gut.',
-    'Jetzt kommen Mauern dazu. Für die braucht Contina einen hohen Sprung: Finger länger gedrückt halten!',
+    'Contina galoppiert durch den Schnee. Tipp auf das Bild, damit sie springt. Über Zäune reicht ein kurzer Tipp, für Mauern braucht sie einen hohen Sprung: Finger länger gedrückt halten! Mehr als 3 Abwürfe darfst du dir nicht leisten, je 3 Möhren machen einen wieder gut.',
     'Letzte Runde, mit Girlanden-Toren: Hier muss der Sprung flach bleiben, also nur kurz tippen. Mauer = lang halten, Tor = kurz tippen.'
   ],
   outro: 'Was für ein Ritt! Koni klatscht, Contina ist stolz.',
-  init: function(r){
-    var sp = [230, 255, 280][r], n = [12, 16, 20][r], x = 560, i;
-    this.sp = sp; this.d = 0; this.y = 0; this.vy = 0; this.hold = false; this.ht = 0; this.faults = 0; this.car = 0; this.step = 0;
+  init: function(r0){
+    var r = r0 + 1, sp = [230, 255, 270][r], n = [12, 15, 18][r], x = 560, i;
+    this.lv = r; this.sp = sp; this.d = 0; this.y = 0; this.vy = 0; this.hold = false; this.ht = 0; this.faults = 0; this.car = 0; this.step = 0;
     this.obs = []; this.cs = []; this.kon = [];
     for (i = 0; i < n; i++) {
       var q = rnd(), ty = 'f';
@@ -589,7 +592,7 @@ var runner = {
       if (r === 2) ty = i === 1 ? 'b' : (q < 0.3 ? 'f' : q < 0.65 ? 'w' : 'b');
       if (i === 0) ty = 'f';
       this.obs.push({ x: x, ty: ty });
-      var gap = sp * (1.3 + rnd() * 0.6);
+      var gap = sp * ((r === 2 ? 1.75 : 1.4) + rnd() * 0.6);
       if (rnd() < 0.75) this.cs.push({ x: x + gap / 2, y: rnd() < 0.5 ? 20 : 84 });
       x += gap;
     }
@@ -615,10 +618,10 @@ var runner = {
         var bad = false, high = false;
         if (o.ty === 'f' && Math.abs(dx) < 27 && this.y < 28) bad = true;
         if (o.ty === 'w' && Math.abs(dx) < 31 && this.y < 68) bad = true;
-        if (o.ty === 'b') { if (Math.abs(dx) < 27 && this.y < 28) bad = true; else if (Math.abs(dx) < 46 && this.y > 66) bad = high = true; }
+        if (o.ty === 'b') { if (Math.abs(dx) < 27 && this.y < 28) bad = true; else if (Math.abs(dx) < 40 && this.y > 94) bad = high = true; }
         if (bad) {
           o.hit = true; this.faults++; sfx.pole(); E.shake = 0.5; E.burst(hx + dx, gy - 30, '#E0483E', 8);
-          E.say(o.ty === 'w' ? 'Zu flach!' : high ? 'Zu hoch!' : 'Abwurf!', hx + 40, gy - 110);
+          o.high = high; E.say(o.ty === 'w' ? 'Zu flach!' : high ? 'Zu hoch!' : 'Abwurf!', hx + 40, gy - 110);
           if (this.faults > 3) { E.fail('Das waren mehr als 3 Abwürfe. Contina schüttelt sich kurz und will es gleich nochmal versuchen.'); return; }
         }
       }
@@ -637,7 +640,7 @@ var runner = {
   },
   draw: function(dt){
     var gy = this.gy, hx = this.hx, d = this.d, i, x;
-    landscape(['day', 'dusk', 'night'][E.round], d, gy);
+    landscape(['day', 'dusk', 'night'][this.lv], d, gy);
     for (i = 0; i < this.kon.length; i++) { x = hx + this.kon[i].x - d; if (x > -60 && x < W + 60) { shadow(x, gy + 2, 20); em(ctx, '🎅', x, gy + 2 - Math.abs(Math.sin(E.t * 7)) * 8, 46); } }
     x = hx + this.end - d;
     if (x < W + 60) { ctx.fillStyle = '#6B4226'; ctx.fillRect(x - 3, gy - 120, 6, 120); em(ctx, '🏁', x + 22, gy - 82, 44); }
@@ -653,13 +656,13 @@ var runner = {
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, gy - hgt, 19, 7, 0, 0, 6.3); ctx.fill();
       } else {
         if (o.ty === 'b') {
-          ctx.fillStyle = '#8A5A3B'; ctx.fillRect(x - 50, gy - 150, 6, 150); ctx.fillRect(x + 44, gy - 150, 6, 150);
+          ctx.fillStyle = '#8A5A3B'; ctx.fillRect(x - 50, gy - 186, 6, 186); ctx.fillRect(x + 44, gy - 186, 6, 186);
           ctx.strokeStyle = '#1F6B4A'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(x - 47, gy - 138); ctx.quadraticCurveTo(x, gy - 112, x + 47, gy - 138); ctx.stroke();
-          for (var b = 0; b < 5; b++) { var u = b / 4; ctx.fillStyle = b % 2 ? '#FFC53D' : '#E0483E'; ctx.beginPath(); ctx.arc(x - 47 + 94 * u, gy - 134 + 52 * u * (1 - u), 4.5, 0, 6.3); ctx.fill(); }
+          ctx.beginPath(); ctx.moveTo(x - 47, gy - 176); ctx.quadraticCurveTo(x, gy - 150, x + 47, gy - 176); ctx.stroke();
+          for (var b = 0; b < 5; b++) { var u = b / 4; ctx.fillStyle = b % 2 ? '#FFC53D' : '#E0483E'; ctx.beginPath(); ctx.arc(x - 47 + 94 * u, gy - 172 + 52 * u * (1 - u), 4.5, 0, 6.3); ctx.fill(); }
         }
         ctx.fillStyle = '#8A5A3B'; ctx.fillRect(x - 14, gy - 42, 5, 42); ctx.fillRect(x + 9, gy - 42, 5, 42);
-        if (o.hit && !(o.ty === 'b' && this.y > 40)) {
+        if (o.hit && !(o.ty === 'b' && o.high)) {
           ctx.save(); ctx.translate(x, gy - 5); ctx.rotate(0.22);
           ctx.fillStyle = '#E0483E'; ctx.fillRect(-22, -3, 44, 7); ctx.fillStyle = '#fff'; ctx.fillRect(-7, -3, 14, 7); ctx.restore();
         } else for (var p = 0; p < 2; p++) {
@@ -797,6 +800,20 @@ var memo = {
 };
 
 // ====== Station 4: Schneeballschlacht ======
+var KONI = new Image(); KONI.src = 'koni.png';
+// Konis Foto als runder Kopf mit Weihnachtsmütze; (x, y) ist die Unterkante wie bei em()
+function koniHead(x, y, rot){
+  if (!KONI.complete || !KONI.naturalWidth) { em(ctx, '🎅', x, y, 58, false, rot); return; }
+  var R = 31, cy = y - R - 2, iw = KONI.naturalWidth, ih = KONI.naturalHeight, sq = Math.min(iw, ih) * 0.78;
+  ctx.save(); ctx.translate(x, cy); ctx.rotate(rot || 0);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, 6.3); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.clip();
+  ctx.drawImage(KONI, (iw - sq) * 0.42, ih * 0.06, sq, sq, -R, -R, R * 2, R * 2); ctx.restore();
+  ctx.fillStyle = '#D6362E'; ctx.beginPath(); ctx.moveTo(-R + 2, -R * 0.55); ctx.quadraticCurveTo(-4, -R * 2.1, R + 12, -R * 1.05); ctx.quadraticCurveTo(R * 0.5, -R * 1.25, R - 4, -R * 0.5); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-R + 1, -R * 0.5); ctx.quadraticCurveTo(0, -R * 1.02, R - 2, -R * 0.45); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(R + 12, -R * 1.02, 7, 0, 6.3); ctx.fill();
+  ctx.restore();
+}
 var whack = {
   icon: '⛄', name: 'Schneeballschlacht', tune: 'jingle', rounds: 3,
   intro: [
@@ -847,9 +864,10 @@ var whack = {
     for (j = 0; j < 3; j++) for (i = 0; i < 3; i++) {
       var s = this.spots[j * 3 + i], p = this.xy(s), pop = this.pop(s);
       if (s.who) {
-        ctx.save(); ctx.beginPath(); ctx.rect(p.x - 60, p.y - 130, 120, 136); ctx.clip();
+        ctx.save(); ctx.beginPath(); ctx.rect(p.x - 70, p.y - 150, 140, 156); ctx.clip();
         var wob = s.hit ? Math.sin(s.hit * 60) * 6 : 0;
-        em(ctx, s.who, p.x + wob, p.y + 42 - pop * 62, 58, false, s.hit ? 0.3 : 0);
+        if (s.who === '🎅') koniHead(p.x + wob, p.y + 50 - pop * 62, s.hit ? 0.3 : 0);
+        else em(ctx, s.who, p.x + wob, p.y + 42 - pop * 62, 58, false, s.hit ? 0.3 : 0);
         if (s.hit) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x + wob, p.y + 12 - pop * 62, 14, 0, 6.3); ctx.fill(); }
         ctx.restore();
       }
@@ -870,15 +888,14 @@ var whack = {
 // ====== Station 5: Irrgarten ======
 var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 var maze = {
-  icon: '🐾', name: 'Irrgarten', tune: 'santa', rounds: 3,
+  icon: '🐾', name: 'Irrgarten', tune: 'santa', rounds: 2,
   intro: [
-    'Marty hat sich im verschneiten Irrgarten verlaufen. Wisch in die Richtung, in die er laufen soll; er rennt bis zur nächsten Abzweigung. Sammle alle Knochen und bring ihn dann zu Contina.',
-    'Ein größerer Irrgarten, und ein Schneemann dreht darin seine Runden. Erwischt er Marty, geht es zurück zum Start. Die Knochen behältst du.',
+    'Marty hat sich im verschneiten Irrgarten verlaufen. Wisch in die Richtung, in die er laufen soll; er rennt bis zur nächsten Abzweigung. Sammle alle Knochen und bring ihn dann zu Contina. Aber Achtung: Ein Schneemann dreht seine Runden. Erwischt er Marty, geht es zurück zum Start. Die Knochen behältst du.',
     'Der große Irrgarten: 4 Knochen und zwei Schneemänner. Schau genau, wohin sie laufen, bevor du losrennst.'
   ],
   outro: 'Marty hat Contina gefunden, die zwei stecken die Nasen zusammen.',
-  init: function(r){
-    var c = this.c = [6, 8, 9][r], rr = this.r = [8, 10, 11][r], n = c * rr, i;
+  init: function(r0){
+    var r = r0 + 1, c = this.c = [6, 8, 9][r], rr = this.r = [8, 10, 11][r], n = c * rr, i;
     this.nb = r === 2 ? 4 : 3;
     var w = this.w = []; for (i = 0; i < n; i++) w.push(15);
     var seen = [], st = [0]; seen[0] = 1;
@@ -1102,7 +1119,7 @@ function showFinal(){
   showScreen('final');
   if (S.open) { reveal(true); return; }
   music('froh');
-  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true;
+  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true; $('f-next').hidden = true;
   F.pick = []; F.tries = 0; $('f-help').hidden = true; $('f-hint').innerHTML = '&nbsp;';
   drawWord();
 }
@@ -1140,7 +1157,7 @@ $('gift').onclick = function(){
   S.open = true; save(); reveal(false);
 };
 function reveal(again){
-  $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false;
+  $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false; $('f-next').hidden = false;
   $('v-title').textContent = GUTSCHEIN.titel; $('v-text').textContent = GUTSCHEIN.text;
   $('v-von').textContent = GUTSCHEIN.von; $('v-von').hidden = !GUTSCHEIN.von;
   if (!again) sfx.fanfare();

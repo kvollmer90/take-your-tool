@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5B3A26">
+<title>Sattel-Planer für Contina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--leder:#5B3A26;--leder2:#7A4E32;--sand:#F6EFE6;--karte:#FFFDFA;--ink:#2B211B;--muted:#77685D;--gruen:#2E7D5B;--rot:#C8443A;--gold:#D9A441;--linie:#E6D9CA;
+  --font:"Fredoka",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--sand)}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+[hidden]{display:none !important}
+a{color:var(--leder2)}
+header.top{background:linear-gradient(160deg,var(--leder),#3E2617);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 26px 26px}
+header.top h1{margin:0;font-size:1.55rem;line-height:1.15}
+header.top p{margin:6px 0 0;opacity:.88;font-size:.98rem}
+main{max-width:760px;margin:0 auto;padding:14px 12px 10px}
+section.tab>h2{font-size:1.3rem;margin:14px 6px 4px}
+section.tab>p.lead{margin:0 6px 10px;color:var(--muted)}
+.card{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 8px rgba(91,58,38,.06)}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:6px 0}
+.card ul{margin:6px 0;padding-left:20px}
+.card li{margin:4px 0}
+.note{background:#FFF6DF;border-color:#EBD49A}
+.warn{background:#FDECE9;border-color:#F0BDB6}
+.small{font-size:.88rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:2px 10px;background:#EFE3D5;color:var(--leder);margin:0 4px 4px 0}
+.pill.g{background:#DDF0E6;color:var(--gruen)}
+.pill.r{background:#FBDDD9;color:var(--rot)}
+
+/* Fortschritt */
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;width:0;transition:width .3s}
+
+/* Abhak-Listen */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linie);cursor:pointer}
+.check:first-of-type{border-top:0}
+.check input{flex:none;width:26px;height:26px;margin:1px 0 0;accent-color:var(--gruen)}
+.check b{display:block;font-weight:600}
+.check span{display:block;color:var(--muted);font-size:.92rem}
+.check input:checked ~ div b{text-decoration:line-through;color:var(--muted)}
+
+/* Aufklapper */
+details{background:var(--karte);border:1px solid var(--linie);border-radius:16px;margin:8px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:1.5rem;color:var(--leder2);font-weight:500}
+details[open] summary::after{content:"–"}
+details .in{padding:0 16px 14px}
+details .in p{margin:6px 0}
+details .in ul{margin:6px 0;padding-left:20px}
+details .in li{margin:5px 0}
+
+/* Formulare */
+label.f{display:block;margin:10px 0 0;font-weight:600;font-size:.93rem}
+label.f small{display:block;font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--linie);border-radius:12px;padding:10px 12px;margin-top:4px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--leder);color:#fff;font:inherit;font-weight:600;padding:11px 22px;min-height:46px;cursor:pointer;text-decoration:none;margin:10px 8px 0 0}
+.btn.alt{background:#EFE3D5;color:var(--leder)}
+.btn.del{background:#FBDDD9;color:var(--rot);padding:8px 16px;min-height:40px;font-size:.9rem}
+.choice{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.choice button{border:1.5px solid var(--linie);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.choice button.on{background:var(--leder);border-color:var(--leder);color:#fff}
+.result{margin-top:12px;padding:12px 14px;border-radius:14px;background:#DDF0E6;border:1px solid #B5DCC8}
+
+/* Sattel-Karten */
+.sat h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sat h3 em{font-style:normal;color:var(--gruen);white-space:nowrap}
+.stars{display:flex;gap:2px;margin-top:4px}
+.stars button{border:0;background:none;font-size:1.6rem;line-height:1;padding:2px 3px;cursor:pointer;color:#D8CABB}
+.stars button.on{color:var(--gold)}
+table.sum{width:100%;border-collapse:collapse;margin-top:6px}
+table.sum td{padding:7px 0;border-top:1px solid var(--linie)}
+table.sum td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.sum tr.tot td{font-weight:700;border-top:2px solid var(--leder);font-size:1.08rem}
+
+/* Adressen */
+.adr h3{margin-bottom:2px}
+.adr .ort{color:var(--muted);font-size:.92rem;margin:0 0 6px}
+.adr .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.adr .acts a,.adr .acts button{font:inherit;font-size:.92rem;font-weight:600;border-radius:999px;padding:8px 14px;border:1.5px solid var(--linie);background:#fff;color:var(--leder);text-decoration:none;cursor:pointer;min-height:40px}
+.adr .acts button.on{background:var(--gold);border-color:var(--gold);color:#3B2A10}
+
+/* Untere Leiste */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,253,250,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--linie);
+  display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;max-width:150px;border:0;background:none;font:inherit;font-size:.72rem;font-weight:600;color:var(--muted);padding:4px 2px;cursor:pointer;border-radius:12px;min-height:54px}
+nav.tabs button span{display:block;font-size:1.45rem;line-height:1.2}
+nav.tabs button.on{color:var(--leder);background:#EFE3D5}
+@media (min-width:700px){body{font-size:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media print{nav.tabs,.btn{display:none}section.tab{display:block !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🐴 Sattel-Planer für Contina</h1>
+  <p id="hello">Dein Weg zum passenden Sattel, Schritt für Schritt.</p>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</header>
+
+<main>
+
+<!-- ================= WEG ================= -->
+<section class="tab" id="t-weg">
+  <h2>Dein Fahrplan</h2>
+  <p class="lead">Sieben Schritte. Hak ab, was erledigt ist. Alles, was du hier einträgst, bleibt auf diesem Gerät gespeichert.</p>
+  <div class="card" id="plan"></div>
+
+  <div class="card note">
+    <h3>Das Wichtigste in drei Sätzen</h3>
+    <p>Ein Sattel muss zuerst Contina passen und dann dir, in dieser Reihenfolge. Kauf keinen Sattel, den Contina nicht mit dir darauf Probe getragen hat. Und lass die Passform von jemandem beurteilen, der an deinem Kauf nichts oder möglichst wenig verdient.</p>
+  </div>
+
+  <h2>Welche Sattelart passt zu euch?</h2>
+  <p class="lead">Drei Fragen, eine erste Richtung. Die Entscheidung triffst du.</p>
+  <div class="card" id="quiz"></div>
+
+  <h2>Zusammenfassung für den Sattler</h2>
+  <p class="lead">Aus deinen Einträgen bei „Wir zwei“ entsteht ein kurzer Text, den du vor dem Termin schicken kannst.</p>
+  <div class="card">
+    <textarea id="sumtext" readonly rows="9"></textarea>
+    <button class="btn" id="share" type="button">Teilen oder kopieren</button>
+    <span class="small" id="share-ok"></span>
+  </div>
+</section>
+
+<!-- ================= WISSEN ================= -->
+<section class="tab" id="t-wissen" hidden>
+  <h2>Wissen</h2>
+  <p class="lead">Kurz und ohne Fachchinesisch. Faustregeln ersetzen nicht den Blick eines Sattlers, helfen dir aber, die richtigen Fragen zu stellen.</p>
+
+  <details open><summary>Passt der Sattel Contina? Die 9 Prüfpunkte</summary><div class="in">
+    <p>Immer zuerst ohne Decke und ohne Gurt auf das stehende Pferd legen, auf ebenem Boden.</p>
+    <ul>
+      <li><b>Lage:</b> Der Sattel liegt hinter dem Schulterblatt, nicht darauf. Faustregel: etwa zwei bis drei Finger Platz zwischen Schulterblatt-Hinterkante und Sattel.</li>
+      <li><b>Kammerweite und Winkel:</b> Das Kopfeisen (der Bogen vorne im Sattel) muss in Weite <i>und</i> Winkel zur Schulterpartie passen. Zu eng klemmt, zu weit kippt der Sattel nach vorn auf den Widerrist.</li>
+      <li><b>Widerristfreiheit:</b> Auch mit Reiterin im Sattel bleiben über und seitlich vom Widerrist etwa zwei bis drei Finger Luft.</li>
+      <li><b>Wirbelkanal:</b> Der Kanal zwischen den Kissen ist auf ganzer Länge so breit, dass die Wirbelsäule samt Bändern frei bleibt (Faustregel: rund drei bis vier Finger), und man kann von hinten durchschauen.</li>
+      <li><b>Gleichmäßige Auflage:</b> Die Kissen liegen von vorne bis hinten gleichmäßig auf. Trägt der Sattel nur vorne und hinten, „brückt“ er; trägt er nur in der Mitte, „wippt“ er. Beides drückt.</li>
+      <li><b>Länge:</b> Die tragende Fläche endet vor der letzten Rippe. Die Lendenpartie dahinter darf kein Gewicht tragen. Bei kurzen Rücken ist das oft der knappste Punkt.</li>
+      <li><b>Schwerpunkt:</b> Der tiefste Punkt der Sitzfläche liegt in der Mitte und waagerecht. Sitzt du „bergauf“ oder „bergab“, stimmt etwas nicht.</li>
+      <li><b>Gurtlage:</b> Die Gurtstrupfen hängen senkrecht in Continas natürliche Gurtlage. Zieht der Gurt den Sattel nach vorn, passt die Begurtung nicht.</li>
+      <li><b>In Bewegung:</b> Der Sattel bleibt in allen Gangarten ruhig liegen: kein Rutschen nach vorn oder zur Seite, kein Klappern hinten.</li>
+    </ul>
+    <p class="small">Ein Pferderücken verändert sich mit Training, Alter, Futter und Jahreszeit. Deshalb gehört zu jedem Kauf eine Nachkontrolle.</p>
+  </div></details>
+
+  <details><summary>Passt der Sattel dir?</summary><div class="in">
+    <ul>
+      <li><b>Sitzgröße:</b> wird in Zoll angegeben (meist 16,5 bis 18). Faustregel: hinter deinem Gesäß bleibt etwa eine Handbreit Platz bis zum Sattelrand.</li>
+      <li><b>Sattelblatt:</b> Länge und Winkel müssen zu deiner Oberschenkellänge passen. Das Knie liegt hinter der Pausche, nicht darauf und nicht über dem Blattrand.</li>
+      <li><b>Pauschen:</b> Sie sollen das Bein führen, nicht einklemmen. Große Pauschen fühlen sich im Laden sicher an und können beim Reiten stören.</li>
+      <li><b>Taille (Twist):</b> Wie breit der Sattel zwischen deinen Oberschenkeln ist. Das ist reine Körpersache, nur Probesitzen und Probereiten zeigt es.</li>
+      <li><b>Sitztiefe:</b> Tiefer Sitz gibt Halt, flacher Sitz gibt Bewegungsfreiheit. Beim Springen eher flacher, in der Dressur eher tiefer.</li>
+      <li><b>Gefühl:</b> Du sitzt im Gleichgewicht, ohne dich festhalten oder zurechtrücken zu müssen, und zwar im Schritt, Trab und Galopp.</li>
+    </ul>
+    <p>Wichtig: Wenn Continas Rücken nur eine kurze Auflage erlaubt und du eine größere Sitzfläche brauchst, gibt es dafür besondere Kissenformen. Sag das dem Sattler gleich am Anfang.</p>
+  </div></details>
+
+  <details><summary>Dressur, Springen oder Vielseitigkeit?</summary><div class="in">
+    <ul>
+      <li><b>Dressursattel:</b> langes, gerades Sattelblatt, tiefer Sitz, langes Bein. Gut für Dressurarbeit und ruhiges Ausreiten, zum Springen ungeeignet.</li>
+      <li><b>Springsattel:</b> kurzes, weit nach vorn geschnittenes Blatt, flacher Sitz, Platz für kurze Bügel und den leichten Sitz. Für längere Dressurarbeit unbequem.</li>
+      <li><b>Vielseitigkeitssattel (VS):</b> der Kompromiss für alles. Es gibt ihn mit Dressurtendenz (VSD) und Springtendenz (VSS). Für die meisten Freizeit- und Allroundreiter der sinnvolle erste eigene Sattel.</li>
+    </ul>
+    <p>Entscheidend ist, was du in den nächsten Jahren zu etwa drei Vierteln deiner Zeit machst.</p>
+  </div></details>
+
+  <details><summary>Neu, gebraucht oder Maßsattel?</summary><div class="in">
+    <ul>
+      <li><b>Gebraucht:</b> oft das beste Verhältnis aus Preis und Qualität, das Leder ist schon weich. Voraussetzung: Der Baum ist heil und ein Sattler kann ihn an Contina anpassen.</li>
+      <li><b>Neu von der Stange:</b> volle Gewährleistung, aktuelle Modelle, viele lassen sich in der Kammerweite ändern und die Kissen anpassen.</li>
+      <li><b>Maßsattel oder Maßkonfektion:</b> wird nach Continas Maßen und deinen Wünschen gebaut. Teuer und mit Wartezeit, sinnvoll bei schwierigem Rücken oder besonderen Wünschen.</li>
+    </ul>
+    <div id="preise"></div>
+    <p>Frag bei jedem Sattel: Lässt sich die Kammerweite ändern, und wie oft? Sind die Kissen mit Wolle gefüllt (lässt sich nachpolstern) oder mit Schaum oder Latex (formstabil, aber kaum veränderbar)?</p>
+  </div></details>
+
+  <details><summary>Gebrauchten Sattel prüfen</summary><div class="in">
+    <div id="cl-gebraucht"></div>
+    <p class="small">Bei einem Privatkauf gibt es in der Regel keine Rückgabe. Vereinbare deshalb schriftlich ein Probereiten oder ein Rückgaberecht für ein paar Tage, bis dein Sattler ihn auf Contina gesehen hat.</p>
+  </div></details>
+
+  <details><summary>Woran du merkst, dass ein Sattel nicht passt</summary><div class="in">
+    <ul>
+      <li>Contina weicht beim Satteln aus, legt die Ohren an, schnappt oder bläht sich beim Gurten auf</li>
+      <li>Sie drückt beim Aufsitzen den Rücken weg oder läuft die ersten Minuten klamm</li>
+      <li>Kurze, gebundene Tritte, Stolpern, Taktfehler, Unwillen beim Angaloppieren oder vor dem Sprung</li>
+      <li>Schweifschlagen, Kopfschlagen, Buckeln ohne anderen Grund</li>
+      <li>Trockene Flecken im sonst nassen Schweißbild unter dem Sattel (dort war der Druck zu hoch)</li>
+      <li>Weiße Haare, aufgeraute Haare, Schwellungen oder druckempfindliche Stellen in der Sattellage</li>
+      <li>Kuhlen hinter dem Schulterblatt: Dort ist Muskulatur geschwunden</li>
+      <li>Der Sattel rutscht regelmäßig nach vorn, nach hinten oder zu einer Seite</li>
+    </ul>
+    <p>Viele dieser Zeichen können auch andere Ursachen haben (Zähne, Rücken, Hufe, Reitweise). Im Zweifel zusätzlich Tierarzt oder Physiotherapeut fragen.</p>
+  </div></details>
+
+  <details><summary>Der Termin beim Sattler: so läuft er ab</summary><div class="in">
+    <p>Ein guter Termin dauert meist ein bis zwei Stunden und läuft etwa so:</p>
+    <ul>
+      <li>Gespräch: was du reitest, was dich bisher stört, welches Budget du hast</li>
+      <li>Contina wird angeschaut und abgetastet, im Stand und oft an der Hand im Schritt und Trab</li>
+      <li>Rücken wird vermessen (Schablone, Messgerät oder Abdruck)</li>
+      <li>Mehrere Sättel werden ohne Decke aufgelegt und beurteilt</li>
+      <li>Du reitest die besten zwei bis vier Sättel Probe, in allen drei Gangarten</li>
+      <li>Danach: Schweißbild und Lage ansehen, Anpassungen besprechen</li>
+    </ul>
+    <div id="cl-termin"></div>
+  </div></details>
+
+  <details><summary>Fragen, die du dem Sattler stellen kannst</summary><div class="in">
+    <ul>
+      <li>Arbeiten Sie markenunabhängig, oder vertreten Sie bestimmte Marken?</li>
+      <li>Was kostet der Termin, und wird das beim Kauf angerechnet?</li>
+      <li>Kann ich den Sattel ein paar Tage zur Probe behalten? Was kostet das?</li>
+      <li>Welche Kammerweite und welche Kissenform braucht Contina, und warum?</li>
+      <li>Wie lang darf die Auflagefläche bei ihr höchstens sein?</li>
+      <li>Lässt sich dieser Sattel später verändern, wenn sie mehr Muskeln bekommt?</li>
+      <li>Ist die erste Nachkontrolle im Preis enthalten? Wann sollte sie sein?</li>
+      <li>Was würden Sie in meinem Budget nehmen, wenn es Ihr Pferd wäre?</li>
+      <li>Nehmen Sie meinen alten Sattel in Zahlung oder in Kommission?</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Zubehör, das mit passen muss</summary><div class="in">
+    <ul>
+      <li><b>Sattelgurt:</b> Länge und Form hängen vom neuen Sattel ab (Kurzgurt beim Dressursattel, Langgurt beim Spring- und VS-Sattel). Erst nach der Sattelwahl kaufen.</li>
+      <li><b>Unterlage:</b> Ein passender Sattel braucht nur eine dünne Schabracke. Dicke Pads machen einen passenden Sattel zu eng. Korrekturpads nur auf Rat des Sattlers.</li>
+      <li><b>Steigbügel und Riemen:</b> meist nicht im Sattelpreis enthalten. Sicherheitsbügel sind eine Überlegung wert.</li>
+      <li><b>Pflege:</b> Lederseife und Lederpflege, Sattelschoner, ein Sattelhalter, der die Kissen nicht verformt.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Kaufen: Probezeit, Rückgabe, Papierkram</summary><div class="in" id="recht">
+    <ul>
+      <li><b>Probezeit schriftlich:</b> Lass dir aufschreiben, wie lange du testen darfst und unter welchen Bedingungen du zurückgeben kannst.</li>
+      <li><b>Kaufvertrag:</b> Marke, Modell, Seriennummer, Sitzgröße, Kammerweite, Zustand, Preis, Datum, beide Namen. Auch beim Privatkauf.</li>
+      <li><b>Rechnung aufheben:</b> für Gewährleistung, Versicherung und einen späteren Wiederverkauf.</li>
+      <li><b>Seriennummer:</b> steht meist unter dem Sattelblatt oder auf der Sturzfeder-Abdeckung. Fotografieren.</li>
+      <li><b>Versicherung:</b> Prüfe, ob der Sattel im Stall über die Hausrat- oder eine eigene Sattelversicherung abgedeckt ist.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Kleines Wörterbuch</summary><div class="in">
+    <ul>
+      <li><b>Sattelbaum:</b> das starre Gerüst im Inneren. Ist er gebrochen oder verzogen, ist der Sattel nicht mehr zu gebrauchen.</li>
+      <li><b>Kopfeisen:</b> der Metallbogen vorne im Baum. Seine Weite und sein Winkel sind die „Kammerweite“.</li>
+      <li><b>Kammer:</b> der Hohlraum vorne über dem Widerrist.</li>
+      <li><b>Ortspitzen (Orte):</b> die nach unten zeigenden Enden des Kopfeisens rechts und links der Schulter.</li>
+      <li><b>Kissen (Polster):</b> die zwei gepolsterten Flächen, die auf dem Rücken aufliegen.</li>
+      <li><b>Wirbelkanal:</b> die Rinne zwischen den Kissen über der Wirbelsäule.</li>
+      <li><b>Efter:</b> der hintere, hochgezogene Rand der Sitzfläche.</li>
+      <li><b>Pauschen:</b> die Polster am Sattelblatt, an denen das Knie oder der Oberschenkel anliegt.</li>
+      <li><b>Strupfen:</b> die Lederriemen, an denen der Gurt eingeschnallt wird.</li>
+      <li><b>Sturzfeder:</b> der Metallhaken, in dem der Steigbügelriemen hängt.</li>
+      <li><b>Brücken:</b> Der Sattel liegt nur vorne und hinten auf, in der Mitte ist Luft.</li>
+      <li><b>Schweißbild:</b> das Muster aus nassen und trockenen Stellen unter dem Sattel nach dem Reiten.</li>
+      <li><b>VS, VSD, VSS:</b> Vielseitigkeitssattel, mit Dressur- oder Springtendenz.</li>
+    </ul>
+  </div></details>
+
+  <h2>Zum Weiterlesen</h2>
+  <p class="lead">Ausgewählte Quellen, die über diese Seite hinausgehen.</p>
+  <div id="quellen"></div>
+</section>
+
+<!-- ================= WIR ZWEI ================= -->
+<section class="tab" id="t-wir" hidden>
+  <h2>Contina und du</h2>
+  <p class="lead">Trag ein, was du weißt. Leere Felder sind in Ordnung, der Sattler ergänzt den Rest.</p>
+  <div class="two">
+    <div class="card"><h3>🐴 Contina</h3><div id="f-pferd"></div></div>
+    <div class="card"><h3>🧍‍♀️ Du</h3><div id="f-reiter"></div></div>
+  </div>
+  <div class="card"><h3>Der bisherige Sattel</h3><div id="f-alt"></div></div>
+
+  <h2>Fotos für den Sattler</h2>
+  <p class="lead">Viele Sattler bitten vorab um Bilder. Contina steht dafür geschlossen auf ebenem, hellem Boden, ohne Decke.</p>
+  <div class="card" id="cl-fotos"></div>
+
+  <details><summary>Widerrist-Schablone selbst abnehmen</summary><div class="in">
+    <p>Damit lässt sich die Kammerweite grob vergleichen, zum Beispiel bei einem Gebrauchtsattel-Angebot.</p>
+    <ul>
+      <li>Du brauchst ein Kurvenlineal aus dem Schreibwarenladen (biegsam, etwa 40 bis 50 cm) oder einen kräftigen, biegsamen Draht.</li>
+      <li>Taste die Hinterkante des Schulterblatts. Etwa zwei bis drei Finger dahinter liegt später das Kopfeisen.</li>
+      <li>Leg das Lineal dort quer über den Widerrist und drück es beidseitig sanft an den Körper.</li>
+      <li>Heb es vorsichtig ab, leg es auf ein großes Blatt Papier und zeichne die Innenseite nach.</li>
+      <li>Schreib Datum und „links/rechts“ dazu. Wiederhol das eine Handbreit weiter hinten und an der tiefsten Stelle des Rückens.</li>
+    </ul>
+    <p class="small">Die Schablone ersetzt keine Anprobe. Sie hilft aber, Sättel auszusortieren, die sicher nicht passen, und Veränderungen über die Monate zu sehen.</p>
+  </div></details>
+</section>
+
+<!-- ================= SÄTTEL ================= -->
+<section class="tab" id="t-saettel" hidden>
+  <h2>Dein Budget</h2>
+  <p class="lead">Der Sattel ist nicht der einzige Posten. Hier siehst du, was für den Sattel selbst bleibt.</p>
+  <div class="card">
+    <div class="grid2" id="f-budget"></div>
+    <table class="sum" id="b-sum"></table>
+    <p class="small" id="b-hint"></p>
+  </div>
+
+  <h2>Sättel im Vergleich</h2>
+  <p class="lead">Trag jeden Sattel ein, den du probierst. Nach dem dritten weiß man sonst nicht mehr, welcher welcher war.</p>
+  <div id="sat-list"></div>
+  <button class="btn" id="sat-add" type="button">+ Sattel hinzufügen</button>
+</section>
+
+<!-- ================= ADRESSEN ================= -->
+<section class="tab" id="t-adr" hidden>
+  <h2>Adressen im Rhein-Main-Gebiet</h2>
+  <p class="lead">Eine Auswahl zum Anfragen, keine Rangliste. Bitte vor dem Termin selbst anrufen: Angebot, Preise und Einzugsgebiet können sich ändern.</p>
+  <div class="card note">
+    <h3>So erkennst du gute Sattelanpasser</h3>
+    <ul>
+      <li>Sie schauen sich Contina zuerst ohne Sattel an, im Stand und in Bewegung</li>
+      <li>Sie messen und erklären, was sie sehen, in Worten, die du verstehst</li>
+      <li>Sie bringen mehrere Sättel und mehrere Marken mit oder sagen offen, welche sie vertreten</li>
+      <li>Sie lassen dich Probe reiten und drängen nicht zum Kauf am selben Tag</li>
+      <li>Sie nennen ihre Preise vorher und bieten eine Nachkontrolle an</li>
+      <li>Sie können ihre Ausbildung benennen (zum Beispiel Sattlermeister oder eine Ausbildung zum Sattelanpasser)</li>
+    </ul>
+  </div>
+  <div class="choice" id="adr-filter"></div>
+  <div id="adr-list"></div>
+  <p class="small" id="adr-stand"></p>
+</section>
+
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-t="weg"><span>🧭</span>Fahrplan</button>
+  <button type="button" data-t="wissen"><span>📚</span>Wissen</button>
+  <button type="button" data-t="wir"><span>🐴</span>Wir zwei</button>
+  <button type="button" data-t="saettel"><span>⚖️</span>Sättel</button>
+  <button type="button" data-t="adr"><span>📍</span>Adressen</button>
+</nav>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+// ====== Von Koni anzupassen ======
+var BETRAG = 0;          // Höhe des Gutscheins in Euro (0 = Feld bleibt leer)
+// =================================
+
+/*DATEN-START*/
+var PREISE = [
+  ['Einsteigersattel neu', 'ab etwa 550 €'],
+  ['Mittelklasse neu', 'etwa 1.000 bis 2.800 €'],
+  ['Maßsattel und Premium', 'etwa 3.000 bis 6.000 €, in der Spitze deutlich mehr'],
+  ['Gebrauchter Markensattel', 'etwa 500 bis 2.500 €, oft 30 bis 50 % unter Neupreis'],
+  ['Sattelkontrolle im Stall', 'etwa 85 bis 210 €, dazu meist Anfahrt (oft um 1 € je km oder eine Pauschale)'],
+  ['Sattelprobe mit mehreren Sätteln', 'etwa 60 bis 200 €, wird meist beim Kauf verrechnet'],
+  ['Aufpolstern / Korrektur', 'etwa 80 bis 170 €'],
+  ['Komplett neu polstern', 'etwa 180 bis 500 €'],
+  ['Kammerweite ändern', 'etwa 65 bis 280 €'],
+  ['Gurt, Bügel, Riemen, Unterlage, Anpassung zusammen', 'oft 600 bis 1.000 € zusätzlich zum Sattel']
+];
+var QUELLEN = [
+  ['FN: Die richtige Ausrüstung für Pferd und Reiter', 'https://www.pferdesport-deutschland.de/ausbildung/ausruestung-von-pferd-und-reiter/ausruestung-von-pferd-und-reiter', 'Die offiziellen Passform-Kriterien der Deutschen Reiterlichen Vereinigung.'],
+  ['FN-Magazin: Der Sattel, bestens verbunden', 'https://magazin.pferdesport-deutschland.de/project/der-sattel-bestens-verbunden-04-2018/', 'Hintergründe und eine Checkliste zur Sattelpassform.'],
+  ['Cavallo: Woran man erkennt, dass der Sattel passt', 'https://www.cavallo.de/reitsportausruestung/gute-saettel-aus-physio-sicht/', 'Passform aus Sicht einer Pferde-Physiotherapeutin.'],
+  ['Cavallo: 6 Sattelprobleme, 6 Lösungen', 'https://www.cavallo.de/reitsportausruestung/sattelprobleme-finden-und-loesen/', 'Typische Probleme wie Rutschen oder Kippeln und was dahintersteckt.'],
+  ['Cavallo: Gebrauchte Sättel, darauf sollten Sie achten', 'https://www.cavallo.de/reitsportausruestung/darauf-sollten-sie-bei-gebrauchten-saetteln-achten/', 'Was beim Gebrauchtkauf zählt: Baum, Kissenfüllung, verstellbares Kopfeisen.'],
+  ['Reiter Revue: Der schnelle Sattel-Pass-Check', 'https://www.reiterrevue.de/ausbildung-und-praxis/equipment/der-schnelle-sattel-pass-check-12060906.html', 'Kurze Prüfung für zwischendurch.'],
+  ['BVFR: Sattler finden', 'https://bvfr.org/angebote/sattler-finden.html', 'Umkreissuche des Sattler-Bundesverbands, auch nach zertifizierten Reitsportsattlermeistern.'],
+  ['Verbraucherzentrale: Widerruf von Verträgen', 'https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/widerruf-von-vertraegen-5117', 'Beim Onlinekauf vom Händler gelten 14 Tage Widerruf. Beim Kauf von privat gibt es das nicht.'],
+  ['Verbraucherzentrale: Gewährleistung', 'https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/gewaehrleistungsfristen-5113', 'Was Händler bei neuen und gebrauchten Sachen zusichern müssen und was Privatverkäufer ausschließen dürfen.'],
+  ['Sattel-Checker: Gebrauchtsattel-Börse', 'https://www.sattel-checker.com/', 'Börse mit Wertermittlung für gebrauchte Sättel, betrieben von einem Sattler aus der Region. Gut, um den Wert des alten Sattels einzuschätzen.'],
+  ['CWD: geprüfte Gebrauchtsättel', 'https://eu.cwdsellier.com/de/13-gebrauchte-saettel', 'Vom Hersteller geprüfte gebrauchte Sättel, eher obere Preisklasse.'],
+  ['Kleinanzeigen: Sättel', 'https://www.kleinanzeigen.de/s-haustiere/s%C3%A4ttel-gebraucht/k0c130', 'Größte Auswahl von privat. Kein Widerruf, also Probe und Rückgabe vorher schriftlich vereinbaren.']
+];
+var ANBIETER = [
+  { name: 'Volker Kollosche Sattelservice', ort: '61194 Niddatal (Wetterau), kommt in den Stall', art: 'Mobiler Anpasser', tags: ['markenunabhängige Kontrolle', 'Messprotokoll', 'Probesättel'],
+    info: 'Sattelkontrolle in Bewegung mit Messprotokoll, Rückenvermessung, Kopfeisen einstellen, Polstern. Vertreibt Theo Sommer und Kriemhild Morgenroth. Laut Preisliste: Kontrolle 170 €, Erstanpassung eines fremden Sattels 210 €, jeweils plus Anfahrt, Dauer 1,5 bis 2 Stunden.', web: 'https://www.sattelservice.eu/', tel: '0151 61343845' },
+  { name: 'Reitsport-Rheinmain, Sattlermeister Magnus Wehrheim', ort: '69509 Mörlenbach, mobil im Umkreis von etwa 100 km (Frankfurt, Mainz, Wiesbaden, Darmstadt, Hanau)', art: 'Mobiler Anpasser', tags: ['Sattlermeister', 'neu und gebraucht', 'Inzahlungnahme'],
+    info: 'Anpassung im Stall, Polstern, Kopfeisen, Reparatur, Verkauf neu und gebraucht mit Ausstellungsraum. Marken unter anderem Prestige, Erreplus, Amerigo, Stübben, Butet. Laut Website: Beratung 35 € je 15 Minuten, Anpassung ab 150 €.', web: 'https://www.reitsport-rheinmain.de/', tel: '06209 7949023' },
+  { name: 'Mobil-Sattler (Capreole)', ort: '64342 Seeheim-Jugenheim, mobil im Umkreis von etwa 100 km um Frankfurt', art: 'Mobiler Anpasser', tags: ['arbeitet direkt am Pferd'],
+    info: 'Anpassen, Aufpolstern, Kammerweite ändern und kleine Reparaturen direkt im Stall. Eigene Sattelmarke Capreole. Preise auf Anfrage.', web: 'https://www.mobil-sattler.de/', tel: '06257 944233' },
+  { name: 'Reitsport Fejfar, Sattelservice', ort: '63628 Bad Soden-Salmünster, Touren durch Rhein-Main, Taunus, Wiesbaden, Darmstadt', art: 'Mobiler Anpasser', tags: ['Preisliste online', 'einige Gebrauchte'],
+    info: 'Sattelproben und Kontrollen auf festen Touren. Marken Theo Sommer, Kentaur, Passier. Laut Preisliste: Sattelprobe 100 € (bei Kauf binnen 4 Wochen verrechnet), Kontrolle unter dem Reiter 25 €, Polstern 80 bis 150 €, Kopfeisen 65 €, Anfahrt 10 € plus 1 € je km.', web: 'https://www.reitsport-fejfar.de/', tel: '0157 70576972' },
+  { name: 'Saddle Me Wisser', ort: 'Rhein-Main-Taunus (Bad Homburg, Oberursel, Hofheim, Wiesbaden, Frankfurt, Idstein, Ingelheim)', art: 'Mobiler Anpasser', tags: ['Kette mit festen Preisen'],
+    info: 'Mobile Sattelprobe und Kontrolle, Beratung zu neuen und gebrauchten Sätteln. Marken Saddle Me, Prestige, Euroriding. Preise der Kette: Servicepauschale 95 €, Sattelprobe 200 € (beides bei Kauf angerechnet), Polstern 125 €, Kammer ändern 125 €. Terminvergabe über die Zentrale.', web: 'https://www.saddleme.com/en/unsere-experten/saddle-me-wisser', tel: '0511 77953086' },
+  { name: 'PSS Pferdeservice Sabine Sauer', ort: '63820 Elsenfeld, mobil im Umkreis von etwa 100 km (Aschaffenburg, Hanau, Frankfurt, Darmstadt)', art: 'Vermessung', tags: ['verkauft keine Sättel'],
+    info: 'Reine Rückenvermessung mit Auswertung, ohne Sattelverkauf. Gut für eine unabhängige Ausgangsmessung, mit der du Angebote vergleichen kannst. Preise auf Anfrage.', web: 'https://pss-tierbetreuung.de/pferderueckenvermessung/', tel: '0160 96296273' },
+  { name: 'Loesdau Pferdesporthaus Rüsselsheim', ort: '65428 Rüsselsheim-Königstädten', art: 'Fachgeschäft', tags: ['eigene Sattlerei', 'große Auswahl'],
+    info: 'Sattelanprobe mit Pferd an der Filiale oder Besuch im Stall, eigene Sattlerei für Polstern, Kopfeisen und Reparaturen. Marken unter anderem Passier, Stübben, Kieffer, Sommer, Wintec. Preise vorab erfragen.', web: 'https://www.loesdau.de/sattelservice/', tel: '06142 161699' },
+  { name: 'Krämer Mega Store Weiterstadt', ort: '64331 Weiterstadt-Riedbahn', art: 'Fachgeschäft', tags: ['Probesitzen', 'Sattelservice'],
+    info: 'Große Sattelabteilung zum Probesitzen und Vergleichen. Krämer bietet Anproben vor Ort und eine Rückenvermessung an; ob und zu welchem Preis in diesem Store, bitte dort erfragen.', web: 'https://www.kraemer.de/MEGA-STORES' },
+  { name: 'Krämer Mega Store Florstadt', ort: '61197 Florstadt (Wetterau)', art: 'Fachgeschäft', tags: ['Probesitzen', 'Sattelservice'],
+    info: 'Wie Weiterstadt: große Auswahl zum Probesitzen, Sattelservice nach Rückfrage.', web: 'https://www.kraemer.de/MEGA-STORES' },
+  { name: 'Krämer Mega Store Heidesheim', ort: '55262 Heidesheim bei Mainz', art: 'Fachgeschäft', tags: ['Probesitzen', 'Sattelservice'],
+    info: 'Wie Weiterstadt: große Auswahl zum Probesitzen, Sattelservice nach Rückfrage.', web: 'https://www.kraemer.de/MEGA-STORES' },
+  { name: 'Chevero Reitsport & Sattlerei', ort: '64711 Erbach (Odenwald)', art: 'Fachgeschäft', tags: ['Reitsportsattlerin', 'neu und gebraucht'],
+    info: 'Sattelanprobe, Anpassung und Polsterarbeiten, Verkauf neu und gebraucht. Preisliste auf der Website. Ob sie in den Stall kommt, bitte erfragen.', web: 'https://www.chevero.de/', tel: '0175 7210724' },
+  { name: 'Sattlerei Steitz', ort: 'Egelsbach', art: 'Fachgeschäft', tags: ['Fairfax', 'Kent & Masters'],
+    info: 'Sattelprüfung mit Pferd in Egelsbach, Kissenkorrektur, Probesitzen. Achtung: Laut Website ruhen Werkstatt und Termine derzeit, vorher nachsehen.', web: 'https://www.sattlerei-steitz.de/' },
+  { name: 'Signum Sattelservice (Sattelmobil)', ort: 'Sitz in Bispingen, Touren mit Halt in Hessen etwa alle 6 bis 8 Wochen', art: 'Hersteller auf Tour', tags: ['unverbindliche Anprobe'],
+    info: 'Das Sattelmobil kommt regelmäßig nach Hessen, zuletzt angekündigt für Anfang Januar unter anderem in Neu-Anspach, Nidderau, Langenselbold, Mühlheim und Hanau. Eigene Sättel der Marke Omega, auch Anpassung gebrauchter Sättel.', web: 'https://www.signum-sattelservice.de/sattelservice/mobiler-sattelservice', tel: '05194 4019920' },
+  { name: 'MY-Sattel Manufaktur', ort: 'Sitz im Hunsrück, Treffpunkt in Stadecken-Elsheim (Rheinhessen)', art: 'Hersteller auf Tour', tags: ['eigene Sättel', 'auch gebraucht'],
+    info: 'Hersteller mit Anproben und mobiler Anpassung in Rheinland-Pfalz und Teilen Hessens.', web: 'https://www.my-sattel.com/', tel: '06762 951840' },
+  { name: 'Katrin Kypke, Equestrian Harmony', ort: '69253 Heiligkreuzsteinach (Odenwald)', art: 'Mobiler Anpasser', tags: ['auch markenunabhängig'],
+    info: 'Sattelanalyse und Anpassung, Schwerpunkt Odenwald und Rhein-Neckar. Ob sie bis ins Rhein-Main-Gebiet fährt, bitte erfragen.', web: 'http://equestrian-harmony.de/', tel: '0160 3532372' }
+];
+var STAND = 'Stand der Adressen und Preise: Dezember 2026, jeweils nach den eigenen Webseiten der Anbieter. Fast alle Anpasser verkaufen auch selbst Sättel; frag deshalb ruhig, welche Marken sie vertreten. Die Preisspannen sind Beispiele aus einzelnen Preislisten, keine Durchschnittswerte.';
+/*DATEN-ENDE*/
+
+// ====== Speicher ======
+var KEY = 'lisa-sattel-v1';
+var S = { checks: {}, quiz: {}, pferd: {}, reiter: {}, alt: {}, budget: {}, saettel: [], merk: {} };
+try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) for (var k in S) if (raw[k] != null) S[k] = raw[k]; } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// ====== Abhak-Listen ======
+var PLAN = [
+  ['p1', 'Klären, was du brauchst', 'Sattelart, Wünsche, was dich am alten Sattel stört. Die drei Fragen weiter unten helfen.'],
+  ['p2', 'Budget festlegen', 'Unter „Sättel“ rechnest du aus, was nach Anpassung und Zubehör für den Sattel bleibt.'],
+  ['p3', 'Contina und dich beschreiben', 'Unter „Wir zwei“ eintragen, Fotos machen, vielleicht eine Widerrist-Schablone abnehmen.'],
+  ['p4', 'Sattler aussuchen und Termin machen', 'Zwei oder drei unter „Adressen“ anrufen, Preise und Ablauf erfragen, Zusammenfassung schicken.'],
+  ['p5', 'Probe reiten und vergleichen', 'Mindestens zwei bis drei Sättel, jeden in Schritt, Trab und Galopp. Unter „Sättel“ notieren.'],
+  ['p6', 'Entscheiden und kaufen', 'Eine Nacht darüber schlafen. Probezeit, Nachkontrolle und Rückgabe schriftlich festhalten.'],
+  ['p7', 'Nachkontrolle', 'Nach etwa 6 bis 12 Wochen im neuen Sattel prüfen lassen. Danach mindestens einmal im Jahr, bei jungen Pferden oder im Muskelaufbau eher alle paar Monate.']
+];
+var CL = {
+  gebraucht: [
+    ['g1', 'Baum auf Bruch prüfen', 'Sattel mit dem Efter gegen die Hüfte stemmen und vorne am Kopfeisen zu dir ziehen: Er darf kaum nachgeben, nicht knacken, nicht knirschen.'],
+    ['g2', 'Kopfeisen prüfen', 'Vorne an beiden Ortspitzen auseinanderziehen und zusammendrücken: nichts darf sich bewegen oder knacken.'],
+    ['g3', 'Symmetrie', 'Von hinten und von vorne durch den Kanal schauen: Kissen gleich dick, Kanal gerade, nichts verzogen.'],
+    ['g4', 'Kissen abtasten', 'Gleichmäßig fest, keine Klumpen, keine Dellen, keine harten Kanten.'],
+    ['g5', 'Gurtstrupfen und Nähte', 'Strupfen ohne Risse und ausgeleierte Löcher, Aufhängung fest. Neue Strupfen kosten wenig, ein Ausschlusskriterium sind sie nicht.'],
+    ['g6', 'Sturzfedern', 'Gängig, nicht verbogen, nicht festgerostet.'],
+    ['g7', 'Leder', 'Sitz und Blatt ohne tiefe Risse. Abrieb ist normal, brüchiges oder trockenes Leder nicht.'],
+    ['g8', 'Daten notieren', 'Marke, Modell, Seriennummer, Baujahr, Sitzgröße, Kammerweite. Mit Continas Maßen vergleichen.'],
+    ['g9', 'Änderbarkeit erfragen', 'Kann ein Sattler Kammerweite und Polsterung anpassen? Wollkissen oder Schaum?'],
+    ['g10', 'Probe und Rückgabe schriftlich', 'Vor dem Bezahlen vereinbaren, bis wann du zurückgeben kannst, falls er Contina nicht passt.']
+  ],
+  termin: [
+    ['t1', 'Contina ist sauber und trocken', 'Sattellage geputzt, nicht nass geschwitzt, nicht frisch eingedeckt.'],
+    ['t2', 'Ebener Platz zum Aufstellen', 'Fester, gerader Boden, gutes Licht.'],
+    ['t3', 'Reitplatz oder Halle ist frei', 'Zum Probereiten in allen Gangarten.'],
+    ['t4', 'Alter Sattel, Gurt und Unterlagen liegen bereit', 'Der Sattler sieht daran viel.'],
+    ['t5', 'Eigene Bügel, Riemen und dünne Schabracke', 'Damit sich jeder Probesattel gleich anfühlt.'],
+    ['t6', 'Reitkleidung wie immer', 'Stiefel oder Chaps, die du auch sonst trägst.'],
+    ['t7', 'Jemand filmt oder schaut zu', 'Ein kurzes Video von der Seite hilft beim späteren Vergleichen.'],
+    ['t8', 'Budget und Fragenliste dabei', 'Nenn die Obergrenze gleich am Anfang.']
+  ],
+  fotos: [
+    ['f1', 'Von der Seite, ganzes Pferd', 'Links und rechts, Kamera auf Höhe der Körpermitte, Contina steht geschlossen.'],
+    ['f2', 'Rücken von schräg hinten oben', 'Von einem Hocker hinter dem Pferd (mit Abstand!) über die Kruppe nach vorn zum Widerrist.'],
+    ['f3', 'Widerrist und Schulter von der Seite, nah', 'Beide Seiten.'],
+    ['f4', 'Von vorne', 'Brust und Schultern, um die Breite zu sehen.'],
+    ['f5', 'Alter Sattel auf dem Pferd', 'Ohne Decke, ungegurtet, von der Seite und von hinten.'],
+    ['f6', 'Schweißbild nach dem Reiten', 'Direkt nach dem Absatteln fotografieren.'],
+    ['f7', 'Kurzes Video', 'Schritt und Trab an der Hand von der Seite, wenn möglich auch unter dem Sattel.']
+  ]
+};
+function checklist(box, items){
+  items.forEach(function(it){
+    var l = el('label', 'check'), i = el('input'), d = el('div');
+    i.type = 'checkbox'; i.checked = !!S.checks[it[0]];
+    i.onchange = function(){ S.checks[it[0]] = i.checked ? 1 : 0; save(); progress(); };
+    d.appendChild(el('b', null, it[1])); if (it[2]) d.appendChild(el('span', null, it[2]));
+    l.appendChild(i); l.appendChild(d); box.appendChild(l);
+  });
+}
+function progress(){
+  var n = PLAN.filter(function(p){ return S.checks[p[0]]; }).length;
+  $('prog').style.width = Math.round(n / PLAN.length * 100) + '%';
+  $('hello').textContent = n === 0 ? 'Dein Weg zum passenden Sattel, Schritt für Schritt.' : n < PLAN.length ? n + ' von ' + PLAN.length + ' Schritten geschafft.' : 'Alle Schritte geschafft. Viel Freude mit dem neuen Sattel!';
+}
+
+// ====== Sattelart-Fragen ======
+var QUIZ = [
+  ['q1', 'Was machst du mit Contina am meisten?', [['d', 'Dressur'], ['s', 'Springen'], ['g', 'Ausreiten und Gelände'], ['m', 'Von allem etwas']]],
+  ['q2', 'Wie oft springt ihr?', [['d', 'Nie oder fast nie'], ['m', 'Ab und zu'], ['s', 'Regelmäßig']]],
+  ['q3', 'Wie viele Sättel sollen es werden?', [['m', 'Einer für alles'], ['x', 'Später gern ein zweiter']]]
+];
+function quizResult(){
+  var a = S.quiz, r = $('quiz-res');
+  if (!a.q1 || !a.q2 || !a.q3) { r.hidden = true; return; }
+  var t, why;
+  if (a.q2 === 's' && (a.q1 === 's' || a.q3 === 'x')) { t = 'Springsattel'; why = 'Ihr springt regelmäßig. Dafür brauchst du das kurze, vorgeschnittene Blatt und den flachen Sitz.' + (a.q3 === 'x' ? ' Für die Dressurarbeit kann später ein zweiter Sattel dazukommen.' : ''); }
+  else if (a.q1 === 'd' && a.q2 === 'd') { t = 'Dressursattel'; why = 'Ihr arbeitet vor allem dressurmäßig und springt nicht. Dann bringt dir das lange, gerade Blatt am meisten.'; }
+  else if (a.q2 === 's') { t = 'Vielseitigkeitssattel mit Springtendenz (VSS)'; why = 'Ein Sattel für alles, aber ihr springt regelmäßig: Dann sollte das Blatt etwas weiter vorgeschnitten sein.'; }
+  else if (a.q1 === 'd' || (a.q1 === 'g' && a.q2 === 'd')) { t = 'Vielseitigkeitssattel mit Dressurtendenz (VSD)'; why = 'Überwiegend lange Bügel, dazu gelegentlich ein kleiner Sprung oder Gelände: Das deckt ein VSD gut ab.'; }
+  else { t = 'Vielseitigkeitssattel (VS)'; why = 'Ihr macht von allem etwas. Der Vielseitigkeitssattel ist dafür gebaut. Ob eher Dressur- oder Springtendenz, zeigt das Probereiten.'; }
+  r.hidden = false; r.textContent = '';
+  r.appendChild(el('b', null, 'Erste Richtung: ' + t)); r.appendChild(el('div', null, why));
+  S.quiz.res = t; save(); summary();
+}
+function buildQuiz(){
+  var box = $('quiz');
+  QUIZ.forEach(function(q){
+    box.appendChild(el('label', 'f', q[1]));
+    var c = el('div', 'choice');
+    q[2].forEach(function(o){
+      var b = el('button', S.quiz[q[0]] === o[0] ? 'on' : '', o[1]); b.type = 'button';
+      b.onclick = function(){ S.quiz[q[0]] = o[0]; save(); [].forEach.call(c.children, function(x){ x.className = ''; }); b.className = 'on'; quizResult(); };
+      c.appendChild(b);
+    });
+    box.appendChild(c);
+  });
+  var r = el('div', 'result'); r.id = 'quiz-res'; r.hidden = true; box.appendChild(r);
+  quizResult();
+}
+
+// ====== Formulare ======
+// [Schlüssel, Beschriftung, Art, Hinweis oder Auswahlliste]
+var FORMS = {
+  pferd: [
+    ['alter', 'Alter (Jahre)', 'number'],
+    ['rasse', 'Rasse', 'text'],
+    ['stock', 'Stockmaß (cm)', 'number'],
+    ['widerrist', 'Widerrist', ['', 'hoch und schmal', 'normal', 'flach und breit']],
+    ['ruecken', 'Rücken', ['', 'eher kurz', 'normal', 'eher lang', 'gerade', 'geschwungen (Senkrücken)']],
+    ['schulter', 'Schulter', ['', 'schräg und groß', 'normal', 'steil']],
+    ['muskel', 'Trainingszustand', ['', 'im Aufbau, verändert sich noch', 'gut bemuskelt und stabil', 'eher wenig Muskulatur']],
+    ['gurt', 'Gurtlage', ['', 'weit vorn', 'normal', 'weit hinten']],
+    ['probleme', 'Auffälligkeiten', 'area', 'Zum Beispiel: empfindlich beim Gurten, Druckstellen, Sattel rutscht nach vorn']
+  ],
+  reiter: [
+    ['groesse', 'Körpergröße (cm)', 'number'],
+    ['gewicht', 'Gewicht (kg)', 'number', 'Freiwillig. Hilft bei der Wahl von Sitzgröße und Polsterung.'],
+    ['sitz', 'Bisherige Sitzgröße (Zoll)', 'text', 'Zum Beispiel 17 oder 17,5'],
+    ['reiten', 'Was und wie oft du reitest', 'area', 'Zum Beispiel: 4-mal pro Woche, Dressur A, einmal Springstunde'],
+    ['wunsch', 'Deine Wünsche', 'area', 'Zum Beispiel: tiefer Sitz, kleine Pauschen, schwarz, weiches Leder']
+  ],
+  alt: [
+    ['marke', 'Marke und Modell', 'text'],
+    ['kammer', 'Kammerweite', 'text', 'Steht oft unter dem Sattelblatt, zum Beispiel 32 oder „M“'],
+    ['sitz', 'Sitzgröße (Zoll)', 'text'],
+    ['gut', 'Was gefällt dir daran?', 'area'],
+    ['schlecht', 'Was stört dich oder Contina?', 'area']
+  ],
+  budget: [
+    ['gutschein', 'Gutschein von Koni (€)', 'number'],
+    ['eigen', 'Dein eigener Anteil (€)', 'number'],
+    ['verkauf', 'Erlös alter Sattel (€)', 'number', 'Falls du ihn verkaufst'],
+    ['anpass', 'Sattler: Termin und Anpassung (€)', 'number'],
+    ['gurt', 'Neuer Gurt (€)', 'number'],
+    ['zubehoer', 'Bügel, Riemen, Unterlage (€)', 'number'],
+    ['nach', 'Nachkontrolle, Nachpolstern (€)', 'number']
+  ]
+};
+function field(obj, f, onch){
+  var l = el('label', 'f', f[1]), inp, t = f[2];
+  if (Array.isArray(t)) { inp = el('select'); t.forEach(function(o){ var op = el('option', null, o || 'bitte wählen'); op.value = o; inp.appendChild(op); }); }
+  else if (t === 'area') { inp = el('textarea'); if (f[3]) inp.placeholder = f[3]; }
+  else { inp = el('input'); inp.type = t; if (t === 'number') { inp.inputMode = 'decimal'; inp.min = '0'; } if (f[3]) l.appendChild(el('small', null, f[3])); }
+  inp.value = obj[f[0]] != null ? obj[f[0]] : '';
+  inp.oninput = function(){ obj[f[0]] = inp.value; save(); if (onch) onch(); };
+  l.appendChild(inp); return l;
+}
+function form(id, key, onch){ var box = $(id); FORMS[key].forEach(function(f){ box.appendChild(field(S[key], f, onch)); }); }
+
+// ====== Budget ======
+function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; }
+function eur(n){ return n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
+function budget(){
+  var b = S.budget, ein = num(b.gutschein) + num(b.eigen) + num(b.verkauf), aus = num(b.anpass) + num(b.gurt) + num(b.zubehoer) + num(b.nach), rest = ein - aus;
+  var t = $('b-sum'); t.textContent = '';
+  [['Zur Verfügung', eur(ein)], ['Nebenkosten', '− ' + eur(aus)], ['Bleibt für den Sattel', eur(rest), 'tot']].forEach(function(r){
+    var tr = el('tr', r[2] || ''); tr.appendChild(el('td', null, r[0])); tr.appendChild(el('td', null, r[1])); t.appendChild(tr);
+  });
+  $('b-hint').textContent = ein === 0 ? 'Trag oben deine Zahlen ein. Die Nebenkosten darfst du schätzen, der Sattler nennt sie dir auf Nachfrage vorab.' : rest < 0 ? 'Die Nebenkosten sind höher als das Budget. Prüf die Zahlen noch einmal.' : 'Sättel, die darüber liegen, sind in der Liste unten rot markiert.';
+  S.budget.rest = rest; satList();
+}
+
+// ====== Sättel vergleichen ======
+var SAT = [
+  ['name', 'Marke und Modell', 'text'],
+  ['art', 'Art', ['', 'Dressur', 'Springen', 'Vielseitigkeit', 'VSD', 'VSS', 'Sonstiges']],
+  ['zustand', 'Zustand', ['', 'neu', 'gebraucht', 'Maßanfertigung']],
+  ['preis', 'Preis (€)', 'number'],
+  ['sitz', 'Sitzgröße (Zoll)', 'text'],
+  ['kammer', 'Kammerweite', 'text'],
+  ['wo', 'Von wem / wo gesehen', 'text'],
+  ['aender', 'Kammer und Polster änderbar?', ['', 'ja, beides', 'nur Polster', 'nur Kammer', 'nein', 'unklar']],
+  ['notiz', 'Notizen', 'area', 'Schweißbild, wie Contina lief, was der Sattler sagte']
+];
+function stars(obj, key, label){
+  var w = el('div'); w.appendChild(el('label', 'f', label)); var s = el('div', 'stars');
+  for (var i = 1; i <= 5; i++) (function(i){
+    var b = el('button', (obj[key] || 0) >= i ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', i + ' von 5');
+    b.onclick = function(){ obj[key] = obj[key] === i ? 0 : i; save(); satList(); };
+    s.appendChild(b);
+  })(i);
+  w.appendChild(s); return w;
+}
+function satList(){
+  var box = $('sat-list'), open = {}; [].forEach.call(box.querySelectorAll('details'), function(d, i){ open[i] = d.open; });
+  var act = document.activeElement; if (act && box.contains(act) && act.tagName !== 'BUTTON') return; // beim Tippen nicht neu aufbauen
+  box.textContent = '';
+  if (!S.saettel.length) { box.appendChild(el('div', 'card small', 'Noch kein Sattel eingetragen.')); return; }
+  S.saettel.forEach(function(s, idx){
+    var d = el('details', 'sat'); d.open = open[idx] != null ? open[idx] : !s.name;
+    var sum = el('summary'), tot = (s.pferd || 0) + (s.ich || 0);
+    sum.textContent = (s.name || 'Sattel ' + (idx + 1)) + (s.preis ? ' · ' + eur(num(s.preis)) : '') + (tot ? ' · ' + tot + '/10 ★' : '');
+    d.appendChild(sum);
+    var inner = el('div', 'in');
+    if (s.preis && S.budget.rest > 0) inner.appendChild(el('span', 'pill ' + (num(s.preis) <= S.budget.rest ? 'g' : 'r'), num(s.preis) <= S.budget.rest ? 'im Budget' : 'über dem Budget'));
+    SAT.forEach(function(f){ inner.appendChild(field(s, f, function(){ sum.textContent = (s.name || 'Sattel ' + (idx + 1)) + (s.preis ? ' · ' + eur(num(s.preis)) : '') + (tot ? ' · ' + tot + '/10 ★' : ''); })); });
+    inner.appendChild(stars(s, 'pferd', 'Wie passt er Contina? (Urteil des Sattlers)'));
+    inner.appendChild(stars(s, 'ich', 'Wie fühlst du dich darin?'));
+    var del = el('button', 'btn del', 'Diesen Sattel löschen'); del.type = 'button';
+    del.onclick = function(){ if (confirm('Diesen Eintrag wirklich löschen?')) { S.saettel.splice(idx, 1); save(); satList(); } };
+    inner.appendChild(del); d.appendChild(inner); box.appendChild(d);
+  });
+}
+$('sat-add').onclick = function(){ S.saettel.push({}); save(); if (document.activeElement) document.activeElement.blur(); satList(); };
+
+// ====== Zusammenfassung ======
+function line(label, v){ return v ? label + ': ' + v + '\n' : ''; }
+function summary(){
+  var p = S.pferd, r = S.reiter, a = S.alt, t = 'Hallo,\nich suche einen neuen Sattel für mein Pferd Contina und würde gern einen Termin zur Anprobe ausmachen.\n\n';
+  var s1 = line('Alter', p.alter && p.alter + ' Jahre') + line('Rasse', p.rasse) + line('Stockmaß', p.stock && p.stock + ' cm') + line('Widerrist', p.widerrist) + line('Rücken', p.ruecken) + line('Schulter', p.schulter) + line('Trainingszustand', p.muskel) + line('Gurtlage', p.gurt) + line('Auffälligkeiten', p.probleme);
+  var s2 = line('Größe', r.groesse && r.groesse + ' cm') + line('Gewicht', r.gewicht && r.gewicht + ' kg') + line('Bisherige Sitzgröße', r.sitz) + line('Ich reite', r.reiten) + line('Wünsche', r.wunsch) + line('Gesuchte Sattelart', S.quiz.res);
+  var s3 = line('Marke/Modell', a.marke) + line('Kammerweite', a.kammer) + line('Sitzgröße', a.sitz) + line('Gut daran', a.gut) + line('Stört', a.schlecht);
+  if (s1) t += 'DAS PFERD\n' + s1 + '\n'; if (s2) t += 'DIE REITERIN\n' + s2 + '\n'; if (s3) t += 'BISHERIGER SATTEL\n' + s3 + '\n';
+  if (S.budget.rest > 0) t += 'Mein Budget für den Sattel liegt bei etwa ' + eur(S.budget.rest) + '.\n\n';
+  t += 'Was kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa';
+  $('sumtext').value = t;
+}
+$('share').onclick = function(){
+  var t = $('sumtext').value, ok = $('share-ok');
+  if (navigator.share) { navigator.share({ text: t }).catch(function(){}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ ok.textContent = 'Kopiert.'; }, function(){ $('sumtext').select(); });
+  else { $('sumtext').select(); try { document.execCommand('copy'); ok.textContent = 'Kopiert.'; } catch (e) {} }
+};
+
+// ====== Preise, Quellen, Adressen ======
+function buildData(){
+  var p = $('preise');
+  if (PREISE.length) {
+    p.appendChild(el('p', null, 'Grobe Preisspannen zur Orientierung:'));
+    var ul = el('ul'); PREISE.forEach(function(x){ var li = el('li'); li.appendChild(el('b', null, x[0] + ': ')); li.appendChild(document.createTextNode(x[1])); ul.appendChild(li); }); p.appendChild(ul);
+  }
+  var q = $('quellen');
+  QUELLEN.forEach(function(x){ var c = el('div', 'card'), a = el('a', null, x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; var h = el('h3'); h.appendChild(a); c.appendChild(h); c.appendChild(el('p', 'small', x[2])); q.appendChild(c); });
+  if (!QUELLEN.length) q.appendChild(el('div', 'card small', 'Folgt.'));
+  $('adr-stand').textContent = STAND;
+  var arten = ['Alle', 'Gemerkt'].concat(ANBIETER.map(function(a){ return a.art; }).filter(function(v, i, arr){ return arr.indexOf(v) === i; }));
+  var fbox = $('adr-filter'), cur = 'Alle';
+  function draw(){
+    fbox.textContent = '';
+    arten.forEach(function(a){ var b = el('button', a === cur ? 'on' : '', a); b.type = 'button'; b.onclick = function(){ cur = a; draw(); }; fbox.appendChild(b); });
+    var box = $('adr-list'); box.textContent = '';
+    var list = ANBIETER.filter(function(a){ return cur === 'Alle' || (cur === 'Gemerkt' ? S.merk[a.name] : a.art === cur); });
+    if (!list.length) box.appendChild(el('div', 'card small', cur === 'Gemerkt' ? 'Noch nichts gemerkt. Tipp bei einer Adresse auf „Merken“.' : 'Folgt.'));
+    list.forEach(function(a){
+      var c = el('div', 'card adr'); c.appendChild(el('h3', null, a.name)); c.appendChild(el('p', 'ort', a.ort));
+      var pl = el('div'); pl.appendChild(el('span', 'pill', a.art)); (a.tags || []).forEach(function(t){ pl.appendChild(el('span', 'pill g', t)); }); c.appendChild(pl);
+      if (a.info) c.appendChild(el('p', null, a.info));
+      var acts = el('div', 'acts'), l;
+      if (a.web) { l = el('a', null, 'Webseite'); l.href = a.web; l.target = '_blank'; l.rel = 'noopener'; acts.appendChild(l); }
+      if (a.tel) { l = el('a', null, '📞 ' + a.tel); l.href = 'tel:' + a.tel.replace(/[^+\d]/g, ''); acts.appendChild(l); }
+      var m = el('button', S.merk[a.name] ? 'on' : '', S.merk[a.name] ? '★ Gemerkt' : '☆ Merken'); m.type = 'button';
+      m.onclick = function(){ S.merk[a.name] = S.merk[a.name] ? 0 : 1; save(); draw(); };
+      acts.appendChild(m); c.appendChild(acts); box.appendChild(c);
+    });
+  }
+  draw();
+}
+
+// ====== Reiter unten ======
+var TABS = ['weg', 'wissen', 'wir', 'saettel', 'adr'];
+function show(t, keep){
+  if (TABS.indexOf(t) < 0) t = 'weg';
+  TABS.forEach(function(x){ $('t-' + x).hidden = x !== t; });
+  [].forEach.call($('tabs').children, function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
+  if (t === 'weg') summary();
+  if (!keep) { try { history.replaceState(null, '', '#' + t); } catch (e) {} window.scrollTo(0, 0); }
+}
+[].forEach.call($('tabs').children, function(b){ b.onclick = function(){ show(b.getAttribute('data-t')); }; });
+
+// ====== Start ======
+if (BETRAG > 0 && S.budget.gutschein == null) S.budget.gutschein = BETRAG;
+checklist($('plan'), PLAN); checklist($('cl-gebraucht'), CL.gebraucht); checklist($('cl-termin'), CL.termin); checklist($('cl-fotos'), CL.fotos);
+buildQuiz();
+form('f-pferd', 'pferd', summary); form('f-reiter', 'reiter', summary); form('f-alt', 'alt', summary); form('f-budget', 'budget', budget);
+budget(); buildData(); progress(); summary();
+show((location.hash || '#weg').slice(1), true);
+})();
+</script>
+</body>
+</html>
