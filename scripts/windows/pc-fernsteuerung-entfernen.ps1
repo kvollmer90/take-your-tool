@@ -13,6 +13,12 @@ if (Get-Service sshd -ErrorAction SilentlyContinue) {
 Remove-Item (Join-Path $dir "${User}_authorized_keys") -ErrorAction SilentlyContinue
 $conf = Join-Path $dir 'sshd_config'
 if (Test-Path "$conf.vor-pc-verwaltung") { Move-Item "$conf.vor-pc-verwaltung" $conf -Force }
-if (Get-LocalUser -Name $User -ErrorAction SilentlyContinue) { Remove-LocalUser -Name $User }
+if (Get-LocalUser -Name $User -ErrorAction SilentlyContinue) {
+  . (Join-Path $PSScriptRoot 'pc-recht.ps1')
+  $sid = (Get-LocalUser -Name $User).SID.Value
+  [PcRecht]::Set($sid, 'SeRemoteShutdownPrivilege', $false)
+  [PcRecht]::Set($sid, 'SeShutdownPrivilege', $false)
+  Remove-LocalUser -Name $User
+}
 Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Name $User -ErrorAction SilentlyContinue
 Write-Host 'Entfernt: Firewall-Regel, Schluessel, Konto. Der SSH-Dienst ist abgeschaltet.'

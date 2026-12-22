@@ -5,7 +5,8 @@
 # Was das Skript aendert:
 #   1. Windows-Schnellstart aus (sonst laesst sich der PC oft nicht aus dem Aus-Zustand wecken)
 #   2. OpenSSH-Server von Windows installieren und beim Start mitlaufen lassen
-#   3. Lokales Konto "pcaus" ohne Adminrechte, nicht auf dem Anmeldebildschirm, Zufallspasswort das niemand kennt
+#   3. Lokales Konto "pcaus" ohne Adminrechte, nicht auf dem Anmeldebildschirm, Zufallspasswort das niemand kennt,
+#      dazu genau das Recht, den PC herunterzufahren (auch aus einer SSH-Anmeldung)
 #   4. Der Schluessel des NUC darf nur fuer dieses Konto und fuehrt immer nur "shutdown /s /t 20" aus:
 #      keine Shell, keine Dateien, keine Weiterleitung, kein Passwort-Login, kein anderes Konto
 #   5. Firewall: Port 22 nur von der Adresse des NUC, die allgemeine OpenSSH-Regel wird abgeschaltet
@@ -47,6 +48,13 @@ if (-not (Get-LocalUser -Name $User -ErrorAction SilentlyContinue)) {
     -Description 'Nur Herunterfahren durch den NUC (PC-Verwaltung)' | Out-Null
   Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $User   # Gruppe Benutzer: darf herunterfahren, sonst nichts Besonderes
 }
+# Eine SSH-Anmeldung zaehlt fuer Windows als Anmeldung "aus der Ferne". Ohne dieses eine Recht
+# ("Erzwingen des Herunterfahrens von einem Remotesystem aus") lehnt Windows shutdown mit "Zugriff verweigert" ab.
+# Mehr bekommt das Konto nicht, es bleibt ohne Adminrechte.
+. (Join-Path $PSScriptRoot 'pc-recht.ps1')
+$sid = (Get-LocalUser -Name $User).SID.Value
+[PcRecht]::Set($sid, 'SeRemoteShutdownPrivilege', $true)
+[PcRecht]::Set($sid, 'SeShutdownPrivilege', $true)
 $hide = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList'
 New-Item $hide -Force | Out-Null
 Set-ItemProperty $hide -Name $User -Value 0 -Type DWord
