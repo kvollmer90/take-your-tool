@@ -48,4 +48,13 @@ function shutdown(e) {
   return e.json(200, { ok: true });
 }
 
-module.exports = { status, wake, shutdown };
+// Ohne Anmeldung, verrät nur ja/nein: Wurde der PC in den letzten 10 Minuten über die Seite geweckt?
+// Der PC fragt das nach dem Start (scripts/windows/claude-remote-start.ps1) und macht Claude nur dann
+// von außen erreichbar. Wer den PC am Knopf einschaltet, bekommt also kein Remote Control.
+function woken(e) {
+  let ago = null;
+  try { ago = call("GET", "/status").woke_ago; } catch (err) {}
+  return e.json(200, { recent: typeof ago === "number" && ago < 600 });
+}
+
+module.exports = { status, wake, shutdown, woken };

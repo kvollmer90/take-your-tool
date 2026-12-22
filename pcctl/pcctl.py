@@ -32,6 +32,7 @@ KNOWN_HOSTS = "/keys/known_hosts"
 ALLOWED = [ipaddress.ip_network("127.0.0.0/8"), ipaddress.ip_network("172.16.0.0/12")]
 LOCK = threading.Lock()
 last_action = 0.0
+last_wake = 0.0  # wann zuletzt geweckt wurde (für "nur nach dem Wecken" am PC)
 
 
 def configured():
@@ -110,11 +111,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         if self.path == "/status":
-            return self.reply(200, {"on": pc_on()})
+            ago = int(time.time() - last_wake) if last_wake else None
+            return self.reply(200, {"on": pc_on(), "woke_ago": ago})
         self.reply(404, {"error": "unbekannt"})
 
     def do_POST(self):
-        global last_action
+        global last_action, last_wake
         if not self.allowed():
             return
         if self.path not in ("/wake", "/shutdown"):
@@ -125,6 +127,7 @@ class Handler(BaseHTTPRequestHandler):
             last_action = time.time()
             if self.path == "/wake":
                 wake()
+                last_wake = time.time()
                 return self.reply(200, {"ok": True})
             ok, msg = shutdown()
             return self.reply(200 if ok else 502, {"ok": ok, "error": msg})
