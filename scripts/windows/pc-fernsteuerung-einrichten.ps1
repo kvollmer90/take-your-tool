@@ -25,7 +25,14 @@ Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' 
 
 Write-Host '2/5 OpenSSH-Server'
 if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
-  Add-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0' | Out-Null
+  try { Add-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0' | Out-Null }
+  catch {
+    # Manche Windows-Staende (Insider) liefern das Feature nicht aus. Dann das Paket von Microsoft aus dem Windows-Paketkatalog.
+    Write-Host '    Windows liefert den SSH-Dienst hier nicht mit, nehme das Paket von Microsoft (winget) ...'
+    winget install --id Microsoft.OpenSSH.Preview -e --source winget --silent --disable-interactivity --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "winget konnte OpenSSH nicht installieren (Code $LASTEXITCODE)." }
+  }
+  if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) { throw 'Der SSH-Dienst (sshd) ist nach der Installation nicht vorhanden.' }
 }
 # Einmal starten, damit Windows den Ordner und die Geraeteschluessel anlegt
 Start-Service sshd
@@ -74,8 +81,13 @@ LoginGraceTime 20
 "@ | Set-Content -Path $conf -Encoding ascii
 
 Write-Host "5/5 Firewall: Port 22 nur von $NucIp"
-Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue | Disable-NetFirewallRule
 Get-NetFirewallRule -Name 'PC-Verwaltung-SSH-NUC' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+# Jede andere Regel, die Port 22 hereinlaesst (legt die Installation von OpenSSH an), wird abgeschaltet
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object {
+  $p = $_ | Get-NetFirewallPortFilter
+  $a = $_ | Get-NetFirewallApplicationFilter
+  ($p.Protocol -eq 'TCP' -and @($p.LocalPort) -contains '22') -or ($a.Program -like '*\sshd.exe')
+} | ForEach-Object { Write-Host "    abgeschaltet: $($_.DisplayName)"; $_ | Disable-NetFirewallRule }
 New-NetFirewallRule -Name 'PC-Verwaltung-SSH-NUC' -DisplayName 'PC-Verwaltung: Herunterfahren durch den NUC' `
   -Direction Inbound -Protocol TCP -LocalPort 22 -RemoteAddress $NucIp -Action Allow -Profile Any | Out-Null
 
@@ -84,4 +96,5 @@ Restart-Service sshd
 
 Write-Host ''
 Write-Host 'Fertig. Fingerabdruck dieses PCs (zum Vergleich am NUC):'
-& (Join-Path $env:WINDIR 'System32\OpenSSH\ssh-keygen.exe') -lf (Join-Path $dir 'ssh_host_ed25519_key.pub')
+$keygen = Join-Path (Split-Path (Get-CimInstance Win32_Service -Filter "Name='sshd'").PathName.Trim('"')) 'ssh-keygen.exe'
+& $keygen -lf (Join-Path $dir 'ssh_host_ed25519_key.pub')
