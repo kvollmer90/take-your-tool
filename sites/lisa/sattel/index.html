@@ -321,7 +321,7 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
   <div class="card">
     <p class="small" id="ph-count"></p>
     <div id="fotos"></div>
-    <p class="small">Die Fotos bleiben nur auf diesem Gerät gespeichert und werden verkleinert, damit die Mail nicht zu groß wird. Ein kurzes Video (Schritt und Trab an der Hand von der Seite) hilft zusätzlich; das schickst du am besten getrennt per WhatsApp.</p>
+    <p class="small">Die Fotos werden verkleinert, damit die Mail nicht zu groß wird, und zusammen mit deinen Angaben auf Konstantins Server gesichert. Ein kurzes Video (Schritt und Trab an der Hand von der Seite) hilft zusätzlich; das schickst du am besten getrennt per WhatsApp.</p>
   </div>
 
   <details><summary>Widerrist-Schablone selbst abnehmen</summary><div class="in">
@@ -335,6 +335,14 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
     </ul>
     <p class="small">Die Schablone ersetzt keine Anprobe. Sie hilft aber, Sättel auszusortieren, die sicher nicht passen, und Veränderungen über die Monate zu sehen.</p>
   </div></details>
+
+  <div class="card">
+    <h3>Deine Angaben sind gesichert</h3>
+    <p class="small" id="net">Alles, was du hier einträgst, wird auf Konstantins Server gesichert und ist auch auf einem anderen Gerät wieder da.</p>
+    <p class="small">Möchtest du ganz von vorn anfangen?</p>
+    <button class="btn del" id="wipe" type="button">Alle Angaben löschen</button>
+    <p class="small" id="wipe-msg"></p>
+  </div>
 </section>
 
 <!-- ================= SÄTTEL ================= -->
@@ -490,9 +498,71 @@ var MAIL = {
 
 // ====== Speicher ======
 var KEY = 'lisa-sattel-v1';
-var S = { checks: {}, quiz: {}, pferd: {}, reiter: {}, alt: {}, budget: {}, saettel: [], merk: {}, einl: {} };
+var S = { checks: {}, quiz: {}, pferd: {}, reiter: {}, alt: {}, budget: {}, saettel: [], merk: {}, einl: {}, stand: 0 };
 try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) for (var k in S) if (raw[k] != null) S[k] = raw[k]; } catch (e) {}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save(){ S.stand = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} push(); }
+
+// ====== Sicherung auf Konstantins Server ======
+// Alles bleibt wie bisher auch im Browser. Zusätzlich liegt eine Kopie auf dem Server,
+// damit nichts verloren geht, wenn das Handy seinen Speicher leert. Der neuere Stand gewinnt.
+var API = (location.hostname === '127.0.0.1' && location.port === '8765') ? 'http://127.0.0.1:8099/api/lisa' : '/api/lisa';
+var NET = { ok: null, timer: 0, fotos: null };
+function api(method, path, body){
+  return fetch(API + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function netState(ok){
+  NET.ok = ok; var n = document.getElementById('net'); if (!n) return;
+  n.textContent = ok ? '✓ Deine Angaben sind auf Konstantins Server gesichert.' : 'Gerade keine Verbindung zum Server. Deine Angaben sind nur auf diesem Gerät gespeichert und werden gesichert, sobald es wieder geht.';
+  n.className = 'small';
+}
+function push(){
+  clearTimeout(NET.timer);
+  NET.timer = setTimeout(function(){
+    api('PUT', '/daten', { planer: S, stand: S.stand }).then(function(){ netState(true); }, function(){ netState(false); });
+  }, 1200);
+}
+function hasData(){ return S.stand > 0; }
+function pull(){
+  api('GET', '/daten').then(function(r){
+    netState(true); NET.fotos = r.fotos || [];
+    if (r.planer && r.stand > (S.stand || 0)) {
+      // Auf dem Server liegt ein neuerer Stand (anderes Gerät oder Speicher geleert): übernehmen
+      try { localStorage.setItem(KEY, JSON.stringify(r.planer)); } catch (e) {}
+      location.reload(); return;
+    }
+    if (hasData() && S.stand > (r.stand || 0)) push();
+    fotoSync();
+  }, function(){ netState(false); });
+}
+function blobToUrl(b, done){ var fr = new FileReader(); fr.onload = function(){ done(String(fr.result)); }; fr.onerror = function(){ done(''); }; fr.readAsDataURL(b); }
+function fotoUp(key, blob){
+  if (!blob) { api('DELETE', '/foto/' + key).then(function(){ netState(true); }, function(){ netState(false); }); return; }
+  blobToUrl(blob, function(u){
+    u = u.replace(/^data:[^;]*;/, 'data:image/jpeg;');
+    api('PUT', '/foto/' + key, { bild: u }).then(function(){ netState(true); }, function(){ netState(false); });
+  });
+}
+// Fotos abgleichen: was nur auf dem Server liegt, holen; was nur hier liegt, hochladen
+function fotoSync(){
+  if (!NET.fotos || !NET.dbReady) return;
+  var srv = NET.fotos; NET.fotos = null;
+  FOTOS.forEach(function(f){
+    var k = f[0], onSrv = srv.indexOf(k) >= 0;
+    if (onSrv && !PH[k]) api('GET', '/foto/' + k).then(function(r){ return fetch(r.bild).then(function(x){ return x.blob(); }); }).then(function(b){ if (!PH[k]) fotoSet(k, b, true); }, function(){});
+    else if (!onSrv && PH[k]) fotoUp(k, PH[k]);
+  });
+}
+function wipe(){
+  if (!confirm('Wirklich ALLE Angaben im Sattel-Planer löschen?\n\nDas betrifft den Fahrplan, eure Angaben, das Budget, die Sättel im Vergleich, deine Merkliste und alle Fotos, auf diesem Gerät und auf dem Server.\n\nDas lässt sich nicht rückgängig machen.')) return;
+  var m = document.getElementById('wipe-msg');
+  clearTimeout(NET.timer);
+  api('DELETE', '/daten').then(function(){
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    var fin = function(){ location.hash = '#weg'; location.reload(); };
+    try { if (DB) { var c = dbStore('readwrite').clear(); c.onsuccess = fin; c.onerror = fin; } else fin(); } catch (e) { fin(); }
+  }, function(){ if (m) m.textContent = 'Gerade keine Verbindung zum Server, deshalb wurde nichts gelöscht. Bitte später noch einmal versuchen.'; });
+}
 
 // ====== Abhak-Listen ======
 var PLAN = [
@@ -792,10 +862,11 @@ function dbOpen(done){
     };
   } catch (e) { done(); }
 }
-function fotoSet(key, blob){
+function fotoSet(key, blob, fromServer){
   if (PURL[key]) { URL.revokeObjectURL(PURL[key]); delete PURL[key]; }
   if (blob) PH[key] = blob; else delete PH[key];
   try { if (DB) { if (blob) dbStore('readwrite').put(blob, key); else dbStore('readwrite')['delete'](key); } } catch (e) {}
+  if (!fromServer) fotoUp(key, blob);
   fotoDraw(); summary();
 }
 function fotoUrl(key){ if (!PURL[key]) PURL[key] = URL.createObjectURL(PH[key]); return PURL[key]; }
@@ -926,7 +997,9 @@ checklist($('plan'), PLAN); checklist($('cl-gebraucht'), CL.gebraucht); checklis
 buildQuiz();
 form('f-pferd', 'pferd', summary); form('f-reiter', 'reiter', summary); form('f-alt', 'alt', summary); form('f-budget', 'budget', budget); form('f-einl', 'einl', einl);
 budget(); buildData(); progress(); fotoDraw(); summary();
-dbOpen(function(){ fotoDraw(); summary(); });
+dbOpen(function(){ NET.dbReady = true; fotoDraw(); summary(); fotoSync(); });
+$('wipe').onclick = wipe;
+pull();
 show((location.hash || '#weg').slice(1), true);
 })();
 </script>

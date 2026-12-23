@@ -57,11 +57,17 @@ http://depot.{$DOMAIN} {
 	}
 }
 
-# Lisa: lisa.<domain> (Weihnachtsüberraschung, nur Dateien, keine Kachel auf der Startseite;
-# bei Cloudflare Access eine eigene Anwendung nur für diese Adresse)
+# Lisa: lisa.<domain> (Weihnachtsüberraschung, keine Kachel auf der Startseite;
+# bei Cloudflare Access eine eigene Anwendung nur für diese Adresse).
+# Der Sattel-Planer legt Angaben und Fotos in PocketBase ab, deshalb geht nur /api/lisa/ dorthin.
 http://lisa.{$DOMAIN} {
-	root * /srv/lisa
-	file_server
+	handle /api/lisa/* {
+		reverse_proxy pocketbase:8090
+	}
+	handle {
+		root * /srv/lisa
+		file_server
+	}
 }
 
 # PC-Verwaltung: pc.<domain> (privaten PC wecken und herunterfahren, keine Kachel auf der Startseite;
