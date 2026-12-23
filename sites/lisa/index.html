@@ -60,6 +60,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .film-box video.on{opacity:1}
 #film-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#E0483E;font-size:34px;padding-left:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #film-again,#scratch-skip{color:var(--muted);margin:0 auto}
+#film-snd{position:absolute;right:10px;top:10px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font:inherit;font-weight:600;font-size:.85rem;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #film-cap{min-height:3.2em;margin:10px 4px 0;font-weight:600;transition:opacity .3s}
 .link{display:block;margin:14px auto 0;border:0;background:none;color:rgba(255,255,255,.75);text-decoration:underline;font-size:.9rem;padding:10px}
 
@@ -214,6 +215,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
         <video id="fv0" muted playsinline preload="none"></video>
         <video id="fv1" muted playsinline preload="none"></video>
         <button id="film-play" type="button" aria-label="Film abspielen">▶</button>
+        <button id="film-snd" type="button" hidden>🔇 Ton an</button>
       </div>
       <p id="film-cap">&nbsp;</p>
       <button class="link" id="film-again" type="button" hidden>Film nochmal ansehen</button>
@@ -466,6 +468,7 @@ function setMute(m){
   S.mute = m; save();
   $('snd').textContent = m ? '🔇' : '🔊';
   if (A.master) A.master.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.03);
+  if (!$('film').hidden) filmSound();
 }
 $('snd').onclick = function(){ audioOn(); setMute(!S.mute); };
 document.addEventListener('visibilitychange', function(){
@@ -1204,6 +1207,7 @@ function buildMap(){
 }
 function showScreen(name){
   stopLoop(); if (cur && cur.stop) cur.stop();
+  if (name !== 'final') { FV.run = false; $('fv0').pause(); $('fv1').pause(); }
   ['start', 'map', 'game', 'final'].forEach(function(s){ $('s-' + s).hidden = s !== name; });
   $('again').hidden = name !== 'map';
   window.scrollTo(0, 0);
@@ -1319,21 +1323,33 @@ var FILM = ['Es war Heiligabend, und im Stall hüteten zwei ein Geheimnis.',
   'Ein neuer Sattel für Contina!',
   'Und alle vier freuten sich um die Wette.',
   'Frohe Weihnachten, Lisa.'];
-var FV = { i: -1, cur: 0 };
+var FV = { i: -1, cur: 0, snd: true, run: false };
+// Filmton: läuft der Film mit Ton, schweigt die Musik der Seite
+function filmSound(){
+  var on = FV.snd && !S.mute;
+  $('fv0').muted = !on; $('fv1').muted = !on;
+  $('film-snd').hidden = !FV.run || S.mute; $('film-snd').textContent = FV.snd ? '🔊 Ton aus' : '🔇 Ton an';
+  music(FV.run && on ? '' : 'stille');
+}
 function filmSrc(i){ return 'film/s' + (i + 1) + '.mp4'; }
 function filmCap(t){ var c = $('film-cap'); c.style.opacity = 0; setTimeout(function(){ c.textContent = t; c.style.opacity = 1; }, 250); }
 function filmScene(i){
   var v = $('fv' + FV.cur), o = $('fv' + (1 - FV.cur));
-  FV.i = i;
+  FV.i = i; FV.run = true;
   if (v.getAttribute('src') !== filmSrc(i)) { v.src = filmSrc(i); }
   try { v.currentTime = 0; } catch (e) {}
+  filmSound();
   var p = v.play();
-  if (p && p.catch) p.catch(function(){ $('film-play').hidden = false; });
+  if (p && p.catch) p.catch(function(){
+    // Mit Ton darf der Film nicht von selbst starten: stumm weiter, Ton per Knopf
+    if (!v.muted) { FV.snd = false; filmSound(); var q = v.play(); if (q && q.catch) q.catch(function(){ $('film-play').hidden = false; }); }
+    else $('film-play').hidden = false;
+  });
   v.classList.add('on'); o.classList.remove('on');
   filmCap(FILM[i]);
   if (i + 1 < FILM.length) { o.src = filmSrc(i + 1); o.preload = 'auto'; o.load(); }
 }
-function filmPlay(){ $('film-play').hidden = true; $('film-again').hidden = true; FV.cur = 0; filmScene(0); }
+function filmPlay(){ FV.snd = true; $('film-play').hidden = true; $('film-again').hidden = true; FV.cur = 0; filmScene(0); }
 function filmShow(auto){
   $('film').hidden = false;
   var v = $('fv0');
@@ -1346,18 +1362,19 @@ function filmShow(auto){
     v.addEventListener('ended', function(){
       if (n !== FV.cur) return;
       if (FV.i + 1 < FILM.length) { FV.cur = 1 - FV.cur; filmScene(FV.i + 1); }
-      else $('film-again').hidden = false;
+      else { $('film-again').hidden = false; FV.run = false; filmSound(); }
     });
     v.addEventListener('error', function(){ if (n === FV.cur && FV.i <= 0) $('film').hidden = true; });
   });
   $('film-play').onclick = filmPlay; $('film-again').onclick = filmPlay;
+  $('film-snd').onclick = function(){ FV.snd = !FV.snd; filmSound(); };
 })();
 function reveal(again){
   $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false; $('f-next').hidden = false; $('scratch-skip').hidden = true;
   if (again) $('scratch').hidden = true;
   fillVoucher();
   if (!again) sfx.fanfare();
-  music('stille'); confetti();
+  FV.run = false; music('stille'); confetti();
   filmShow(!again);
 }
 function confetti(){
