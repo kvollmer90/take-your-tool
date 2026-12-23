@@ -54,6 +54,13 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
 .btn.alt{background:linear-gradient(180deg,#fff,#EEF3F7);color:var(--ink);box-shadow:0 5px 0 #C9D4DD;font-size:.95rem;padding:10px 20px;min-height:44px}
 .hint{color:var(--muted);font-size:.9rem}
+#film{margin:0 auto 14px;max-width:300px}
+.film-box{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0B1B3A;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.film-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.film-box video.on{opacity:1}
+#film-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#E0483E;font-size:34px;padding-left:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#film-again,#scratch-skip{color:var(--muted);margin:0 auto}
+#film-cap{min-height:3.2em;margin:10px 4px 0;font-weight:600;transition:opacity .3s}
 .link{display:block;margin:14px auto 0;border:0;background:none;color:rgba(255,255,255,.75);text-decoration:underline;font-size:.9rem;padding:10px}
 
 /* Karte */
@@ -201,6 +208,15 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
       <div class="big bounce"><span>🐴</span><span class="kh">🎅</span><span>🐶</span></div>
       <h2>Geschafft!</h2>
       <p>Contina und Marty geben dein Geschenk frei, Konstantin überreicht es dir. Rubbel das goldene Feld mit dem Finger frei.</p>
+    </div>
+    <div id="film" hidden>
+      <div class="film-box">
+        <video id="fv0" muted playsinline preload="none"></video>
+        <video id="fv1" muted playsinline preload="none"></video>
+        <button id="film-play" type="button" aria-label="Film abspielen">▶</button>
+      </div>
+      <p id="film-cap">&nbsp;</p>
+      <button class="link" id="film-again" type="button" hidden>Film nochmal ansehen</button>
     </div>
     <div class="voucher" id="voucher" hidden>
       <canvas id="scratch" hidden aria-label="Rubbelfeld: mit dem Finger freirubbeln"></canvas>
@@ -1210,7 +1226,7 @@ function showFinal(){
   showScreen('final');
   if (S.open) { reveal(true); return; }
   music('froh');
-  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true; $('f-next').hidden = true; $('scratch-skip').hidden = true; SC.on = false;
+  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true; $('f-next').hidden = true; $('scratch-skip').hidden = true; SC.on = false; $('film').hidden = true;
   F.pick = []; F.tries = 0; $('f-help').hidden = true; $('f-hint').innerHTML = '&nbsp;';
   drawWord();
 }
@@ -1250,7 +1266,7 @@ function fillVoucher(){
 }
 function startScratch(){
   fillVoucher();
-  $('f-gift').hidden = false; $('voucher').hidden = false; $('f-next').hidden = true; $('scratch-skip').hidden = true;
+  $('f-gift').hidden = false; $('voucher').hidden = false; $('f-next').hidden = true; $('scratch-skip').hidden = true; $('film').hidden = true;
   var c = $('scratch'); c.hidden = false; c.style.opacity = 1;
   var v = $('voucher'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(10, v.clientWidth), h = Math.max(10, v.clientHeight);
   c.width = w * dpr; c.height = h * dpr;
@@ -1296,12 +1312,53 @@ function finishScratch(){
   ['pointerup', 'pointercancel'].forEach(function(n){ c.addEventListener(n, function(){ SC.down = false; if (SC.on && scratched() > 0.55) finishScratch(); }); });
   $('scratch-skip').onclick = finishScratch;
 })();
+// Kleiner Film: sechs kurze Szenen nacheinander, Text dazu kommt von der Seite
+var FILM = ['Es war Heiligabend, und im Stall hüteten zwei ein Geheimnis.',
+  'Konstantin hatte es Contina und Marty anvertraut: Passt gut darauf auf.',
+  'Marty hielt es keine Minute länger aus.',
+  'Ein neuer Sattel für Contina!',
+  'Und alle vier freuten sich um die Wette.',
+  'Frohe Weihnachten, Lisa.'];
+var FV = { i: -1, cur: 0 };
+function filmSrc(i){ return 'film/s' + (i + 1) + '.mp4'; }
+function filmCap(t){ var c = $('film-cap'); c.style.opacity = 0; setTimeout(function(){ c.textContent = t; c.style.opacity = 1; }, 250); }
+function filmScene(i){
+  var v = $('fv' + FV.cur), o = $('fv' + (1 - FV.cur));
+  FV.i = i;
+  if (v.getAttribute('src') !== filmSrc(i)) { v.src = filmSrc(i); }
+  try { v.currentTime = 0; } catch (e) {}
+  var p = v.play();
+  if (p && p.catch) p.catch(function(){ $('film-play').hidden = false; });
+  v.classList.add('on'); o.classList.remove('on');
+  filmCap(FILM[i]);
+  if (i + 1 < FILM.length) { o.src = filmSrc(i + 1); o.preload = 'auto'; o.load(); }
+}
+function filmPlay(){ $('film-play').hidden = true; $('film-again').hidden = true; FV.cur = 0; filmScene(0); }
+function filmShow(auto){
+  $('film').hidden = false;
+  var v = $('fv0');
+  if (auto) { filmPlay(); try { $('film').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+  else { v.preload = 'metadata'; v.src = filmSrc(0) + '#t=0.1'; v.classList.add('on'); $('fv1').classList.remove('on'); $('film-play').hidden = false; $('film-cap').textContent = 'Ein kleiner Film für dich.'; }
+}
+(function(){
+  [0, 1].forEach(function(n){
+    var v = $('fv' + n);
+    v.addEventListener('ended', function(){
+      if (n !== FV.cur) return;
+      if (FV.i + 1 < FILM.length) { FV.cur = 1 - FV.cur; filmScene(FV.i + 1); }
+      else $('film-again').hidden = false;
+    });
+    v.addEventListener('error', function(){ if (n === FV.cur && FV.i <= 0) $('film').hidden = true; });
+  });
+  $('film-play').onclick = filmPlay; $('film-again').onclick = filmPlay;
+})();
 function reveal(again){
   $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false; $('f-next').hidden = false; $('scratch-skip').hidden = true;
   if (again) $('scratch').hidden = true;
   fillVoucher();
   if (!again) sfx.fanfare();
   music('stille'); confetti();
+  filmShow(!again);
 }
 function confetti(){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
