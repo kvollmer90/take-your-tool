@@ -242,8 +242,8 @@ img.fg{height:1.15em;width:auto;vertical-align:-.2em}
   <button id="film-close" type="button" aria-label="Film schließen">✕</button>
   <h2 id="film-title">Dein Weihnachtsfilm</h2>
   <div class="film-box">
-    <video id="fv0" playsinline preload="none"></video>
-    <video id="fv1" playsinline preload="none"></video>
+    <video id="fv0" muted playsinline preload="none"></video>
+    <video id="fv1" muted playsinline preload="none"></video>
     <button id="film-play" type="button" aria-label="Film abspielen">▶</button>
     <button id="film-snd" type="button" hidden>🔇 Ton an</button>
   </div>
@@ -1238,7 +1238,7 @@ function buildMap(){
 }
 function showScreen(name){
   stopLoop(); if (cur && cur.stop) cur.stop();
-  if (name !== 'final') { FV.run = false; $('fv0').pause(); $('fv1').pause(); $('film').hidden = true; }
+  if (name !== 'final') { FV.first = false; FV.run = false; FV.tok++; FA.want = false; filmAudioStop(0); $('fv0').pause(); $('fv1').pause(); $('film').hidden = true; }
   ['start', 'map', 'game', 'final'].forEach(function(s){ $('s-' + s).hidden = s !== name; });
   $('again').hidden = name !== 'map';
   window.scrollTo(0, 0);
@@ -1281,7 +1281,7 @@ function drawWord(){
 function check(){
   if (F.pick.length < WORD.length) return;
   var w = F.pick.map(function(k){ return PERM[k]; }).join('');
-  if (w === WORD) { sfx.unlock(); setTimeout(function(){ $('f-word').hidden = true; startScratch(); }, 700); return; }
+  if (w === WORD) { sfx.unlock(); setTimeout(function(){ $('f-word').hidden = true; filmOpen(true); }, 700); return; }
   F.tries++; sfx.bad();
   $('slots').classList.add('shake'); setTimeout(function(){ $('slots').classList.remove('shake'); F.pick = []; drawWord(); }, 500);
   $('f-hint').textContent = 'Das ist es noch nicht. Ein Tipp auf ein Feld oben legt den Buchstaben zurück.';
@@ -1349,67 +1349,115 @@ function finishScratch(){
 })();
 // Kleiner Film: sechs kurze Szenen nacheinander, Text dazu kommt von der Seite
 var FILM = ['Es war Heiligabend, und im Stall hüteten zwei ein Geheimnis.',
-  'Konstantin hatte es Contina und Marty anvertraut: Passt gut darauf auf.',
-  'Marty hielt es keine Minute länger aus.',
+  'Konstantin hatte es Contina und Marty anvertraut: Passt gut darauf auf!',
+  'Doch Marty hielt es keine Minute länger aus.',
   'Ein neuer Sattel für Contina!',
   'Und alle vier freuten sich um die Wette.',
-  'Frohe Weihnachten, Lisa.'];
-var FV = { i: -1, cur: 0, snd: true, run: false };
-// Filmton: läuft der Film mit Ton, schweigt die Musik der Seite
+  'Ho ho ho! Frohe Weihnachten, liebe Lisa!'];
+// Sprecher: Anfang und Länge jedes Satzes in film/sprecher.mp3 (Sekunden)
+var VOX = [[0.18, 6.25], [7.58, 8.0], [16.58, 3.33], [21.38, 2.95], [25.18, 2.7], [28.42, 4.02]];
+var FV = { i: -1, cur: 0, snd: true, run: false, tok: 0 };
+// Filmton: Die Szenen selbst sind stumm. Eine durchgehende Musik und der Sprecher laufen über den Ton der Seite,
+// so reißt beim Szenenwechsel nichts ab. Solange der Film läuft, schweigt die Musik der Seite.
+var FA = { state: 0, mu: null, vo: null, g: null, srcs: [], vEnd: 0, want: false };
+function filmLoad(){
+  if (FA.state) return;
+  audioOn();
+  if (!A.ctx) { FA.state = 3; return; }
+  FA.state = 1;
+  var get = function(u){
+    return fetch(u).then(function(r){ if (!r.ok) throw new Error(u); return r.arrayBuffer(); })
+      .then(function(b){ return new Promise(function(ok, no){ A.ctx.decodeAudioData(b, ok, no); }); });
+  };
+  Promise.all([get('film/musik.m4a'), get('film/sprecher.mp3')]).then(
+    function(r){ FA.mu = r[0]; FA.vo = r[1]; FA.state = 2; if (FA.want) filmStart(); },
+    function(){ FA.state = 3; if (FA.want) filmStart(); });
+}
+function filmAudioStop(fade){
+  if (!A.ctx) return;
+  var t = A.ctx.currentTime + (fade || 0), old = FA.srcs, g = FA.g;
+  if (g && fade) g.gain.setTargetAtTime(0, A.ctx.currentTime, fade / 4);
+  old.forEach(function(x){ try { x.stop(t); } catch (e) {} });
+  FA.srcs = []; FA.g = null; FA.vEnd = 0;
+}
 function filmSound(){
-  var on = FV.snd && !S.mute;
-  $('fv0').muted = !on; $('fv1').muted = !on;
-  $('film-snd').hidden = !FV.run || S.mute; $('film-snd').textContent = FV.snd ? '🔊 Ton aus' : '🔇 Ton an';
-  music(FV.run && on ? '' : 'stille');
+  if (FA.g && A.ctx) FA.g.gain.setTargetAtTime(FV.snd ? 1 : 0, A.ctx.currentTime, 0.03);
+  $('film-snd').hidden = !FV.run || S.mute || FA.state !== 2; $('film-snd').textContent = FV.snd ? '🔊 Ton aus' : '🔇 Ton an';
+  music(FV.run && FA.state === 2 ? '' : 'stille');
 }
 function filmSrc(i){ return 'film/s' + (i + 1) + '.mp4'; }
 function filmCap(t){ var c = $('film-cap'); c.style.opacity = 0; setTimeout(function(){ c.textContent = t; c.style.opacity = 1; }, 250); }
 function filmScene(i){
   var v = $('fv' + FV.cur), o = $('fv' + (1 - FV.cur));
   FV.i = i; FV.run = true;
+  v.muted = true; o.muted = true;
   if (v.getAttribute('src') !== filmSrc(i)) { v.src = filmSrc(i); }
   try { v.currentTime = 0; } catch (e) {}
   filmSound();
   var p = v.play();
-  if (p && p.catch) p.catch(function(){
-    // Mit Ton darf der Film nicht von selbst starten: stumm weiter, Ton per Knopf
-    if (!v.muted) { FV.snd = false; filmSound(); var q = v.play(); if (q && q.catch) q.catch(function(){ $('film-play').hidden = false; }); }
-    else $('film-play').hidden = false;
-  });
+  if (p && p.catch) p.catch(function(){});
   v.classList.add('on'); o.classList.remove('on');
   filmCap(FILM[i]);
+  if (FA.state === 2 && FA.g && VOX[i]) {
+    var x = A.ctx.createBufferSource(), t = A.ctx.currentTime + 0.45;
+    x.buffer = FA.vo; x.connect(FA.g); x.start(t, VOX[i][0], VOX[i][1]); FA.srcs.push(x);
+    FA.vEnd = t + VOX[i][1] + 0.35;
+  } else FA.vEnd = 0;
   if (i + 1 < FILM.length) { o.src = filmSrc(i + 1); o.preload = 'auto'; o.load(); }
 }
-// Start nur auf Knopfdruck. Der Tipp schaltet den Ton für beide Abspieler frei (das iPhone verlangt das je Abspieler).
-function filmPlay(){
-  FV.snd = true; $('film-play').hidden = true; $('film-end').hidden = true; FV.cur = 0; filmScene(0);
-  var o = $('fv1');
-  try { o.muted = true; var p = o.play(); if (p && p.then) p.then(function(){ if (FV.cur !== 1) { o.pause(); try { o.currentTime = 0; } catch (e) {} } filmSound(); }, function(){}); } catch (e) {}
+// Nächste Szene erst, wenn das Bild zu Ende ist und der Sprecher ausgeredet hat
+function filmNext(tok){
+  if (tok !== FV.tok || !FV.run) return;
+  var wait = FA.vEnd && A.ctx ? FA.vEnd - A.ctx.currentTime : 0;
+  if (wait > 0.05) { setTimeout(function(){ filmNext(tok); }, Math.min(4000, wait * 1000)); FA.vEnd = 0; return; }
+  if (FV.i + 1 < FILM.length) { FV.cur = 1 - FV.cur; filmScene(FV.i + 1); }
+  else { $('film-end').hidden = false; FV.run = false; filmAudioStop(2.5); filmSound(); }
 }
-function filmOpen(){
+function filmStart(){
+  if (!FA.want) return;
+  FA.want = false; FV.tok++; FV.snd = true; FV.cur = 0; filmAudioStop(0);
+  if (FA.state === 2) {
+    FA.g = A.ctx.createGain(); FA.g.gain.value = 1; FA.g.connect(A.master);
+    var m = A.ctx.createBufferSource(), mg = A.ctx.createGain(); mg.gain.value = 0.3;
+    m.buffer = FA.mu; m.connect(mg); mg.connect(FA.g); m.start(); FA.srcs.push(m);
+  }
+  filmScene(0);
+}
+// Start nur auf Knopfdruck, dann sofort mit Ton
+function filmPlay(){
+  audioOn(); if (S.mute) setMute(false); FA.want = true; $('film-play').hidden = true; $('film-end').hidden = true;
+  if (!FA.state) filmLoad();
+  if (FA.state === 1) {
+    $('film-cap').textContent = 'Einen Moment, der Film lädt …';
+    setTimeout(function(){ if (FA.want && FA.state === 1) { FA.state = 3; filmStart(); } }, 8000);
+    return;
+  }
+  filmStart();
+}
+function filmOpen(first){
   var v = $('fv0');
-  $('film').hidden = false; FV.run = false; FV.i = -1;
+  FV.first = first === true;
+  $('film').hidden = false; FV.run = false; FV.i = -1; FV.tok++; FA.want = false; filmAudioStop(0); filmLoad();
   v.pause(); $('fv1').pause();
   v.preload = 'metadata'; v.src = filmSrc(0) + '#t=0.1'; v.classList.add('on'); $('fv1').classList.remove('on');
   $('film-play').hidden = false; $('film-end').hidden = true; $('film-snd').hidden = true;
+  $('film-title').textContent = FV.first ? 'Geschafft! Ein Film für dich' : 'Dein Weihnachtsfilm';
+  $('film-back').textContent = FV.first ? 'Weiter zum Geschenk' : 'Zum Gutschein';
   $('film-cap').textContent = 'Tipp auf den Knopf, dann geht es los. Am besten mit Ton.';
 }
 function filmClose(){
-  FV.run = false; $('fv0').pause(); $('fv1').pause(); $('film').hidden = true;
+  FV.run = false; FV.tok++; FA.want = false; filmAudioStop(0.3); $('fv0').pause(); $('fv1').pause(); $('film').hidden = true;
+  if (FV.first) { FV.first = false; if (!$('s-final').hidden) { music('froh'); startScratch(); } return; }
   if (!$('s-final').hidden) music('stille');
 }
 (function(){
   [0, 1].forEach(function(n){
     var v = $('fv' + n);
-    v.addEventListener('ended', function(){
-      if (n !== FV.cur) return;
-      if (FV.i + 1 < FILM.length) { FV.cur = 1 - FV.cur; filmScene(FV.i + 1); }
-      else { $('film-end').hidden = false; FV.run = false; filmSound(); }
-    });
+    v.addEventListener('ended', function(){ if (n === FV.cur) filmNext(FV.tok); });
     v.addEventListener('error', function(){ if (n === FV.cur && FV.i <= 0 && !$('film').hidden) $('film-cap').textContent = 'Der Film lässt sich gerade nicht laden. Bitte später noch einmal versuchen.'; });
   });
   $('film-play').onclick = filmPlay; $('film-again').onclick = filmPlay;
-  $('film-close').onclick = filmClose; $('film-back').onclick = filmClose; $('f-film').onclick = filmOpen;
+  $('film-close').onclick = filmClose; $('film-back').onclick = filmClose; $('f-film').onclick = function(){ filmOpen(false); };
   $('film-snd').onclick = function(){ FV.snd = !FV.snd; filmSound(); };
 })();
 function reveal(again){
