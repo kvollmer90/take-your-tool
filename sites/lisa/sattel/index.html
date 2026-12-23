@@ -698,7 +698,7 @@ function summary(){
   if (s1) t += 'DAS PFERD\n' + s1 + '\n'; if (s2) t += 'DIE REITERIN\n' + s2 + '\n'; if (s3) t += 'BISHERIGER SATTEL\n' + s3 + '\n';
   if (S.budget.rest > 0) t += 'Mein Budget für den Sattel liegt bei etwa ' + eur(S.budget.rest) + '.\n\n';
   var nf = fotoCount();
-  t += (nf ? (nf === 1 ? 'Im Anhang ist ein Foto von Contina.' : 'Im Anhang sind ' + nf + ' Fotos von Contina.') : 'Fotos von Contina schicke ich gern vorab.') + '\nWas kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa';
+  t += (nf ? (nf === 1 ? 'Im Anhang ist ein Foto von Contina.' : 'Im Anhang sind ' + nf + ' Fotos von Contina.') : 'Fotos von Contina schicke ich gern vorab.') + '\nWas kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa Nauheimer';
   $('sumtext').value = t;
   var f = filled(), msg = f[0] === 0 ? 'Noch sind keine Angaben drin. Die Anfrage geht auch so raus, aber je mehr der Sattler vorher weiß, desto passendere Sättel bringt er mit.' : f[0] + ' von ' + f[1] + ' Angaben stehen schon in deiner Anfrage.' + (f[0] < f[1] ? ' Fehlendes kannst du jederzeit nachtragen.' : ' Vollständig!');
   ['fill-wir', 'fill-adr'].forEach(function(id){ $(id).textContent = msg; });
