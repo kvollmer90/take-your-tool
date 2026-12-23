@@ -1351,11 +1351,11 @@ function finishScratch(){
 var FILM = ['Es war Heiligabend, und im Stall hüteten zwei ein Geheimnis.',
   'Konstantin hatte es Contina und Marty anvertraut: Passt gut darauf auf!',
   'Doch Marty hielt es keine Minute länger aus.',
-  'Ein neuer Sattel für Contina!',
+  '',  // Szene 4 spricht für sich: kein Satz, der Sprecher schweigt
   'Und alle vier freuten sich um die Wette.',
   'Ho ho ho! Frohe Weihnachten, liebe Lisa!'];
 // Sprecher: Anfang und Länge jedes Satzes in film/sprecher.mp3 (Sekunden)
-var VOX = [[0.18, 6.25], [7.58, 8.0], [16.58, 3.33], [21.38, 2.95], [25.18, 2.7], [28.42, 4.02]];
+var VOX = [[0.18, 6.25], [7.58, 8.0], [16.58, 3.33], null, [25.18, 2.7], [28.42, 4.02]];
 var FV = { i: -1, cur: 0, snd: true, run: false, tok: 0 };
 // Filmton: Die Szenen selbst sind stumm. Eine durchgehende Musik und der Sprecher laufen über den Ton der Seite,
 // so reißt beim Szenenwechsel nichts ab. Solange der Film läuft, schweigt die Musik der Seite.
@@ -1385,8 +1385,8 @@ function filmSound(){
   $('film-snd').hidden = !FV.run || S.mute || FA.state !== 2; $('film-snd').textContent = FV.snd ? '🔊 Ton aus' : '🔇 Ton an';
   music(FV.run && FA.state === 2 ? '' : 'stille');
 }
-function filmSrc(i){ return 'film/s' + (i + 1) + '.mp4'; }
-function filmCap(t){ var c = $('film-cap'); c.style.opacity = 0; setTimeout(function(){ c.textContent = t; c.style.opacity = 1; }, 250); }
+function filmSrc(i){ return 'film/s' + (i + 1) + '.mp4?v=3'; }
+function filmCap(t){ var c = $('film-cap'); c.style.opacity = 0; setTimeout(function(){ c.textContent = t || '\u00a0'; c.style.opacity = 1; }, 250); }
 function filmScene(i){
   var v = $('fv' + FV.cur), o = $('fv' + (1 - FV.cur));
   FV.i = i; FV.run = true;
