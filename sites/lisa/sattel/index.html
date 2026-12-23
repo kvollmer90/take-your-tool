@@ -73,6 +73,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .choice button{border:1.5px solid var(--linie);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
 .choice button.on{background:var(--leder);border-color:var(--leder);color:#fff}
 .check .go{display:inline-block;margin-top:6px;border:0;background:#EFE3D5;color:var(--leder);font:inherit;font-size:.88rem;font-weight:600;border-radius:999px;padding:6px 12px;cursor:pointer}
+.ph{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--linie)}.ph:first-child{border-top:0;padding-top:0}
+.ph .pic{flex:none;width:76px;height:76px;border-radius:12px;background:#EFE3D5;display:flex;align-items:center;justify-content:center;font-size:1.7rem;overflow:hidden}
+.ph .pic img,.phrow img{width:100%;height:100%;object-fit:cover;display:block}
+.ph b{display:block}.ph .h{display:block;color:var(--muted);font-size:.92rem}
+.ph .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.ph label.up,.ph button{font:inherit;font-size:.9rem;font-weight:600;border-radius:999px;padding:8px 14px;border:1.5px solid var(--linie);background:#fff;color:var(--leder);cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.ph label.up{background:var(--leder);border-color:var(--leder);color:#fff}.ph label.up input{position:absolute;width:1px;height:1px;opacity:0}
+.phrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.phrow div{width:56px;height:56px;border-radius:10px;overflow:hidden;background:#EFE3D5}
 .tip{padding:9px 0;border-top:1px solid var(--linie)}.tip:first-child{border-top:0;padding-top:0}.tip b{display:block}.tip span{display:block;font-size:.95rem}
 .result{margin-top:12px;padding:12px 14px;border-radius:14px;background:#DDF0E6;border:1px solid #B5DCC8}
 
@@ -309,8 +317,12 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
   </div>
 
   <h2>Fotos für den Sattler</h2>
-  <p class="lead">Viele Sattler bitten vorab um Bilder. Contina steht dafür geschlossen auf ebenem, hellem Boden, ohne Decke.</p>
-  <div class="card" id="cl-fotos"></div>
+  <p class="lead">Viele Sattler bitten vorab um Bilder. Contina steht dafür geschlossen auf ebenem, hellem Boden, ohne Decke. Lad die Fotos hier hoch: Sie werden beim Senden automatisch an deine Anfrage gehängt.</p>
+  <div class="card">
+    <p class="small" id="ph-count"></p>
+    <div id="fotos"></div>
+    <p class="small">Die Fotos bleiben nur auf diesem Gerät gespeichert und werden verkleinert, damit die Mail nicht zu groß wird. Ein kurzes Video (Schritt und Trab an der Hand von der Seite) hilft zusätzlich; das schickst du am besten getrennt per WhatsApp.</p>
+  </div>
 
   <details><summary>Widerrist-Schablone selbst abnehmen</summary><div class="in">
     <p>Damit lässt sich die Kammerweite grob vergleichen, zum Beispiel bei einem Gebrauchtsattel-Angebot.</p>
@@ -337,11 +349,13 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 <!-- ================= ADRESSEN ================= -->
 <section class="tab" id="t-adr" hidden>
   <h2>Deine Anfrage</h2>
-  <p class="lead">Schreibt sich von selbst aus dem, was du unter „Angaben“ eingetragen hast. Schick sie an zwei oder drei Adressen weiter unten: Bei jeder steht ein Knopf, der die Anfrage als E-Mail öffnet. Oder lies sie am Telefon vor.</p>
+  <p class="lead">Schreibt sich von selbst aus dem, was du unter „Angaben“ eingetragen hast. Schick sie an zwei oder drei Adressen weiter unten: Tipp dort auf die E-Mail-Adresse: Text und Fotos werden fertig übergeben. Oder lies sie am Telefon vor.</p>
   <div class="card">
     <p class="small" id="fill-adr"></p>
     <textarea id="sumtext" readonly rows="11"></textarea>
-    <button class="btn" id="share" type="button">Teilen oder kopieren</button>
+    <div class="phrow" id="ph-row"></div>
+    <p class="small" id="ph-info"></p>
+    <button class="btn" id="share" type="button">Anfrage senden</button>
     <button class="btn alt" type="button" data-go="wir">Angaben ergänzen</button>
     <span class="small" id="share-ok"></span>
   </div>
@@ -502,15 +516,6 @@ var CL = {
     ['t6', 'Reitkleidung wie immer', 'Stiefel oder Chaps, die du auch sonst trägst.'],
     ['t7', 'Jemand filmt oder schaut zu', 'Ein kurzes Video von der Seite hilft beim späteren Vergleichen.'],
     ['t8', 'Budget und Fragenliste dabei', 'Nenn die Obergrenze gleich am Anfang.']
-  ],
-  fotos: [
-    ['f1', 'Von der Seite, ganzes Pferd', 'Links und rechts, Kamera auf Höhe der Körpermitte, Contina steht geschlossen.'],
-    ['f2', 'Rücken von schräg hinten oben', 'Von einem Hocker hinter dem Pferd (mit Abstand!) über die Kruppe nach vorn zum Widerrist.'],
-    ['f3', 'Widerrist und Schulter von der Seite, nah', 'Beide Seiten.'],
-    ['f4', 'Von vorne', 'Brust und Schultern, um die Breite zu sehen.'],
-    ['f5', 'Alter Sattel auf dem Pferd', 'Ohne Decke, ungegurtet, von der Seite und von hinten.'],
-    ['f6', 'Schweißbild nach dem Reiten', 'Direkt nach dem Absatteln fotografieren.'],
-    ['f7', 'Kurzes Video', 'Schritt und Trab an der Hand von der Seite, wenn möglich auch unter dem Sattel.']
   ]
 };
 function checklist(box, items){
@@ -692,7 +697,8 @@ function summary(){
   var s3 = line('Marke/Modell', a.marke) + line('Kammerweite', a.kammer) + line('Sitzgröße', a.sitz && a.sitz + ' Zoll') + line('Gut daran', a.gut) + line('Stört', a.schlecht);
   if (s1) t += 'DAS PFERD\n' + s1 + '\n'; if (s2) t += 'DIE REITERIN\n' + s2 + '\n'; if (s3) t += 'BISHERIGER SATTEL\n' + s3 + '\n';
   if (S.budget.rest > 0) t += 'Mein Budget für den Sattel liegt bei etwa ' + eur(S.budget.rest) + '.\n\n';
-  t += 'Fotos von Contina schicke ich gern vorab.\nWas kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa';
+  var nf = fotoCount();
+  t += (nf ? (nf === 1 ? 'Im Anhang ist ein Foto von Contina.' : 'Im Anhang sind ' + nf + ' Fotos von Contina.') : 'Fotos von Contina schicke ich gern vorab.') + '\nWas kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa';
   $('sumtext').value = t;
   var f = filled(), msg = f[0] === 0 ? 'Noch sind keine Angaben drin. Die Anfrage geht auch so raus, aber je mehr der Sattler vorher weiß, desto passendere Sättel bringt er mit.' : f[0] + ' von ' + f[1] + ' Angaben stehen schon in deiner Anfrage.' + (f[0] < f[1] ? ' Fehlendes kannst du jederzeit nachtragen.' : ' Vollständig!');
   ['fill-wir', 'fill-adr'].forEach(function(id){ $(id).textContent = msg; });
@@ -721,13 +727,109 @@ function tips(){
   if (!out.length) { box.appendChild(el('p', 'small', 'Sobald du oben etwas ausgewählt, die drei Fragen beantwortet oder dein Budget eingetragen hast, erscheinen hier Hinweise.')); return; }
   out.forEach(function(o){ var d = el('div', 'tip'); d.appendChild(el('b', null, o[0])); d.appendChild(el('span', null, o[1])); box.appendChild(d); });
 }
+// ====== Fotos ======
+// [Schlüssel, Titel, Hinweis, wichtig?]
+var FOTOS = [
+  ['links', 'Ganzes Pferd von links', 'Genau von der Seite, Kamera auf Höhe der Körpermitte. Contina steht geschlossen und schaut geradeaus.', 1],
+  ['rechts', 'Ganzes Pferd von rechts', 'Wie links, nur von der anderen Seite. So sieht der Sattler, ob beide Seiten gleich bemuskelt sind.', 1],
+  ['ruecken', 'Rücken von schräg hinten oben', 'Von einem Hocker hinter dem Pferd (mit Abstand!) über die Kruppe nach vorn zum Widerrist.', 1],
+  ['widerrist', 'Widerrist und Schulter, nah', 'Von der Seite, etwa einen Meter Abstand, Widerrist und Schulterblatt füllen das Bild.', 1],
+  ['vorne', 'Von vorne', 'Brust und Schultern, um die Breite zu sehen.', 1],
+  ['sattel', 'Alter Sattel auf dem Pferd', 'Ohne Decke, ungegurtet, von der Seite. Nur falls es einen bisherigen Sattel gibt.', 0],
+  ['schweiss', 'Schweißbild nach dem Reiten', 'Direkt nach dem Absatteln fotografieren. Nur falls der alte Sattel Probleme macht.', 0]
+];
+var PH = {}, PURL = {}, DB = null;
+function fotoCount(){ return FOTOS.filter(function(f){ return PH[f[0]]; }).length; }
+function fotoFiles(){
+  var out = [];
+  FOTOS.forEach(function(f){ if (PH[f[0]]) { try { out.push(new File([PH[f[0]]], 'contina-' + f[0] + '.jpg', { type: 'image/jpeg' })); } catch (e) {} } });
+  return out;
+}
+function canAttach(files){ try { return files.length > 0 && !!navigator.share && !!navigator.canShare && navigator.canShare({ files: files }); } catch (e) { return false; } }
+function dbStore(mode){ return DB.transaction('fotos', mode).objectStore('fotos'); }
+function dbOpen(done){
+  try {
+    var rq = indexedDB.open('lisa-sattel', 1);
+    rq.onupgradeneeded = function(){ rq.result.createObjectStore('fotos'); };
+    rq.onerror = function(){ done(); };
+    rq.onsuccess = function(){
+      DB = rq.result; var left = FOTOS.length;
+      FOTOS.forEach(function(f){
+        var g = dbStore('readonly').get(f[0]);
+        g.onsuccess = function(){ if (g.result) PH[f[0]] = g.result; if (--left === 0) done(); };
+        g.onerror = function(){ if (--left === 0) done(); };
+      });
+    };
+  } catch (e) { done(); }
+}
+function fotoSet(key, blob){
+  if (PURL[key]) { URL.revokeObjectURL(PURL[key]); delete PURL[key]; }
+  if (blob) PH[key] = blob; else delete PH[key];
+  try { if (DB) { if (blob) dbStore('readwrite').put(blob, key); else dbStore('readwrite')['delete'](key); } } catch (e) {}
+  fotoDraw(); summary();
+}
+function fotoUrl(key){ if (!PURL[key]) PURL[key] = URL.createObjectURL(PH[key]); return PURL[key]; }
+// Verkleinert auf höchstens 1600 Pixel Kantenlänge
+function fotoShrink(file, done){
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function(){
+    var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    c.toBlob(function(b){ done(b); }, 'image/jpeg', 0.82);
+  };
+  im.onerror = function(){ URL.revokeObjectURL(u); done(null); };
+  im.src = u;
+}
+function fotoDraw(){
+  var box = $('fotos'); box.textContent = '';
+  FOTOS.forEach(function(f){
+    var row = el('div', 'ph'), pic = el('div', 'pic'), d = el('div'), acts = el('div', 'acts'), has = !!PH[f[0]];
+    if (has) { var im = new Image(); im.alt = f[1]; im.src = fotoUrl(f[0]); pic.appendChild(im); } else pic.textContent = '📷';
+    d.appendChild(el('b', null, f[1])); d.appendChild(el('span', 'h', f[2]));
+    acts.appendChild(el('span', 'pill ' + (has ? 'g' : f[3] ? 'r' : ''), has ? '✓ dabei' : f[3] ? 'wichtig' : 'wenn möglich'));
+    var up = el('label', 'up', has ? 'Ersetzen' : 'Foto wählen'), inp = el('input'), msg = el('span', 'small');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = function(){
+      var file = inp.files && inp.files[0]; if (!file) return;
+      msg.textContent = 'Wird vorbereitet …';
+      fotoShrink(file, function(b){ if (b) fotoSet(f[0], b); else msg.textContent = 'Das Bild ließ sich nicht lesen. Bitte ein anderes wählen.'; });
+    };
+    up.appendChild(inp); acts.appendChild(up);
+    if (has) { var del = el('button', null, 'Entfernen'); del.type = 'button'; del.onclick = function(){ fotoSet(f[0], null); }; acts.appendChild(del); }
+    acts.appendChild(msg); d.appendChild(acts); row.appendChild(pic); row.appendChild(d); box.appendChild(row);
+  });
+  var need = FOTOS.filter(function(f){ return f[3]; }), got = need.filter(function(f){ return PH[f[0]]; }).length, n = fotoCount();
+  $('ph-count').textContent = got + ' von ' + need.length + ' wichtigen Fotos sind da.' + (got === need.length ? ' Perfekt!' : '');
+  var rowb = $('ph-row'); rowb.textContent = '';
+  FOTOS.forEach(function(f){ if (PH[f[0]]) { var w = el('div'), im = new Image(); im.alt = f[1]; im.src = fotoUrl(f[0]); w.appendChild(im); rowb.appendChild(w); } });
+  $('ph-info').textContent = n === 0 ? 'Noch keine Fotos. Unter „Angaben“ kannst du welche hochladen, sie werden dann hier angehängt.' : canAttach(fotoFiles()) ? n + (n === 1 ? ' Foto wird' : ' Fotos werden') + ' beim Senden automatisch angehängt.' : n + (n === 1 ? ' Foto ist' : ' Fotos sind') + ' gespeichert. Dieses Gerät kann sie nicht automatisch anhängen; am iPhone klappt es. Hier bitte von Hand anhängen.';
+}
+// Sendet die Anfrage. Mit Fotos über das Teilen-Menü (nur so lassen sich Anhänge mitgeben), sonst als E-Mail-Link oder Kopie.
+function sendRequest(addr, ok){
+  summary();
+  var t = $('sumtext').value, files = fotoFiles(), subj = 'Anfrage Sattelanprobe';
+  if (canAttach(files)) {
+    var copied = false;
+    if (addr) { try { navigator.clipboard.writeText(addr).then(function(){ copied = true; }, function(){}); } catch (e) {} }
+    navigator.share({ files: files, title: subj, text: t }).catch(function(){});
+    ok.textContent = 'Wähl im Menü „Mail“: Text und ' + files.length + (files.length === 1 ? ' Foto' : ' Fotos') + ' sind schon drin.' + (addr ? ' Die Adresse ' + addr + ' ist kopiert, füg sie bei „An“ ein. Betreff: ' + subj + '.' : '');
+    return true;
+  }
+  if (addr) {
+    location.href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(t);
+    ok.textContent = 'Dein Mailprogramm öffnet sich mit der fertigen Anfrage.' + (files.length ? ' Die Fotos bitte von Hand anhängen.' : '');
+    return true;
+  }
+  sendText(t, ok);
+}
 function sendText(t, ok){
   if (navigator.share) { navigator.share({ text: t }).catch(function(){}); return; }
   var done = function(){ ok.textContent = 'Kopiert. Jetzt in WhatsApp oder E-Mail einfügen.'; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ $('sumtext').select(); });
   else { $('sumtext').select(); try { document.execCommand('copy'); done(); } catch (e) {} }
 }
-$('share').onclick = function(){ sendText($('sumtext').value, $('share-ok')); };
+$('share').onclick = function(){ sendRequest(null, $('share-ok')); };
 
 // ====== Preise, Quellen, Adressen ======
 function buildData(){
@@ -761,11 +863,11 @@ function buildData(){
 var ml = MAIL[a.name], ok = el('p', 'small');
       if (ml) {
         l = el('a', 'mail', '✉️ ' + ml[0]); l.href = 'mailto:' + ml[0];
-        l.onclick = function(){ summary(); l.href = 'mailto:' + ml[0] + '?subject=' + encodeURIComponent('Anfrage Sattelanprobe') + '&body=' + encodeURIComponent($('sumtext').value); ok.textContent = 'Dein Mailprogramm öffnet sich mit der fertigen Anfrage.' + (ml[1] ? ' ' + ml[1] : ''); };
+        l.onclick = function(e){ e.preventDefault(); sendRequest(ml[0], ok); if (ml[1]) ok.textContent += ' ' + ml[1]; };
         acts.appendChild(l);
       }
-      var rq = el('button', null, 'Anfrage teilen'); rq.type = 'button';
-      rq.onclick = function(){ summary(); sendText($('sumtext').value, ok); };
+      var rq = el('button', null, 'Anders senden'); rq.type = 'button';
+      rq.onclick = function(){ sendRequest(null, ok); };
       acts.appendChild(rq); c.appendChild(acts);
       if (ml && ml[1]) ok.textContent = ml[1];
       c.appendChild(ok); box.appendChild(c);
@@ -788,10 +890,11 @@ function show(t, keep){
 
 // ====== Start ======
 if (BETRAG > 0 && S.budget.gutschein == null) S.budget.gutschein = BETRAG;
-checklist($('plan'), PLAN); checklist($('cl-gebraucht'), CL.gebraucht); checklist($('cl-termin'), CL.termin); checklist($('cl-fotos'), CL.fotos);
+checklist($('plan'), PLAN); checklist($('cl-gebraucht'), CL.gebraucht); checklist($('cl-termin'), CL.termin);
 buildQuiz();
 form('f-pferd', 'pferd', summary); form('f-reiter', 'reiter', summary); form('f-alt', 'alt', summary); form('f-budget', 'budget', budget);
-budget(); buildData(); progress(); summary();
+budget(); buildData(); progress(); fotoDraw(); summary();
+dbOpen(function(){ fotoDraw(); summary(); });
 show((location.hash || '#weg').slice(1), true);
 })();
 </script>
