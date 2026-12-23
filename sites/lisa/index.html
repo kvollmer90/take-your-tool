@@ -54,14 +54,18 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
 .btn.alt{background:linear-gradient(180deg,#fff,#EEF3F7);color:var(--ink);box-shadow:0 5px 0 #C9D4DD;font-size:.95rem;padding:10px 20px;min-height:44px}
 .hint{color:var(--muted);font-size:.9rem}
-#film{margin:0 auto 14px;max-width:300px}
-.film-box{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0B1B3A;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#film{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 30%,#1B3A75,#071229 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));text-align:center;color:#fff}
+#film[hidden]{display:none}
+#film-title{color:#FFE9A8;margin:0 0 10px;font-size:1.25rem}
+#film-close{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.2rem}
+#film-end .btn{margin:6px 5px 0}
+.film-box{position:relative;height:min(66vh,66dvh,620px);max-width:100%;flex:none;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0B1B3A;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .film-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .film-box video.on{opacity:1}
 #film-play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#E0483E;font-size:34px;padding-left:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-#film-again,#scratch-skip{color:var(--muted);margin:0 auto}
+#scratch-skip{color:var(--muted);margin:0 auto}
 #film-snd{position:absolute;right:10px;top:10px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font:inherit;font-weight:600;font-size:.85rem;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#film-cap{min-height:3.2em;margin:10px 4px 0;font-weight:600;transition:opacity .3s}
+#film-cap{min-height:3.2em;max-width:340px;margin:12px 4px 0;font-weight:600;font-size:1.05rem;transition:opacity .3s}
 .link{display:block;margin:14px auto 0;border:0;background:none;color:rgba(255,255,255,.75);text-decoration:underline;font-size:.9rem;padding:10px}
 
 /* Karte */
@@ -116,6 +120,9 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .memo button.open,.memo button.hit{background:#fff;color:inherit;box-shadow:0 4px 0 #C9D4DD;animation:turn .25s ease-out}
 .memo button.open::before,.memo button.hit::before{content:none}
 .memo button.hit{background:#DFF3E7;box-shadow:0 4px 0 #B9DEC8}
+.memo button.open[data-f="🐴"],.memo button.hit[data-f="🐴"]{color:transparent;background-image:url(fig/contina-kopf.png);background-size:auto 80%;background-repeat:no-repeat;background-position:center}
+.memo button.open[data-f="🐶"],.memo button.hit[data-f="🐶"]{color:transparent;background-image:url(fig/marty-kopf.png);background-size:auto 80%;background-repeat:no-repeat;background-position:center}
+img.fg{height:1.15em;width:auto;vertical-align:-.2em}
 .memo button.shuf{animation:wig .5s ease-in-out}
 @keyframes turn{from{transform:scaleX(.1)}}
 @keyframes wig{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
@@ -210,16 +217,6 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
       <h2>Geschafft!</h2>
       <p>Contina und Marty geben dein Geschenk frei, Konstantin überreicht es dir. Rubbel das goldene Feld mit dem Finger frei.</p>
     </div>
-    <div id="film" hidden>
-      <div class="film-box">
-        <video id="fv0" muted playsinline preload="none"></video>
-        <video id="fv1" muted playsinline preload="none"></video>
-        <button id="film-play" type="button" aria-label="Film abspielen">▶</button>
-        <button id="film-snd" type="button" hidden>🔇 Ton an</button>
-      </div>
-      <p id="film-cap">&nbsp;</p>
-      <button class="link" id="film-again" type="button" hidden>Film nochmal ansehen</button>
-    </div>
     <div class="voucher" id="voucher" hidden>
       <canvas id="scratch" hidden aria-label="Rubbelfeld: mit dem Finger freirubbeln"></canvas>
       <div class="lab">Gutschein</div>
@@ -229,6 +226,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
     </div>
     <button class="link" id="scratch-skip" type="button" hidden>Klappt das Rubbeln nicht? Hier tippen</button>
     <div id="f-next" hidden>
+      <button class="btn" id="f-film" type="button">🎬 Deinen Weihnachtsfilm ansehen</button>
       <p>Damit du den perfekten Sattel für Contina und dich findest, hat Konstantin dir etwas vorbereitet:</p>
       <a class="btn" id="f-sattel" href="sattel/">Zu deinem Sattel-Planer 🐴</a>
       <p class="hint">Wenn du deinen Sattel gefunden hast:</p>
@@ -239,6 +237,22 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 
   <button class="link" id="again" type="button" hidden>Alles von vorn beginnen</button>
 </main>
+<!-- Kino: der kleine Film auf einer eigenen Seite über allem -->
+<div id="film" hidden>
+  <button id="film-close" type="button" aria-label="Film schließen">✕</button>
+  <h2 id="film-title">Dein Weihnachtsfilm</h2>
+  <div class="film-box">
+    <video id="fv0" playsinline preload="none"></video>
+    <video id="fv1" playsinline preload="none"></video>
+    <button id="film-play" type="button" aria-label="Film abspielen">▶</button>
+    <button id="film-snd" type="button" hidden>🔇 Ton an</button>
+  </div>
+  <p id="film-cap">&nbsp;</p>
+  <div id="film-end" hidden>
+    <button class="btn alt" id="film-again" type="button">Nochmal ansehen</button>
+    <button class="btn" id="film-back" type="button">Zum Gutschein</button>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -486,9 +500,19 @@ function fit(){
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+// Contina und Marty als gezeichnete Figuren (aus dem Film). d = Blickrichtung im Bild: -1 links, 1 rechts, 0 von vorn.
+var FIG = { '🐎': { f: 'contina', d: -1, k: 1.18 }, '🐕': { f: 'marty', d: 1, k: 1.12 }, '🐴': { f: 'contina-kopf', d: 0, k: 1.2 }, '🐶': { f: 'marty-kopf', d: 0, k: 1.2 } };
+Object.keys(FIG).forEach(function(k){ var im = new Image(); im.src = 'fig/' + FIG[k].f + '.png'; FIG[k].im = im; });
 function em(c, ch, x, y, size, flip, rot){
   c.save(); c.translate(x, y);
   if (rot) c.rotate(rot);
+  var fg = FIG[ch];
+  if (fg && fg.im.complete && fg.im.naturalWidth) {
+    // Die Emojis schauen nach links, "flip" heißt: nach rechts schauen
+    if (fg.d !== 0 && (fg.d > 0) !== !!flip) c.scale(-1, 1);
+    var h = size * fg.k, w = h * fg.im.naturalWidth / fg.im.naturalHeight;
+    c.globalAlpha = 1; c.drawImage(fg.im, -w / 2, size * 0.14 - h, w, h); c.restore(); return;
+  }
   if (flip) c.scale(-1, 1);
   c.font = size + 'px ' + EMO; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   c.globalAlpha = 1; c.fillStyle = '#000';
@@ -569,8 +593,14 @@ E.burst = function(x, y, col, n, sp){
 };
 E.say = function(text, x, y, col){ E.floats.push({ x: x, y: y, text: text, life: 1, c: col || '#E0483E' }); };
 E.hud = function(p, info){ $('hud-bar').style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; $('hud-info').textContent = info || ''; };
+function figText(node, ch){
+  var fg = FIG[ch];
+  if (!fg) { node.textContent = ch; return; }
+  var im = new Image(); im.className = 'fg'; im.alt = ch; im.src = 'fig/' + fg.f + '.png'; node.textContent = ''; node.appendChild(im);
+}
+[].forEach.call(document.querySelectorAll('.big span'), function(n){ if (FIG[n.textContent]) figText(n, n.textContent); });
 function overlay(o){
-  $('ov-emoji').textContent = o.em; $('ov-title').textContent = o.title; $('ov-text').textContent = o.text;
+  figText($('ov-emoji'), o.em); $('ov-title').textContent = o.title; $('ov-text').textContent = o.text;
   $('ov-btn').textContent = o.btn; $('ov-btn').onclick = function(){ sfx.click(); o.fn(); };
   $('ov-btn2').hidden = !o.btn2;
   if (o.btn2) { $('ov-btn2').textContent = o.btn2; $('ov-btn2').onclick = function(){ sfx.click(); o.fn2(); }; }
@@ -838,7 +868,7 @@ var memo = {
     this.n = n; this.open = []; this.hits = 0; this.miss = 0; this.lock = false;
     box.innerHTML = '<div class="status" id="m-status">&nbsp;</div><div class="memo" id="memo"></div>';
     cards.forEach(function(ch){
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'Karte');
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('data-f', ch); b.setAttribute('aria-label', 'Karte');
       b.onclick = function(){ self.flip(b); }; $('memo').appendChild(b);
     });
     E.hud(0, '0/' + n);
@@ -867,6 +897,7 @@ var memo = {
     if (cl.length < 4) return;
     var a = cl[Math.floor(rnd() * cl.length)], b; do { b = cl[Math.floor(rnd() * cl.length)]; } while (b === a || b.textContent === a.textContent);
     var x = a.textContent; a.textContent = b.textContent; b.textContent = x;
+    a.setAttribute('data-f', a.textContent); b.setAttribute('data-f', b.textContent);
     a.classList.add('shuf'); b.classList.add('shuf'); sfx.hoho();
     $('m-status').textContent = 'Konstantin hat zwei Karten vertauscht!';
     this.tm2 = setTimeout(function(){ a.classList.remove('shuf'); b.classList.remove('shuf'); if ($('m-status')) $('m-status').innerHTML = '&nbsp;'; }, 1600);
@@ -1191,7 +1222,7 @@ function buildMap(){
     var b = document.createElement('button'); b.type = 'button';
     var state = S.done[i] ? 'done' : (i === firstOpen ? 'open' : 'lock');
     b.className = 'st ' + state; b.style.left = SPOTS[i][0] + '%'; b.style.top = SPOTS[i][1] + 'px';
-    b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = g.icon; b.lastChild.textContent = g.name;
+    b.innerHTML = '<b></b><small></small>'; figText(b.firstChild, g.icon); b.lastChild.textContent = g.name;
     b.onclick = function(){ if (state === 'lock') { sfx.bad(); return; } sfx.click(); openGame(i); };
     map.appendChild(b);
   });
@@ -1207,7 +1238,7 @@ function buildMap(){
 }
 function showScreen(name){
   stopLoop(); if (cur && cur.stop) cur.stop();
-  if (name !== 'final') { FV.run = false; $('fv0').pause(); $('fv1').pause(); }
+  if (name !== 'final') { FV.run = false; $('fv0').pause(); $('fv1').pause(); $('film').hidden = true; }
   ['start', 'map', 'game', 'final'].forEach(function(s){ $('s-' + s).hidden = s !== name; });
   $('again').hidden = name !== 'map';
   window.scrollTo(0, 0);
@@ -1349,12 +1380,23 @@ function filmScene(i){
   filmCap(FILM[i]);
   if (i + 1 < FILM.length) { o.src = filmSrc(i + 1); o.preload = 'auto'; o.load(); }
 }
-function filmPlay(){ FV.snd = true; $('film-play').hidden = true; $('film-again').hidden = true; FV.cur = 0; filmScene(0); }
-function filmShow(auto){
-  $('film').hidden = false;
+// Start nur auf Knopfdruck. Der Tipp schaltet den Ton für beide Abspieler frei (das iPhone verlangt das je Abspieler).
+function filmPlay(){
+  FV.snd = true; $('film-play').hidden = true; $('film-end').hidden = true; FV.cur = 0; filmScene(0);
+  var o = $('fv1');
+  try { o.muted = true; var p = o.play(); if (p && p.then) p.then(function(){ if (FV.cur !== 1) { o.pause(); try { o.currentTime = 0; } catch (e) {} } filmSound(); }, function(){}); } catch (e) {}
+}
+function filmOpen(){
   var v = $('fv0');
-  if (auto) { filmPlay(); try { $('film').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
-  else { v.preload = 'metadata'; v.src = filmSrc(0) + '#t=0.1'; v.classList.add('on'); $('fv1').classList.remove('on'); $('film-play').hidden = false; $('film-cap').textContent = 'Ein kleiner Film für dich.'; }
+  $('film').hidden = false; FV.run = false; FV.i = -1;
+  v.pause(); $('fv1').pause();
+  v.preload = 'metadata'; v.src = filmSrc(0) + '#t=0.1'; v.classList.add('on'); $('fv1').classList.remove('on');
+  $('film-play').hidden = false; $('film-end').hidden = true; $('film-snd').hidden = true;
+  $('film-cap').textContent = 'Tipp auf den Knopf, dann geht es los. Am besten mit Ton.';
+}
+function filmClose(){
+  FV.run = false; $('fv0').pause(); $('fv1').pause(); $('film').hidden = true;
+  if (!$('s-final').hidden) music('stille');
 }
 (function(){
   [0, 1].forEach(function(n){
@@ -1362,11 +1404,12 @@ function filmShow(auto){
     v.addEventListener('ended', function(){
       if (n !== FV.cur) return;
       if (FV.i + 1 < FILM.length) { FV.cur = 1 - FV.cur; filmScene(FV.i + 1); }
-      else { $('film-again').hidden = false; FV.run = false; filmSound(); }
+      else { $('film-end').hidden = false; FV.run = false; filmSound(); }
     });
-    v.addEventListener('error', function(){ if (n === FV.cur && FV.i <= 0) $('film').hidden = true; });
+    v.addEventListener('error', function(){ if (n === FV.cur && FV.i <= 0 && !$('film').hidden) $('film-cap').textContent = 'Der Film lässt sich gerade nicht laden. Bitte später noch einmal versuchen.'; });
   });
   $('film-play').onclick = filmPlay; $('film-again').onclick = filmPlay;
+  $('film-close').onclick = filmClose; $('film-back').onclick = filmClose; $('f-film').onclick = filmOpen;
   $('film-snd').onclick = function(){ FV.snd = !FV.snd; filmSound(); };
 })();
 function reveal(again){
@@ -1375,7 +1418,6 @@ function reveal(again){
   fillVoucher();
   if (!again) sfx.fanfare();
   FV.run = false; music('stille'); confetti();
-  filmShow(!again);
 }
 function confetti(){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
