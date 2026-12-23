@@ -144,7 +144,8 @@ img.fg{height:1.15em;width:auto;vertical-align:-.2em}
 
 /* Finale */
 .word{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(2px,1vw,6px);margin:14px 0}
-.word .tile{flex:1 1 0;min-width:0;max-width:36px;width:auto;height:auto;aspect-ratio:6/7;font-size:clamp(.85rem,4.6vw,1.25rem)}
+#tray,#pool{flex-wrap:nowrap;gap:clamp(2px,1vw,6px)}
+.word .tile,#tray .tile,#pool .tile{flex:1 1 0;min-width:0;max-width:36px;width:auto;height:auto;aspect-ratio:6/7;font-size:clamp(.85rem,4.6vw,1.25rem)}
 .shake{animation:shk .4s}
 @keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .gift{font-family:var(--emoji);font-size:7rem;line-height:1;border:0;background:none;padding:10px;animation:wob 1.4s ease-in-out infinite}
