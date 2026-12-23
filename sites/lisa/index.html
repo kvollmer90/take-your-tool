@@ -99,6 +99,14 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#6FD39E);border-radius:99px;transition:width .2s}
 .stage{position:relative;border-radius:0 0 22px 22px;overflow:hidden;background:#CDEBFB;box-shadow:0 18px 40px rgba(0,0,0,.4);
   height:min(62vh,540px);height:min(62dvh,540px);min-height:360px}
+body.play{overflow:hidden}
+body.play header h1{visibility:hidden}
+body.play #s-game{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;max-width:640px;margin:0 auto;
+  padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+  background:linear-gradient(180deg,#0B1B3A,#12295A)}
+body.play .stage{flex:1 1 auto;height:auto;min-height:0;max-height:none}
+body.play #tomap{margin:2px auto 0 6px;padding:10px 8px;flex:none}
+body.play #snd{position:fixed;z-index:21;right:calc(10px + env(safe-area-inset-right));bottom:calc(5px + env(safe-area-inset-bottom));width:38px;height:38px;font-size:1rem}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #board{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12px;
   background:linear-gradient(180deg,#27407A,#5B6FA8 60%,#DCEBF5)}
@@ -135,7 +143,8 @@ img.fg{height:1.15em;width:auto;vertical-align:-.2em}
 .bells button:nth-child(3){background:#FFC53D}.bells button:nth-child(4){background:#3D8BE0}
 
 /* Finale */
-.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.word{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(2px,1vw,6px);margin:14px 0}
+.word .tile{flex:1 1 0;min-width:0;max-width:36px;width:auto;height:auto;aspect-ratio:6/7;font-size:clamp(.85rem,4.6vw,1.25rem)}
 .shake{animation:shk .4s}
 @keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .gift{font-family:var(--emoji);font-size:7rem;line-height:1;border:0;background:none;padding:10px;animation:wob 1.4s ease-in-out infinite}
@@ -1240,6 +1249,7 @@ function showScreen(name){
   stopLoop(); if (cur && cur.stop) cur.stop();
   if (name !== 'final') { FV.first = false; FV.run = false; FV.tok++; FA.want = false; filmAudioStop(0); $('fv0').pause(); $('fv1').pause(); $('film').hidden = true; }
   ['start', 'map', 'game', 'final'].forEach(function(s){ $('s-' + s).hidden = s !== name; });
+  document.body.classList.toggle('play', name === 'game');
   $('again').hidden = name !== 'map';
   window.scrollTo(0, 0);
 }
