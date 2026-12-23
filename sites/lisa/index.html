@@ -231,7 +231,7 @@ var rnd = Math.random;
 var LOESUNG = 'BESCHERUNG';
 // Der Gutschein-Text. Liegt neben der Seite eine Datei gutschein.json
 // ({"titel":"…","text":"…","von":"…"}), wird sie stattdessen genommen.
-var GUTSCHEIN = { titel: 'Ein neuer Sattel für Contina', text: 'Hier steht bald, was du bekommst.', von: 'Dein Koni' };
+var GUTSCHEIN = { titel: 'Ein neuer Sattel für Contina', text: 'Ein Gutschein über 750 € für deinen neuen Sattel. Such ihn dir ganz in Ruhe aus.', von: 'Dein Koni' };
 // =================================
 fetch('gutschein.json', { cache: 'no-store' })
   .then(function(r){ return r.ok ? r.json() : null; })
@@ -334,22 +334,62 @@ var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function hz(n){ var o = parseInt(n.slice(-1), 10), k = NOTE[n[0]] + (n[1] === 'b' ? -1 : n[1] === '#' ? 1 : 0); return 440 * Math.pow(2, (k - 9) / 12 + (o - 4)); }
 function mel(s){ return s.trim().split(/\s+/).map(function(x){ var p = x.split(':'); return [p[0], parseFloat(p[1] || '1')]; }); }
 var JB1 = 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 ';
+var JOY = 'C5:2 B4:1.5 A4:.5 G4:3 F4 E4:2 D4:2 C4:3 G4 A4:3 A4 B4:3 B4 C5:3 C5 C5 B4 A4 G4 G4:1.5 F4:.5 E4 C5 C5 B4 A4 G4 G4:1.5 F4:.5 E4 E4 E4 E4 E4 E4:.5 F4:.5 G4:3 F4:.5 E4:.5 D4 D4 D4 D4:.5 E4:.5 F4:3 E4:.5 D4:.5 C4 C5:2 A4 G4:1.5 F4:.5 E4 F4 E4:2 D4:2 C4:4';
+var DECKA = 'G4:1.5 F4:.5 E4 D4 C4 D4 E4 C4 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4 B3 C4:2 ';
+// gr: 0 = ruhig (nur Fläche), 1 = leichter Rhythmus, 2 = Schlagzeug, Bass und Akkord-Tupfer. next: Lied, das danach kommt.
 var TUNES = {
-  jingle: { bpm: 176, cb: 4, jing: 1,
+  jingle: { bpm: 178, cb: 4, jing: 1, gr: 2, next: 'deck',
     mel: mel(JB1 + 'E4 D4 D4 E4 D4:2 G4:2 ' + JB1 + 'G4 G4 F4 D4 C4:4'),
     ch: 'C C C C F C D G C C C C F C G C'.split(' ') },
-  santa: { bpm: 126, cb: 2, jing: 1,
+  deck: { bpm: 164, cb: 4, jing: 1, gr: 2, next: 'jingle',
+    mel: mel(DECKA + DECKA + 'D4:1.5 E4:.5 F4 D4 E4:1.5 F4:.5 G4 D4 E4:.5 F#4:.5 G4 A4:.5 B4:.5 C5 B4 A4 G4:2 G4:1.5 F4:.5 E4 D4 C4 D4 E4 C4 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4 D4 C4:2'),
+    ch: 'C C G C C C G C G C G G C C F C'.split(' ') },
+  santa: { bpm: 138, cb: 2, jing: 1, gr: 2, next: 'wish',
     mel: mel('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),
     ch: 'C C F C F C G C C F C G C F C G C C F C F C G C'.split(' ') },
-  froh: { bpm: 92, cb: 2,
+  wish: { bpm: 168, cb: 3, jing: 1, gr: 2, next: 'santa',
+    mel: mel('r:2 G3 C4 C4:.5 D4:.5 C4:.5 B3:.5 A3 A3 A3 D4 D4:.5 E4:.5 D4:.5 C4:.5 B3 G3 G3 E4 E4:.5 F4:.5 E4:.5 D4:.5 C4 A3 G3:.5 G3:.5 A3 D4 B3 C4:3'),
+    ch: 'C C F D G E Am G C'.split(' ') },
+  froh: { bpm: 100, cb: 2, gr: 1, next: 'joy',
     mel: mel('G4:2 A4:2 G4:1.5 F4:.5 E4 F4 G4:2 A4:2 G4:1.5 F4:.5 E4 F4 G4:2 G4:2 A4:2 B4 C5 B4:2 A4:2 G4:4 D4:1.5 E4:.5 D4 E4 F4:1.5 G4:.5 F4:2 E4:1.5 F4:.5 E4 F4 G4:1.5 A4:.5 G4:2 C5 B4 A4 G4 C5 A4 G4 F4 E4:2 D4:2 C4:4'),
     ch: 'C F C C C F C C C C D G G D G G G G G G C C C C C C F F C G C C'.split(' ') },
+  joy: { bpm: 112, cb: 2, gr: 1, next: 'froh',
+    mel: mel(JOY),
+    ch: 'C G C C C G C C F F G G C C C C C C C C C C C C C C G G G G C F C C C G C C'.split(' ') },
   stille: { bpm: 96, cb: 3,
     mel: mel('G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3 r:3'),
     ch: 'C C C C G G C C F F C C F F C C G G C C C G C C'.split(' ') }
 };
-var ROOT = { C: 65.41, D: 73.42, F: 87.31, G: 98.0 };
-var M = { name: null, ev: null, len: 0, i: 0, t0: 0, timer: 0, gain: null, T: null };
+var M = { name: null, ev: null, len: 0, i: 0, t0: 0, timer: 0, gain: null, T: null, pass: 0 };
+// Baut die Noten für einen Durchlauf. Jeder zweite Durchlauf klingt einen Ton höher und voller, danach wechselt das Lied.
+function buildTune(){
+  var T = M.T, pass = M.pass, ev = [], b = 0, up = pass % 2, tr = Math.pow(2, (up ? 2 : 0) / 12), gr = T.gr || 0, c, i, q;
+  T.mel.forEach(function(n){ if (n[0] !== 'r') ev.push({ b: b, k: 0, f: hz(n[0]) * 2 * tr, d: n[1], v: up }); b += n[1]; });
+  for (c = 0; c * T.cb < b; c++) {
+    var nm = T.ch[c % T.ch.length], root = 65.41 * Math.pow(2, NOTE[nm[0]] / 12) * tr, mi = nm[1] === 'm', b0 = c * T.cb;
+    if (root > 112) root /= 2;
+    if (!gr) { ev.push({ b: b0, k: 1, r: root, m: mi, d: T.cb }); continue; }
+    if (gr === 1) ev.push({ b: b0, k: 1, r: root, m: mi, d: T.cb, soft: 1 });
+    for (i = 0; i < T.cb; i++) {
+      if (T.cb === 3) { if (i === 0) ev.push({ b: b0, k: 3, f: root }); else ev.push({ b: b0 + i, k: 4, r: root, m: mi }); }
+      else { ev.push({ b: b0 + i, k: 3, f: root * (i % 2 ? 1.5 : 1) }); if (gr === 2) ev.push({ b: b0 + i + 0.5, k: 4, r: root, m: mi }); }
+    }
+  }
+  for (q = 0; q < b; q++) {
+    var bar3 = T.cb === 3, on = bar3 ? q % 3 === 0 : q % 2 === 0;
+    if (T.jing) ev.push({ b: q, k: 2, acc: on });
+    if (gr === 2) {
+      if (q >= b - 1 && !bar3) { for (i = 0; i < 4; i++) ev.push({ b: q + i * 0.25, k: 6, v: 0.6 + i * 0.15 }); }
+      else ev.push({ b: q, k: on ? 5 : 6, v: bar3 ? 0.55 : 1 });
+      ev.push({ b: q, k: 7, v: 0.05 }); ev.push({ b: q + 0.5, k: 7, v: 0.09 });
+    } else if (gr === 1) {
+      if (q % 4 === 0) ev.push({ b: q, k: 5, v: 0.5 });
+      ev.push({ b: q + 0.5, k: 7, v: 0.04 });
+    }
+  }
+  ev.sort(function(x, y){ return x.b - y.b; });
+  M.ev = ev; M.len = b; M.i = 0;
+}
 function music(name){
   if (M.name === name && (M.gain || !name)) return;
   M.name = name;
@@ -357,37 +397,48 @@ function music(name){
   if (M.gain && A.ctx) { var og = M.gain; og.gain.setTargetAtTime(0, A.ctx.currentTime, 0.05); setTimeout(function(){ try { og.disconnect(); } catch(e){} }, 600); }
   M.gain = null;
   if (!name || !A.ctx) return;
-  var T = TUNES[name], ev = [], b = 0;
-  T.mel.forEach(function(n){ if (n[0] !== 'r') ev.push({ b: b, k: 0, f: hz(n[0]) * 2, d: n[1] }); b += n[1]; });
-  for (var c = 0; c * T.cb < b; c++) ev.push({ b: c * T.cb, k: 1, r: ROOT[T.ch[c % T.ch.length]], d: T.cb });
-  if (T.jing) for (var q = 0; q < b; q++) ev.push({ b: q, k: 2, acc: q % 2 === 0 });
-  ev.sort(function(x, y){ return x.b - y.b; });
-  M.T = T; M.ev = ev; M.len = b; M.i = 0; M.t0 = A.ctx.currentTime + 0.15;
+  M.T = TUNES[name]; M.pass = 0; buildTune(); M.t0 = A.ctx.currentTime + 0.15;
   M.gain = A.ctx.createGain(); M.gain.gain.value = 0.5; M.gain.connect(A.master);
   M.timer = setInterval(sched, 50);
   sched();
 }
 function sched(){
   var c = A.ctx; if (!c || !M.gain || c.state !== 'running') return;
-  var spb = 60 / M.T.bpm, g = M.gain, guard = 0;
-  while (guard++ < 200) {
+  var spb = 60 / M.T.bpm, g = M.gain, guard = 0, d;
+  while (guard++ < 300) {
     var e = M.ev[M.i], tt = M.t0 + e.b * spb;
     if (tt < c.currentTime - 0.3) { M.t0 = c.currentTime + 0.05 - e.b * spb; tt = c.currentTime + 0.05; }
     if (tt > c.currentTime + 0.3) break;
     if (e.k === 0) {
       tone(e.f, tt, Math.max(0.12, e.d * spb * 0.95), { type: 'triangle', vol: 0.16, dest: g });
       tone(e.f * 2, tt, Math.min(0.5, e.d * spb * 0.6), { vol: 0.05, dest: g });
+      if (e.v) tone(e.f / 2, tt, Math.max(0.1, e.d * spb * 0.5), { type: 'square', vol: 0.03, dest: g });
     } else if (e.k === 1) {
-      var d = e.d * spb * 0.96;
-      tone(e.r, tt, d, { type: 'triangle', vol: 0.2, att: 0.03, dest: g });
-      tone(e.r * 2, tt, d, { vol: 0.07, att: 0.05, dest: g });
-      tone(e.r * 2.52, tt, d, { vol: 0.05, att: 0.05, dest: g });
-      tone(e.r * 3, tt, d, { vol: 0.05, att: 0.05, dest: g });
+      d = e.d * spb * 0.96; var pv = e.soft ? 0.5 : 1;
+      if (!e.soft) tone(e.r, tt, d, { type: 'triangle', vol: 0.2, att: 0.03, dest: g });
+      tone(e.r * 2, tt, d, { vol: 0.07 * pv, att: 0.05, dest: g });
+      tone(e.r * (e.m ? 2.378 : 2.52), tt, d, { vol: 0.05 * pv, att: 0.05, dest: g });
+      tone(e.r * 3, tt, d, { vol: 0.05 * pv, att: 0.05, dest: g });
+    } else if (e.k === 2) {
+      noise(tt, e.acc ? 0.07 : 0.04, { f: 6500, vol: e.acc ? 0.06 : 0.03, dest: g });
+    } else if (e.k === 3) {
+      tone(e.f, tt, spb * 0.55, { type: 'triangle', vol: 0.26, dest: g });
+      tone(e.f * 2, tt, spb * 0.3, { type: 'square', vol: 0.025, dest: g });
+    } else if (e.k === 4) {
+      [4, e.m ? 4.757 : 5.04, 6].forEach(function(x){ tone(e.r * x, tt, 0.11, { type: 'triangle', vol: 0.045, dest: g }); });
+    } else if (e.k === 5) {
+      tone(130, tt, 0.13, { to: 45, vol: 0.42 * e.v, att: 0.004, dest: g });
+    } else if (e.k === 6) {
+      noise(tt, 0.1, { ft: 'bandpass', f: 1900, vol: 0.2 * e.v, dest: g }); tone(210, tt, 0.06, { to: 140, vol: 0.07 * e.v, dest: g });
     } else {
-      noise(tt, e.acc ? 0.07 : 0.04, { f: 6500, vol: e.acc ? 0.07 : 0.035, dest: g });
+      noise(tt, 0.03, { f: 7500, vol: e.v, dest: g });
     }
     M.i++;
-    if (M.i >= M.ev.length) { M.i = 0; M.t0 += M.len * spb; }
+    if (M.i >= M.ev.length) {
+      M.t0 += M.len * spb; M.pass++;
+      if (M.pass % 2 === 0 && M.T.next) M.T = TUNES[M.T.next];
+      buildTune(); spb = 60 / M.T.bpm;
+    }
   }
 }
 function setMute(m){
@@ -730,7 +781,7 @@ var catcher = {
   draw: function(dt){
     var gy = this.gy, i, kx = this.kx();
     landscape(['dusk', 'night', 'night'][E.round], 0, gy);
-    em(ctx, '🛷', kx + 6, 80, 40); em(ctx, '🎅', kx, 66, 42);
+    em(ctx, '🛷', kx + 8, 86, 46); koniHead(kx, 74, Math.sin(E.t * 3) * 0.08, 23);
     for (i = 0; i < this.items.length; i++) {
       var it = this.items[i];
       if (it.ty === 's') {
@@ -802,16 +853,17 @@ var memo = {
 // ====== Station 4: Schneeballschlacht ======
 var KONI = new Image(); KONI.src = 'koni.png';
 // Konis Foto als runder Kopf mit Weihnachtsmütze; (x, y) ist die Unterkante wie bei em()
-function koniHead(x, y, rot){
-  if (!KONI.complete || !KONI.naturalWidth) { em(ctx, '🎅', x, y, 58, false, rot); return; }
-  var R = 31, cy = y - R - 2, iw = KONI.naturalWidth, ih = KONI.naturalHeight, sq = Math.min(iw, ih) * 0.78;
+function koniHead(x, y, rot, size){
+  var R = size || 31, k = R / 31;
+  if (!KONI.complete || !KONI.naturalWidth) { em(ctx, '🎅', x, y, R * 1.9, false, rot); return; }
+  var cy = y - R - 2, iw = KONI.naturalWidth, ih = KONI.naturalHeight, sq = Math.min(iw, ih) * 0.78;
   ctx.save(); ctx.translate(x, cy); ctx.rotate(rot || 0);
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, R + 3 * k, 0, 6.3); ctx.fill();
   ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.clip();
   ctx.drawImage(KONI, (iw - sq) * 0.42, ih * 0.06, sq, sq, -R, -R, R * 2, R * 2); ctx.restore();
-  ctx.fillStyle = '#D6362E'; ctx.beginPath(); ctx.moveTo(-R + 2, -R * 0.55); ctx.quadraticCurveTo(-4, -R * 2.1, R + 12, -R * 1.05); ctx.quadraticCurveTo(R * 0.5, -R * 1.25, R - 4, -R * 0.5); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-R + 1, -R * 0.5); ctx.quadraticCurveTo(0, -R * 1.02, R - 2, -R * 0.45); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(R + 12, -R * 1.02, 7, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#D6362E'; ctx.beginPath(); ctx.moveTo(-R + 2 * k, -R * 0.55); ctx.quadraticCurveTo(-4 * k, -R * 2.1, R + 12 * k, -R * 1.05); ctx.quadraticCurveTo(R * 0.5, -R * 1.25, R - 4 * k, -R * 0.5); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 9 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-R + k, -R * 0.5); ctx.quadraticCurveTo(0, -R * 1.02, R - 2 * k, -R * 0.45); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(R + 12 * k, -R * 1.02, 7 * k, 0, 6.3); ctx.fill();
   ctx.restore();
 }
 var whack = {
@@ -890,8 +942,8 @@ var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 var maze = {
   icon: '🐾', name: 'Irrgarten', tune: 'santa', rounds: 2,
   intro: [
-    'Marty hat sich im verschneiten Irrgarten verlaufen. Wisch in die Richtung, in die er laufen soll; er rennt bis zur nächsten Abzweigung. Sammle alle Knochen und bring ihn dann zu Contina. Aber Achtung: Ein Schneemann dreht seine Runden. Erwischt er Marty, geht es zurück zum Start. Die Knochen behältst du.',
-    'Der große Irrgarten: 4 Knochen und zwei Schneemänner. Schau genau, wohin sie laufen, bevor du losrennst.'
+    'Marty hat sich im verschneiten Irrgarten verlaufen. Tipp auf eine Stelle im Irrgarten, und Marty läuft von selbst dorthin. Du kannst jederzeit ein neues Ziel antippen oder den Finger ziehen. Sammle alle Knochen und bring ihn dann zu Contina. Aber Achtung: Ein Schneemann dreht seine Runden. Erwischt er Marty, geht es zurück zum Start. Die Knochen behältst du.',
+    'Der große Irrgarten: 4 Knochen und zwei Schneemänner. Schau genau, wohin sie laufen, bevor du Marty losschickst.'
   ],
   outro: 'Marty hat Contina gefunden, die zwei stecken die Nasen zusammen.',
   init: function(r0){
@@ -910,7 +962,7 @@ var maze = {
       var ex = 1 + Math.floor(rnd() * (c - 2)), ey = 1 + Math.floor(rnd() * (rr - 2)), ed = Math.floor(rnd() * 4);
       w[ey * c + ex] &= ~(1 << ed); w[(ey + DY[ed]) * c + ex + DX[ed]] &= ~(1 << ((ed + 2) % 4));
     }
-    this.px = 0; this.py = 0; this.fx = 0; this.fy = 0; this.dir = -1; this.want = -1; this.mv = 0; this.face = 1; this.got = 0; this.sx = null;
+    this.px = 0; this.py = 0; this.fx = 0; this.fy = 0; this.dir = -1; this.path = []; this.tgt = null; this.mv = 0; this.face = 1; this.got = 0; this.held = false;
     this.bones = [];
     while (this.bones.length < this.nb) {
       var bx = Math.floor(rnd() * c), by = Math.floor(rnd() * rr);
@@ -925,39 +977,55 @@ var maze = {
   },
   resize: function(){ this.cs = Math.floor(Math.min((W - 20) / this.c, (H - 20) / this.r)); this.ox = (W - this.cs * this.c) / 2; this.oy = (H - this.cs * this.r) / 2; },
   free: function(x, y, d){ return !(this.w[y * this.c + x] & (1 << d)); },
-  down: function(x, y){ this.sx = x; this.sy = y; },
-  up: function(x, y){
-    if (x < 0 || this.sx == null) { this.sx = null; return; }
-    var dx = x - this.sx, dy = y - this.sy;
-    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) { dx = x - (this.ox + (this.fx + 0.5) * this.cs); dy = y - (this.oy + (this.fy + 0.5) * this.cs); }
-    this.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-    this.sx = null;
+  // Kürzester Weg von Martys (nächstem) Feld zum Zielfeld
+  route: function(tx, ty){
+    var c = this.c, sx = this.mv ? this.px + DX[this.dir] : this.px, sy = this.mv ? this.py + DY[this.dir] : this.py;
+    var start = sy * c + sx, goal = ty * c + tx, prev = {}, q = [start], h, d, n;
+    prev[start] = -1;
+    for (h = 0; h < q.length && prev[goal] === undefined; h++) {
+      var cl = q[h], x = cl % c, y = (cl - x) / c;
+      for (d = 0; d < 4; d++) if (this.free(x, y, d)) { n = (y + DY[d]) * c + x + DX[d]; if (prev[n] === undefined) { prev[n] = cl; q.push(n); } }
+    }
+    var path = [];
+    if (prev[goal] !== undefined) for (n = goal; n !== start; n = prev[n]) path.unshift(n);
+    this.path = path; this.tgt = path.length ? { x: tx, y: ty } : null;
   },
-  key: function(k, d){ var m = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[k]; if (m != null) { if (d) this.want = m; return true; } },
+  aim: function(x, y){
+    var tx = Math.max(0, Math.min(this.c - 1, Math.floor((x - this.ox) / this.cs))), ty = Math.max(0, Math.min(this.r - 1, Math.floor((y - this.oy) / this.cs)));
+    if (this.tgt && this.tgt.x === tx && this.tgt.y === ty) return;
+    this.route(tx, ty);
+  },
+  down: function(x, y){ this.held = true; this.aim(x, y); },
+  move: function(x, y){ if (this.held) this.aim(x, y); },
+  up: function(){ this.held = false; },
+  key: function(k, d){
+    var m = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[k]; if (m == null) return;
+    if (d) { var x = this.mv ? this.px + DX[this.dir] : this.px, y = this.mv ? this.py + DY[this.dir] : this.py; if (this.free(x, y, m)) this.route(x + DX[m], y + DY[m]); }
+    return true;
+  },
   update: function(dt){
     var self = this, d;
-    if (!this.mv) {
-      if (this.want >= 0) { this.dir = this.free(this.px, this.py, this.want) ? this.want : -1; this.want = -1; }
-      if (this.dir >= 0 && this.free(this.px, this.py, this.dir)) { this.mv = 0.0001; if (this.dir === 1) this.face = 1; if (this.dir === 3) this.face = -1; }
-      else this.dir = -1;
+    if (!this.mv && this.path.length) {
+      var nx = this.path[0] % this.c, ny = (this.path[0] - nx) / this.c;
+      for (d = 0; d < 4; d++) if (this.px + DX[d] === nx && this.py + DY[d] === ny) break;
+      if (d < 4 && this.free(this.px, this.py, d)) { this.dir = d; this.mv = 0.0001; if (d === 1) this.face = 1; if (d === 3) this.face = -1; }
+      else { this.path = []; this.tgt = null; }
     }
     if (this.mv) {
-      this.mv += 7.5 * dt;
+      this.mv += 6.5 * dt;
       var p = Math.min(1, this.mv);
       this.fx = this.px + DX[this.dir] * p; this.fy = this.py + DY[this.dir] * p;
       if (p >= 1) {
         this.px += DX[this.dir]; this.py += DY[this.dir]; this.fx = this.px; this.fy = this.py; this.mv = 0;
-        var stop = false;
-        this.bones.forEach(function(b){ if (!b.got && b.x === self.px && b.y === self.py) { b.got = true; self.got++; sfx.coin(); stop = true;
+        if (this.path[0] === this.py * this.c + this.px) this.path.shift();
+        if (!this.path.length) this.tgt = null;
+        this.bones.forEach(function(b){ if (!b.got && b.x === self.px && b.y === self.py) { b.got = true; self.got++; sfx.coin();
           E.burst(self.ox + (b.x + 0.5) * self.cs, self.oy + (b.y + 0.5) * self.cs, '#FFC53D', 12, 110);
           E.say(self.got === self.nb ? 'Alle Knochen! Ab zu Contina!' : 'Knochen ' + self.got + ' von ' + self.nb, W / 2, self.oy + 40, '#2E9B6A'); } });
         if (this.px === this.c - 1 && this.py === this.r - 1) {
           if (this.got === this.nb) { sfx.neigh(); E.hud(1, '🦴 ' + this.nb + '/' + this.nb); E.win(); return; }
-          E.say('Erst alle Knochen suchen!', W / 2, this.oy + 40); stop = true;
+          if (!this.path.length) E.say('Erst alle Knochen suchen!', W / 2, this.oy + 40);
         }
-        var open = []; for (d = 0; d < 4; d++) if (this.free(this.px, this.py, d)) open.push(d);
-        if (stop || open.length !== 2) this.dir = -1;
-        else if (!this.free(this.px, this.py, this.dir)) { var back = (this.dir + 2) % 4; this.dir = open[0] === back ? open[1] : open[0]; }
       }
     }
     for (var k = 0; k < this.sms.length; k++) {
@@ -972,7 +1040,7 @@ var maze = {
       if (q >= 1) { s.x += DX[s.dir]; s.y += DY[s.dir]; s.fx = s.x; s.fy = s.y; s.mv = 0; }
       if (Math.abs(s.fx - this.fx) + Math.abs(s.fy - this.fy) < 0.7 && (this.px + this.py > 0 || this.mv)) {
         sfx.splat(); sfx.bark(); E.shake = 0.6; E.say('Brrr! Zurück zum Start', W / 2, this.oy + 40);
-        this.px = this.py = this.fx = this.fy = 0; this.mv = 0; this.dir = -1; this.want = -1;
+        this.px = this.py = this.fx = this.fy = 0; this.mv = 0; this.dir = -1; this.path = []; this.tgt = null; this.held = false;
       }
     }
     E.hud(this.got / this.nb, '🦴 ' + this.got + '/' + this.nb);
@@ -997,6 +1065,13 @@ var maze = {
       ctx.stroke();
     }
     var es = cs * 0.68;
+    if (this.tgt && this.path.length) {
+      ctx.fillStyle = 'rgba(224,72,62,.55)';
+      for (i = 0; i < this.path.length - 1; i++) { var pc = this.path[i]; ctx.beginPath(); ctx.arc(ox + (pc % c + 0.5) * cs, oy + (Math.floor(pc / c) + 0.5) * cs, Math.max(2.5, cs * 0.07), 0, 6.3); ctx.fill(); }
+      var tx = ox + (this.tgt.x + 0.5) * cs, ty = oy + (this.tgt.y + 0.5) * cs, pr = cs * (0.3 + 0.05 * Math.sin(E.t * 8));
+      ctx.strokeStyle = '#E0483E'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, pr, 0, 6.3); ctx.stroke();
+      ctx.fillStyle = 'rgba(224,72,62,.25)'; ctx.beginPath(); ctx.arc(tx, ty, pr, 0, 6.3); ctx.fill();
+    }
     for (i = 0; i < this.bones.length; i++) { var b = this.bones[i]; if (!b.got) em(ctx, '🦴', ox + (b.x + 0.5) * cs, oy + (b.y + 0.5) * cs + es * 0.3 + Math.sin(E.t * 4 + i) * 2, es * 0.8); }
     if (this.got === this.nb) { ctx.fillStyle = 'rgba(255,197,61,' + (0.35 + 0.25 * Math.sin(E.t * 6)) + ')'; ctx.beginPath(); ctx.arc(ox + (c - 0.5) * cs, oy + (r - 0.5) * cs, cs * 0.48, 0, 6.3); ctx.fill(); }
     em(ctx, '🐴', ox + (c - 0.5) * cs, oy + (r - 0.5) * cs + es * 0.35, es);
