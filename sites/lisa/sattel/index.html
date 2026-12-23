@@ -72,6 +72,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .choice{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .choice button{border:1.5px solid var(--linie);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
 .choice button.on{background:var(--leder);border-color:var(--leder);color:#fff}
+.check .go{display:inline-block;margin-top:6px;border:0;background:#EFE3D5;color:var(--leder);font:inherit;font-size:.88rem;font-weight:600;border-radius:999px;padding:6px 12px;cursor:pointer}
 .tip{padding:9px 0;border-top:1px solid var(--linie)}.tip:first-child{border-top:0;padding-top:0}.tip b{display:block}.tip span{display:block;font-size:.95rem}
 .result{margin-top:12px;padding:12px 14px;border-radius:14px;background:#DDF0E6;border:1px solid #B5DCC8}
 
@@ -91,6 +92,7 @@ table.sum tr.tot td{font-weight:700;border-top:2px solid var(--leder);font-size:
 .adr .ort{color:var(--muted);font-size:.92rem;margin:0 0 6px}
 .adr .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .adr .acts a,.adr .acts button{font:inherit;font-size:.92rem;font-weight:600;border-radius:999px;padding:8px 14px;border:1.5px solid var(--linie);background:#fff;color:var(--leder);text-decoration:none;cursor:pointer;min-height:40px}
+.adr .acts a.mail{background:var(--leder);border-color:var(--leder);color:#fff;word-break:break-all}
 .adr .acts button.on{background:var(--gold);border-color:var(--gold);color:#3B2A10}
 
 /* Untere Leiste */
@@ -115,7 +117,7 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 <!-- ================= WEG ================= -->
 <section class="tab" id="t-weg">
   <h2>Dein Fahrplan</h2>
-  <p class="lead">Sieben Schritte. Hak ab, was erledigt ist. Alles, was du hier einträgst, bleibt auf diesem Gerät gespeichert.</p>
+  <p class="lead">Sieben Schritte, und die Reiter unten folgen derselben Reihenfolge: erst eure Angaben, dann die Anfrage an den Sattler, dann der Vergleich. Hak ab, was erledigt ist. Alles bleibt auf diesem Gerät gespeichert.</p>
   <div class="card" id="plan"></div>
 
   <div class="card note">
@@ -123,17 +125,6 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
     <p>Ein Sattel muss zuerst Contina passen und dann dir, in dieser Reihenfolge. Kauf keinen Sattel, den Contina nicht mit dir darauf Probe getragen hat. Und lass die Passform von jemandem beurteilen, der an deinem Kauf nichts oder möglichst wenig verdient.</p>
   </div>
 
-  <h2>Welche Sattelart passt zu euch?</h2>
-  <p class="lead">Drei Fragen, eine erste Richtung. Die Entscheidung triffst du.</p>
-  <div class="card" id="quiz"></div>
-
-  <h2>Deine Anfrage an den Sattler</h2>
-  <p class="lead">Aus deinen Antworten hier und deinen Einträgen bei „Wir zwei“ schreibt der Planer von selbst eine fertige Anfrage. Du findest sie bei den Adressen und kannst sie von dort verschicken.</p>
-  <div class="card">
-    <p class="small" id="fill-weg"></p>
-    <button class="btn" type="button" data-go="adr">Anfrage ansehen</button>
-    <button class="btn alt" type="button" data-go="wir">Angaben ergänzen</button>
-  </div>
 </section>
 
 <!-- ================= WISSEN ================= -->
@@ -278,28 +269,43 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 
 <!-- ================= WIR ZWEI ================= -->
 <section class="tab" id="t-wir" hidden>
-  <h2>Contina und du</h2>
-  <p class="lead">Trag ein, was du weißt. Leere Felder sind in Ordnung, der Sattler ergänzt den Rest.</p>
+  <h2>Eure Angaben</h2>
+  <p class="lead">Hier sammelst du alles über Contina, dich und dein Budget. Leere Felder sind in Ordnung, der Sattler ergänzt den Rest.</p>
   <div class="card note">
     <h3>Wofür das gut ist</h3>
     <ul>
-      <li>Alles, was du hier einträgst, landet von selbst in deiner <b>Anfrage an den Sattler</b> (unter „Adressen“). So musst du nichts zweimal schreiben und vergisst am Telefon nichts.</li>
+      <li>Alles, was du hier einträgst, landet von selbst in deiner <b>Anfrage an den Sattler</b> (im Reiter „Sattler“). So musst du nichts zweimal schreiben und vergisst am Telefon nichts.</li>
       <li>Aus deinen Angaben entstehen weiter unten <b>Hinweise für eure Suche</b>: worauf ihr bei Contina besonders achten solltet.</li>
       <li>Beim <b>Sattelvergleich</b> siehst du, ob Sattelart und Preis zu deinen Angaben passen.</li>
     </ul>
   </div>
+  <h2>Welche Sattelart passt zu euch?</h2>
+  <p class="lead">Drei Fragen, eine erste Richtung. Die Entscheidung triffst du. Das Ergebnis steht später in deiner Anfrage.</p>
+  <div class="card" id="quiz"></div>
+
+
+  <h2>Contina und du</h2>
   <div class="two">
     <div class="card"><h3>🐴 Contina</h3><div id="f-pferd"></div></div>
     <div class="card"><h3>🧍‍♀️ Du</h3><div id="f-reiter"></div></div>
   </div>
   <div class="card"><h3>Der bisherige Sattel</h3><div id="f-alt"></div></div>
 
+  <h2>Dein Budget</h2>
+  <p class="lead">Der Sattel ist nicht der einzige Posten. Hier siehst du, was für den Sattel selbst bleibt. Diese Zahl steht auch in deiner Anfrage.</p>
+  <div class="card">
+    <div class="grid2" id="f-budget"></div>
+    <table class="sum" id="b-sum"></table>
+    <p class="small" id="b-hint"></p>
+  </div>
+
+
   <h2>Das heißt für eure Suche</h2>
-  <p class="lead">Ergibt sich aus deinen Angaben und den drei Fragen im Fahrplan. Es sind Hinweise zum Ansprechen, kein Urteil; das fällt der Sattler am Pferd.</p>
+  <p class="lead">Ergibt sich aus deinen Angaben auf dieser Seite. Es sind Hinweise zum Ansprechen, kein Urteil; das fällt der Sattler am Pferd.</p>
   <div class="card" id="tips"></div>
   <div class="card">
     <p class="small" id="fill-wir"></p>
-    <button class="btn" type="button" data-go="adr">Anfrage ansehen</button>
+    <button class="btn" type="button" data-go="adr">Weiter zur Anfrage</button>
   </div>
 
   <h2>Fotos für den Sattler</h2>
@@ -321,15 +327,8 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 
 <!-- ================= SÄTTEL ================= -->
 <section class="tab" id="t-saettel" hidden>
-  <h2>Dein Budget</h2>
-  <p class="lead">Der Sattel ist nicht der einzige Posten. Hier siehst du, was für den Sattel selbst bleibt.</p>
-  <div class="card">
-    <div class="grid2" id="f-budget"></div>
-    <table class="sum" id="b-sum"></table>
-    <p class="small" id="b-hint"></p>
-  </div>
-
   <h2>Sättel im Vergleich</h2>
+  <p class="small" id="vgl-info"></p>
   <p class="lead">Trag jeden Sattel ein, den du probierst. Nach dem dritten weiß man sonst nicht mehr, welcher welcher war.</p>
   <div id="sat-list"></div>
   <button class="btn" id="sat-add" type="button">+ Sattel hinzufügen</button>
@@ -337,6 +336,16 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 
 <!-- ================= ADRESSEN ================= -->
 <section class="tab" id="t-adr" hidden>
+  <h2>Deine Anfrage</h2>
+  <p class="lead">Schreibt sich von selbst aus dem, was du unter „Angaben“ eingetragen hast. Schick sie an zwei oder drei Adressen weiter unten: Bei jeder steht ein Knopf, der die Anfrage als E-Mail öffnet. Oder lies sie am Telefon vor.</p>
+  <div class="card">
+    <p class="small" id="fill-adr"></p>
+    <textarea id="sumtext" readonly rows="11"></textarea>
+    <button class="btn" id="share" type="button">Teilen oder kopieren</button>
+    <button class="btn alt" type="button" data-go="wir">Angaben ergänzen</button>
+    <span class="small" id="share-ok"></span>
+  </div>
+
   <h2>Adressen im Rhein-Main-Gebiet</h2>
   <p class="lead">Eine Auswahl zum Anfragen, keine Rangliste. Bitte vor dem Termin selbst anrufen: Angebot, Preise und Einzugsgebiet können sich ändern.</p>
   <div class="card note">
@@ -350,17 +359,6 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
       <li>Sie können ihre Ausbildung benennen (zum Beispiel Sattlermeister oder eine Ausbildung zum Sattelanpasser)</li>
     </ul>
   </div>
-  <h2>Deine Anfrage</h2>
-  <p class="lead">Schreibt sich von selbst aus deinen Angaben. Schick sie per WhatsApp oder E-Mail an zwei oder drei Adressen, oder lies sie am Telefon vor.</p>
-  <div class="card">
-    <p class="small" id="fill-adr"></p>
-    <textarea id="sumtext" readonly rows="11"></textarea>
-    <button class="btn" id="share" type="button">Teilen oder kopieren</button>
-    <button class="btn alt" type="button" data-go="wir">Angaben ergänzen</button>
-    <span class="small" id="share-ok"></span>
-  </div>
-
-  <h2>Adressen</h2>
   <div class="choice" id="adr-filter"></div>
   <div id="adr-list"></div>
   <p class="small" id="adr-stand"></p>
@@ -370,10 +368,10 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 
 <nav class="tabs" id="tabs">
   <button type="button" data-t="weg"><span>🧭</span>Fahrplan</button>
+  <button type="button" data-t="wir"><span>🐴</span>Angaben</button>
+  <button type="button" data-t="adr"><span>✉️</span>Sattler</button>
+  <button type="button" data-t="saettel"><span>⚖️</span>Vergleich</button>
   <button type="button" data-t="wissen"><span>📚</span>Wissen</button>
-  <button type="button" data-t="wir"><span>🐴</span>Wir zwei</button>
-  <button type="button" data-t="saettel"><span>⚖️</span>Sättel</button>
-  <button type="button" data-t="adr"><span>📍</span>Adressen</button>
 </nav>
 
 <script>
@@ -382,7 +380,7 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
 var $ = function(id){ return document.getElementById(id); };
 function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
-// ====== Von Koni anzupassen ======
+// ====== Von Konstantin anzupassen ======
 var BETRAG = 750;         // Höhe des Gutscheins in Euro (0 = Feld bleibt leer)
 // =================================
 
@@ -446,6 +444,24 @@ var ANBIETER = [
     info: 'Sattelanalyse und Anpassung, Schwerpunkt Odenwald und Rhein-Neckar. Ob sie bis ins Rhein-Main-Gebiet fährt, bitte erfragen.', web: 'http://equestrian-harmony.de/', tel: '0160 3532372' }
 ];
 var STAND = 'Stand der Adressen und Preise: Dezember 2026, jeweils nach den eigenen Webseiten der Anbieter. Fast alle Anpasser verkaufen auch selbst Sättel; frag deshalb ruhig, welche Marken sie vertreten. Die Preisspannen sind Beispiele aus einzelnen Preislisten, keine Durchschnittswerte.';
+// E-Mail-Adressen, jeweils von der eigenen Website des Anbieters (Stand Dezember 2026). [Adresse, Hinweis]
+var MAIL = {
+  'Volker Kollosche Sattelservice': ['kontakt@sattelservice.eu'],
+  'Reitsport-Rheinmain, Sattlermeister Magnus Wehrheim': ['info@reitsport-rheinmain.de'],
+  'Mobil-Sattler (Capreole)': ['info@mobil-sattler.de'],
+  'Reitsport Fejfar, Sattelservice': ['j.fejfar@t-online.de'],
+  'Saddle Me Wisser': ['info@saddleme.com', 'Adresse der Zentrale; schreib dazu, dass du im Rhein-Main-Gebiet wohnst.'],
+  'PSS Pferdeservice Sabine Sauer': ['info@pss-tierbetreuung.de'],
+  'Loesdau Pferdesporthaus Rüsselsheim': ['sattelservice@loesdau.de', 'Zentrale Adresse des Loesdau-Sattelservice; nenn die Filiale Rüsselsheim.'],
+  'Krämer Mega Store Weiterstadt': ['info@kraemer.de', 'Zentraler Kundenservice; nenn den Store Weiterstadt. Schneller geht es oft vor Ort.'],
+  'Krämer Mega Store Florstadt': ['info@kraemer.de', 'Zentraler Kundenservice; nenn den Store Florstadt. Schneller geht es oft vor Ort.'],
+  'Krämer Mega Store Heidesheim': ['info@kraemer.de', 'Zentraler Kundenservice; nenn den Store Heidesheim. Schneller geht es oft vor Ort.'],
+  'Chevero Reitsport & Sattlerei': ['info@chevero.de'],
+  'Sattlerei Steitz': ['kontakt@sattlerei-steitz.de'],
+  'Signum Sattelservice (Sattelmobil)': ['info@signum-sattelservice.de'],
+  'MY-Sattel Manufaktur': ['mail@my-sattel.com'],
+  'Katrin Kypke, Equestrian Harmony': ['info@equestrian-harmony.de']
+};
 /*DATEN-ENDE*/
 
 // ====== Speicher ======
@@ -456,12 +472,12 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e)
 
 // ====== Abhak-Listen ======
 var PLAN = [
-  ['p1', 'Klären, was du brauchst', 'Sattelart, Wünsche, was dich am alten Sattel stört. Die drei Fragen weiter unten helfen.'],
-  ['p2', 'Budget festlegen', 'Unter „Sättel“ rechnest du aus, was nach Anpassung und Zubehör für den Sattel bleibt.'],
-  ['p3', 'Contina und dich beschreiben', 'Unter „Wir zwei“ eintragen: Daraus entstehen deine Anfrage an den Sattler und Hinweise für eure Suche. Dazu Fotos machen, vielleicht eine Widerrist-Schablone abnehmen.'],
-  ['p4', 'Sattler aussuchen und Termin machen', 'Zwei oder drei unter „Adressen“ aussuchen und die fertige Anfrage schicken oder anrufen. Preise und Ablauf erfragen.'],
-  ['p5', 'Probe reiten und vergleichen', 'Mindestens zwei bis drei Sättel, jeden in Schritt, Trab und Galopp. Unter „Sättel“ notieren.'],
-  ['p6', 'Entscheiden und kaufen', 'Eine Nacht darüber schlafen. Probezeit, Nachkontrolle und Rückgabe schriftlich festhalten.'],
+  ['p1', 'Klären, was du brauchst', 'Sattelart, Wünsche, was dich am alten Sattel stört. Die drei Fragen unter „Angaben“ helfen.', 'wir', 'Zu den Angaben'],
+  ['p2', 'Contina und dich beschreiben', 'Unter „Angaben“ eintragen: Daraus entstehen deine Anfrage an den Sattler und Hinweise für eure Suche. Dazu Fotos machen, vielleicht eine Widerrist-Schablone abnehmen.', 'wir', 'Zu den Angaben'],
+  ['p3', 'Budget festlegen', 'Ebenfalls unter „Angaben“: Du rechnest aus, was nach Anpassung und Zubehör für den Sattel bleibt.', 'wir', 'Zum Budget'],
+  ['p4', 'Sattler aussuchen und Termin machen', 'Unter „Sattler“ wartet deine fertige Anfrage. Zwei oder drei Adressen aussuchen, Anfrage schicken oder anrufen, Preise und Ablauf erfragen.', 'adr', 'Zur Anfrage'],
+  ['p5', 'Probe reiten und vergleichen', 'Mindestens zwei bis drei Sättel, jeden in Schritt, Trab und Galopp. Unter „Vergleich“ notieren.', 'saettel', 'Zum Vergleich'],
+  ['p6', 'Entscheiden und kaufen', 'Eine Nacht darüber schlafen. Probezeit, Nachkontrolle und Rückgabe schriftlich festhalten. Was dabei zählt, steht unter „Wissen“.', 'wissen', 'Zum Wissen'],
   ['p7', 'Nachkontrolle', 'Nach etwa 6 bis 12 Wochen im neuen Sattel prüfen lassen. Danach mindestens einmal im Jahr, bei jungen Pferden oder im Muskelaufbau eher alle paar Monate.']
 ];
 var CL = {
@@ -503,6 +519,7 @@ function checklist(box, items){
     i.type = 'checkbox'; i.checked = !!S.checks[it[0]];
     i.onchange = function(){ S.checks[it[0]] = i.checked ? 1 : 0; save(); progress(); };
     d.appendChild(el('b', null, it[1])); if (it[2]) d.appendChild(el('span', null, it[2]));
+    if (it[3]) { var g = el('button', 'go', it[4] + ' →'); g.type = 'button'; g.onclick = function(e){ e.preventDefault(); show(it[3]); }; d.appendChild(g); }
     l.appendChild(i); l.appendChild(d); box.appendChild(l);
   });
 }
@@ -576,7 +593,7 @@ var FORMS = {
     ['schlecht', 'Was stört dich oder Contina?', 'area']
   ],
   budget: [
-    ['gutschein', 'Gutschein von Koni (€)', 'number'],
+    ['gutschein', 'Gutschein von Konstantin (€)', 'number'],
     ['eigen', 'Dein eigener Anteil (€)', 'number'],
     ['verkauf', 'Erlös alter Sattel (€)', 'number', 'Falls du ihn verkaufst'],
     ['anpass', 'Sattler: Termin und Anpassung (€)', 'number'],
@@ -605,7 +622,7 @@ function budget(){
   [['Zur Verfügung', eur(ein)], ['Nebenkosten', '− ' + eur(aus)], ['Bleibt für den Sattel', eur(rest), 'tot']].forEach(function(r){
     var tr = el('tr', r[2] || ''); tr.appendChild(el('td', null, r[0])); tr.appendChild(el('td', null, r[1])); t.appendChild(tr);
   });
-  $('b-hint').textContent = ein === 0 ? 'Trag oben deine Zahlen ein. Die Nebenkosten darfst du schätzen, der Sattler nennt sie dir auf Nachfrage vorab.' : rest < 0 ? 'Die Nebenkosten sind höher als das Budget. Prüf die Zahlen noch einmal.' : 'Sättel, die darüber liegen, sind in der Liste unten rot markiert.';
+  $('b-hint').textContent = ein === 0 ? 'Trag oben deine Zahlen ein. Die Nebenkosten darfst du schätzen, der Sattler nennt sie dir auf Nachfrage vorab.' : rest < 0 ? 'Die Nebenkosten sind höher als das Budget. Prüf die Zahlen noch einmal.' : 'Sättel, die darüber liegen, sind im Reiter „Vergleich“ rot markiert.';
   S.budget.rest = rest; satList(); summary();
 }
 
@@ -636,6 +653,7 @@ function artFit(art){
   return ok.indexOf(art) >= 0 ? ['g', 'passt zur gesuchten Sattelart'] : ['r', 'andere Sattelart als gesucht'];
 }
 function satList(){
+  $('vgl-info').textContent = (S.quiz.res || S.budget.rest > 0) ? 'Abgeglichen wird mit deinen Angaben' + (S.quiz.res ? ': gesucht ist ein ' + S.quiz.res : '') + (S.budget.rest > 0 ? (S.quiz.res ? ', ' : ': ') + 'Budget etwa ' + eur(S.budget.rest) : '') + '.' : 'Wenn du unter „Angaben“ Sattelart und Budget festgelegt hast, zeigt jeder Sattel hier, ob er dazu passt.';
   var box = $('sat-list'), open = {}; [].forEach.call(box.querySelectorAll('details'), function(d, i){ open[i] = d.open; });
   var act = document.activeElement; if (act && box.contains(act) && act.tagName !== 'BUTTON') return; // beim Tippen nicht neu aufbauen
   box.textContent = '';
@@ -677,14 +695,14 @@ function summary(){
   t += 'Fotos von Contina schicke ich gern vorab.\nWas kostet der Termin bei Ihnen, und wann hätten Sie Zeit?\n\nViele Grüße\nLisa';
   $('sumtext').value = t;
   var f = filled(), msg = f[0] === 0 ? 'Noch sind keine Angaben drin. Die Anfrage geht auch so raus, aber je mehr der Sattler vorher weiß, desto passendere Sättel bringt er mit.' : f[0] + ' von ' + f[1] + ' Angaben stehen schon in deiner Anfrage.' + (f[0] < f[1] ? ' Fehlendes kannst du jederzeit nachtragen.' : ' Vollständig!');
-  ['fill-weg', 'fill-wir', 'fill-adr'].forEach(function(id){ $(id).textContent = msg; });
+  ['fill-wir', 'fill-adr'].forEach(function(id){ $(id).textContent = msg; });
   tips();
 }
 // Hinweise, die sich aus den Angaben ergeben
 function tips(){
   var p = S.pferd, r = S.reiter, a = S.alt, q = S.quiz.res, out = [], rest = S.budget.rest;
   function add(h, t){ out.push([h, t]); }
-  if (q) add('Sattelart: ' + q, 'Das ist die erste Richtung aus deinen drei Antworten im Fahrplan. Sie steht in deiner Anfrage, damit der Sattler die passenden Sättel einpackt, und der Sattelvergleich zeigt dir, ob ein Sattel dazu passt.');
+  if (q) add('Sattelart: ' + q, 'Das ist die erste Richtung aus deinen drei Antworten oben. Sie steht in deiner Anfrage, damit der Sattler die passenden Sättel einpackt, und der Sattelvergleich zeigt dir, ob ein Sattel dazu passt.');
   if (p.widerrist === 'hoch und schmal') add('Hoher, schmaler Widerrist', 'Achte besonders auf die Widerristfreiheit, auch wenn du im Sattel sitzt. Frag nach Modellen mit hoher Kammer und danach, ob Winkel und Weite des Kopfeisens wirklich zu Continas Schulter passen.');
   if (p.widerrist === 'flach und breit') add('Flacher, breiter Widerrist', 'Solche Sättel rutschen leichter nach vorn oder zur Seite. Sprich eine weite Kammer, flach aufliegende Kissen und die Art der Begurtung an und prüf beim Probereiten, ob der Sattel ruhig liegt.');
   if (p.ruecken === 'eher kurz') add('Kurzer Rücken', 'Die Länge der Auflage ist bei Contina wahrscheinlich der knappste Punkt. Frag gleich am Anfang, wie lang der Sattel höchstens sein darf, und nach Kissenformen für kurze Rücken.');
@@ -700,7 +718,7 @@ function tips(){
   if (a.marke && !S.budget.verkauf) add('Alter Sattel', 'Wenn du ihn nicht behalten willst: Frag nach Inzahlungnahme oder Kommission und trag den erwarteten Erlös beim Budget ein.');
   if (rest > 0) add('Budget: etwa ' + eur(rest) + ' für den Sattel', rest < 600 ? 'Damit bist du vor allem bei gebrauchten Sätteln richtig. Wichtig ist, dass ein Sattler ihn prüft und an Contina anpasst.' : rest < 1100 ? 'In diesem Rahmen liegen gute gebrauchte Markensättel und neue Einsteigersättel. Ein gebrauchter, gut angepasster Markensattel ist oft die bessere Wahl.' : rest < 2800 ? 'Damit kommen neue Sättel der Mittelklasse und sehr gute gebrauchte in Frage.' : 'Damit ist auch eine Maßkonfektion oder ein Maßsattel möglich.');
   var box = $('tips'); box.textContent = '';
-  if (!out.length) { box.appendChild(el('p', 'small', 'Sobald du oben etwas ausgewählt, im Fahrplan die drei Fragen beantwortet oder dein Budget eingetragen hast, erscheinen hier Hinweise.')); return; }
+  if (!out.length) { box.appendChild(el('p', 'small', 'Sobald du oben etwas ausgewählt, die drei Fragen beantwortet oder dein Budget eingetragen hast, erscheinen hier Hinweise.')); return; }
   out.forEach(function(o){ var d = el('div', 'tip'); d.appendChild(el('b', null, o[0])); d.appendChild(el('span', null, o[1])); box.appendChild(d); });
 }
 function sendText(t, ok){
@@ -740,16 +758,24 @@ function buildData(){
       var m = el('button', S.merk[a.name] ? 'on' : '', S.merk[a.name] ? '★ Gemerkt' : '☆ Merken'); m.type = 'button';
       m.onclick = function(){ S.merk[a.name] = S.merk[a.name] ? 0 : 1; save(); draw(); };
       acts.appendChild(m);
-      var rq = el('button', null, '✉️ Anfrage schicken'), ok = el('p', 'small'); rq.type = 'button';
+var ml = MAIL[a.name], ok = el('p', 'small');
+      if (ml) {
+        l = el('a', 'mail', '✉️ ' + ml[0]); l.href = 'mailto:' + ml[0];
+        l.onclick = function(){ summary(); l.href = 'mailto:' + ml[0] + '?subject=' + encodeURIComponent('Anfrage Sattelanprobe') + '&body=' + encodeURIComponent($('sumtext').value); ok.textContent = 'Dein Mailprogramm öffnet sich mit der fertigen Anfrage.' + (ml[1] ? ' ' + ml[1] : ''); };
+        acts.appendChild(l);
+      }
+      var rq = el('button', null, 'Anfrage teilen'); rq.type = 'button';
       rq.onclick = function(){ summary(); sendText($('sumtext').value, ok); };
-      acts.appendChild(rq); c.appendChild(acts); c.appendChild(ok); box.appendChild(c);
+      acts.appendChild(rq); c.appendChild(acts);
+      if (ml && ml[1]) ok.textContent = ml[1];
+      c.appendChild(ok); box.appendChild(c);
     });
   }
   draw();
 }
 
 // ====== Reiter unten ======
-var TABS = ['weg', 'wissen', 'wir', 'saettel', 'adr'];
+var TABS = ['weg', 'wir', 'adr', 'saettel', 'wissen'];
 function show(t, keep){
   if (TABS.indexOf(t) < 0) t = 'weg';
   TABS.forEach(function(x){ $('t-' + x).hidden = x !== t; });

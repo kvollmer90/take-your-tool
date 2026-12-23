@@ -46,6 +46,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .card p{margin:8px 0}
 .big{font-family:var(--emoji);font-size:3.4rem;line-height:1.1;margin:6px 0 8px}
 .bounce span{display:inline-block;animation:hop 1.6s ease-in-out infinite}
+.kh img{width:1.3em;height:1.3em;vertical-align:-.22em;margin:-.2em -.12em 0}
 .bounce span:nth-child(2){animation-delay:.2s}.bounce span:nth-child(3){animation-delay:.4s}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .btn{display:inline-block;text-decoration:none;border:0;border-radius:999px;background:linear-gradient(180deg,#F2655A,var(--red));color:#fff;font-weight:700;font-size:1.1rem;
@@ -128,6 +129,8 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
 .voucher{border:3px dashed var(--gold);border-radius:18px;padding:20px 16px;margin-top:6px;background:
   radial-gradient(circle at 12% 15%,rgba(255,197,61,.22),transparent 40%),radial-gradient(circle at 90% 85%,rgba(224,72,62,.14),transparent 45%),#fff;
   animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.voucher{position:relative}
+.voucher canvas{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:15px;touch-action:none;cursor:grab;transition:opacity .6s}
 .voucher .lab{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:700}
 .voucher h2{font-size:1.6rem;margin:6px 0 10px}
 .voucher .txt{white-space:pre-line;font-size:1.05rem}
@@ -147,9 +150,9 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
   </header>
 
   <section class="card" id="s-start">
-    <div class="big bounce"><span>🐴</span><span>🎅</span><span>🐶</span></div>
+    <div class="big bounce"><span>🐴</span><span class="kh">🎅</span><span>🐶</span></div>
     <h2>Dein Geschenk ist gut versteckt</h2>
-    <p>Koni hat es Contina und Marty anvertraut. Die beiden rücken es erst heraus, wenn du den ganzen Weihnachtsweg geschafft hast: sechs Stationen, und an jeder gibt es Buchstaben für das Lösungswort.</p>
+    <p>Konstantin hat es Contina und Marty anvertraut. Die beiden rücken es erst heraus, wenn du den ganzen Weihnachtsweg geschafft hast: sechs Stationen, und an jeder gibt es Buchstaben für das Lösungswort.</p>
     <p class="hint">Am schönsten mit Ton. Am iPhone dafür den Stummschalter ausmachen.</p>
     <button class="btn" id="go" type="button">Los geht’s</button>
   </section>
@@ -192,23 +195,23 @@ header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.01em;text-sh
       <div class="word" id="slots"></div>
       <div class="tiles" id="pool"></div>
       <p class="hint" id="f-hint">&nbsp;</p>
-      <button class="btn alt" id="f-help" type="button" hidden>Koni gibt einen Tipp</button>
+      <button class="btn alt" id="f-help" type="button" hidden>Konstantin gibt einen Tipp</button>
     </div>
     <div id="f-gift" hidden>
-      <div class="big bounce"><span>🐴</span><span>🎅</span><span>🐶</span></div>
+      <div class="big bounce"><span>🐴</span><span class="kh">🎅</span><span>🐶</span></div>
       <h2>Geschafft!</h2>
-      <p>Contina und Marty geben dein Geschenk frei, Koni überreicht es dir. Tipp es an, um es auszupacken.</p>
-      <button class="gift" id="gift" type="button" aria-label="Geschenk auspacken">🎁</button>
-      <p class="hint" id="gift-hint">Noch 3-mal tippen</p>
+      <p>Contina und Marty geben dein Geschenk frei, Konstantin überreicht es dir. Rubbel das goldene Feld mit dem Finger frei.</p>
     </div>
     <div class="voucher" id="voucher" hidden>
+      <canvas id="scratch" hidden aria-label="Rubbelfeld: mit dem Finger freirubbeln"></canvas>
       <div class="lab">Gutschein</div>
       <h2 id="v-title"></h2>
       <div class="txt" id="v-text"></div>
       <div class="von" id="v-von"></div>
     </div>
+    <button class="link" id="scratch-skip" type="button" hidden>Klappt das Rubbeln nicht? Hier tippen</button>
     <div id="f-next" hidden>
-      <p>Damit du den perfekten Sattel für Contina und dich findest, hat Koni dir etwas vorbereitet:</p>
+      <p>Damit du den perfekten Sattel für Contina und dich findest, hat Konstantin dir etwas vorbereitet:</p>
       <a class="btn" id="f-sattel" href="sattel/">Zu deinem Sattel-Planer 🐴</a>
     </div>
     <div><button class="btn alt" id="f-map" type="button">Zur Karte</button></div>
@@ -226,12 +229,12 @@ var FONT = '"Fredoka", ui-rounded, system-ui, sans-serif';
 var TEST = location.hash === '#test';
 var rnd = Math.random;
 
-// ====== Von Koni anzupassen ======
+// ====== Von Konstantin anzupassen ======
 // Lösungswort für das Schloss am Ende (nur Buchstaben, am besten 6 bis 12).
 var LOESUNG = 'BESCHERUNG';
 // Der Gutschein-Text. Liegt neben der Seite eine Datei gutschein.json
 // ({"titel":"…","text":"…","von":"…"}), wird sie stattdessen genommen.
-var GUTSCHEIN = { titel: 'Ein neuer Sattel für Contina', text: 'Ein Gutschein über 750 € für deinen neuen Sattel. Such ihn dir ganz in Ruhe aus.', von: 'Dein Koni' };
+var GUTSCHEIN = { titel: 'Ein neuer Sattel für Contina', text: 'Ein Gutschein über 750 € für deinen neuen Sattel. Such ihn dir ganz in Ruhe aus.', von: 'Dein Konstantin' };
 // =================================
 fetch('gutschein.json', { cache: 'no-store' })
   .then(function(r){ return r.ok ? r.json() : null; })
@@ -614,7 +617,7 @@ E.fail = function(text){
   stopLoop(); if (cur.stop) cur.stop();
   E.fails++; sfx.fail();
   overlay({ em: '🙈', title: 'Noch nicht ganz', text: text, btn: 'Nochmal', fn: introRound,
-    btn2: (E.fails >= 3 || TEST) ? 'Koni hilft: Runde überspringen' : null, fn2: function(){ E.win('Koni hat ein Auge zugedrückt.'); } });
+    btn2: (E.fails >= 3 || TEST) ? 'Konstantin hilft: Runde überspringen' : null, fn2: function(){ E.win('Konstantin hat ein Auge zugedrückt.'); } });
 };
 function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 cv.addEventListener('pointerdown', function(e){ e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(x){} if (E.running && cur.down) { var p = pos(e); cur.down(p.x, p.y); } });
@@ -632,7 +635,7 @@ var runner = {
     'Contina galoppiert durch den Schnee. Tipp auf das Bild, damit sie springt. Über Zäune reicht ein kurzer Tipp, für Mauern braucht sie einen hohen Sprung: Finger länger gedrückt halten! Mehr als 3 Abwürfe darfst du dir nicht leisten, je 3 Möhren machen einen wieder gut.',
     'Letzte Runde, mit Girlanden-Toren: Hier muss der Sprung flach bleiben, also nur kurz tippen. Mauer = lang halten, Tor = kurz tippen.'
   ],
-  outro: 'Was für ein Ritt! Koni klatscht, Contina ist stolz.',
+  outro: 'Was für ein Ritt! Konstantin klatscht, Contina ist stolz.',
   init: function(r0){
     var r = r0 + 1, sp = [230, 255, 270][r], n = [12, 15, 18][r], x = 560, i;
     this.lv = r; this.sp = sp; this.d = 0; this.y = 0; this.vy = 0; this.hold = false; this.ht = 0; this.faults = 0; this.car = 0; this.step = 0;
@@ -692,7 +695,7 @@ var runner = {
   draw: function(dt){
     var gy = this.gy, hx = this.hx, d = this.d, i, x;
     landscape(['day', 'dusk', 'night'][this.lv], d, gy);
-    for (i = 0; i < this.kon.length; i++) { x = hx + this.kon[i].x - d; if (x > -60 && x < W + 60) { shadow(x, gy + 2, 20); em(ctx, '🎅', x, gy + 2 - Math.abs(Math.sin(E.t * 7)) * 8, 46); } }
+    for (i = 0; i < this.kon.length; i++) { x = hx + this.kon[i].x - d; if (x > -60 && x < W + 60) { shadow(x, gy + 2, 20); koniHead(x, gy + 2 - Math.abs(Math.sin(E.t * 7)) * 8, 0, 22); } }
     x = hx + this.end - d;
     if (x < W + 60) { ctx.fillStyle = '#6B4226'; ctx.fillRect(x - 3, gy - 120, 6, 120); em(ctx, '🏁', x + 22, gy - 82, 44); }
     for (i = 0; i < this.obs.length; i++) {
@@ -733,9 +736,9 @@ var runner = {
 var catcher = {
   icon: '🐶', name: 'Leckerli-Regen', tune: 'santa', rounds: 3,
   intro: [
-    'Koni wirft Leckerlis vom Schlitten! Zieh Marty mit dem Finger hin und her und fang 20 Punkte. Achtung, Schneebälle kosten ein Herz. Fünf Knochen in Folge geben einen Extrapunkt.',
+    'Konstantin wirft Leckerlis vom Schlitten! Zieh Marty mit dem Finger hin und her und fang 20 Punkte. Achtung, Schneebälle kosten ein Herz. Fünf Knochen in Folge geben einen Extrapunkt.',
     'Es wird windig, die Leckerlis treiben zur Seite. Goldene Knochen zählen dreifach, und ein Herz gibt ein verlorenes Herz zurück. Ziel: 30 Punkte.',
-    'Koni dreht auf und wirft manchmal zwei Sachen gleichzeitig. Ziel: 40 Punkte.'
+    'Konstantin dreht auf und wirft manchmal zwei Sachen gleichzeitig. Ziel: 40 Punkte.'
   ],
   outro: 'Marty ist satt und wedelt wie verrückt.',
   init: function(r){ this.goal = [20, 30, 40][r]; this.score = 0; this.hearts = 3; this.x = W / 2; this.tx = W / 2; this.items = []; this.next = 0.6; this.dir = 1; this.keys = 0; this.row = 0; this.gy = H - 64; },
@@ -804,8 +807,8 @@ var MEMO = ['🐴', '🐶', '🥕', '🦴', '🍎', '🎅', '🎄', '⭐'];
 var memo = {
   icon: '🃏', name: 'Paare finden', tune: 'froh', rounds: 2, dom: true,
   intro: [
-    'Contina, Marty und Koni haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.',
-    'Jetzt acht Paare. Und Vorsicht: Nach vier Fehlversuchen vertauscht Koni heimlich zwei Karten!'
+    'Contina, Marty und Konstantin haben alles durcheinandergebracht. Deck immer zwei Karten auf und finde alle sechs Paare.',
+    'Jetzt acht Paare. Und Vorsicht: Nach vier Fehlversuchen vertauscht Konstantin heimlich zwei Karten!'
   ],
   outro: 'Alles wieder sortiert, ein Gedächtnis wie ein Elefant.',
   init: function(r){
@@ -844,7 +847,7 @@ var memo = {
     var a = cl[Math.floor(rnd() * cl.length)], b; do { b = cl[Math.floor(rnd() * cl.length)]; } while (b === a || b.textContent === a.textContent);
     var x = a.textContent; a.textContent = b.textContent; b.textContent = x;
     a.classList.add('shuf'); b.classList.add('shuf'); sfx.hoho();
-    $('m-status').textContent = 'Koni hat zwei Karten vertauscht!';
+    $('m-status').textContent = 'Konstantin hat zwei Karten vertauscht!';
     this.tm2 = setTimeout(function(){ a.classList.remove('shuf'); b.classList.remove('shuf'); if ($('m-status')) $('m-status').innerHTML = '&nbsp;'; }, 1600);
   },
   stop: function(){ clearTimeout(this.tm); clearTimeout(this.tm2); }
@@ -852,7 +855,7 @@ var memo = {
 
 // ====== Station 4: Schneeballschlacht ======
 var KONI = new Image(); KONI.src = 'koni.png';
-// Konis Foto als runder Kopf mit Weihnachtsmütze; (x, y) ist die Unterkante wie bei em()
+// Konstantins Foto als runder Kopf mit Weihnachtsmütze; (x, y) ist die Unterkante wie bei em()
 function koniHead(x, y, rot, size){
   var R = size || 31, k = R / 31;
   if (!KONI.complete || !KONI.naturalWidth) { em(ctx, '🎅', x, y, R * 1.9, false, rot); return; }
@@ -866,14 +869,25 @@ function koniHead(x, y, rot, size){
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(R + 12 * k, -R * 1.02, 7 * k, 0, 6.3); ctx.fill();
   ctx.restore();
 }
+// Dasselbe Bild für die Kopfzeilen außerhalb der Spielfläche
+function koniBadges(){
+  if (!KONI.naturalWidth) return;
+  try {
+    var c = document.createElement('canvas'), keep = ctx; c.width = c.height = 256;
+    ctx = c.getContext('2d'); ctx.scale(2, 2); koniHead(54, 126, 0, 38); ctx = keep;
+    var url = c.toDataURL('image/png');
+    [].forEach.call(document.querySelectorAll('.kh'), function(k){ var im = new Image(); im.alt = 'Konstantin'; im.src = url; k.textContent = ''; k.appendChild(im); });
+  } catch (e) {}
+}
+if (KONI.complete && KONI.naturalWidth) koniBadges(); else KONI.onload = koniBadges;
 var whack = {
   icon: '⛄', name: 'Schneeballschlacht', tune: 'jingle', rounds: 3,
   intro: [
-    'Koni versteckt sich hinter den Schneehügeln. Tipp ihn an, sobald er auftaucht, und triff ihn 14-mal in 40 Sekunden. Aber nicht Contina oder Marty treffen, das kostet zwei Punkte!',
-    'Koni wird schneller und frecher. 20 Treffer in 40 Sekunden!',
-    'Finale im Abendrot: Koni taucht nur noch ganz kurz auf. 24 Treffer in 40 Sekunden!'
+    'Konstantin versteckt sich hinter den Schneehügeln. Tipp ihn an, sobald er auftaucht, und triff ihn 14-mal in 40 Sekunden. Aber nicht Contina oder Marty treffen, das kostet zwei Punkte!',
+    'Konstantin wird schneller und frecher. 20 Treffer in 40 Sekunden!',
+    'Finale im Abendrot: Konstantin taucht nur noch ganz kurz auf. 24 Treffer in 40 Sekunden!'
   ],
-  outro: 'Koni ergibt sich, er ist von oben bis unten voller Schnee.',
+  outro: 'Konstantin ergibt sich, er ist von oben bis unten voller Schnee.',
   init: function(r){
     this.goal = [14, 20, 24][r]; this.time = 40; this.score = 0; this.next = 0.5; this.spots = []; this.balls = [];
     for (var j = 0; j < 3; j++) for (var i = 0; i < 3; i++) this.spots.push({ i: i, j: j, who: null, t: 0, dur: 0, hit: 0 });
@@ -904,7 +918,7 @@ var whack = {
     for (i = this.balls.length - 1; i >= 0; i--) { this.balls[i].t += dt; if (this.balls[i].t > 0.12) this.balls.splice(i, 1); }
     E.hud(this.score / this.goal, '⏱' + Math.max(0, Math.ceil(this.time)) + ' 🎯' + this.score + '/' + this.goal);
     if (this.score >= this.goal) { E.win(); return; }
-    if (this.time <= 0) E.fail('Die Zeit ist um: ' + this.score + ' von ' + this.goal + ' Treffern. Koni lacht sich ins Fäustchen.');
+    if (this.time <= 0) E.fail('Die Zeit ist um: ' + this.score + ' von ' + this.goal + ' Treffern. Konstantin lacht sich ins Fäustchen.');
   },
   draw: function(dt){
     var i, j;
@@ -1085,10 +1099,10 @@ var maze = {
 var bells = {
   icon: '🔔', name: 'Glöckchen', tune: null, rounds: 2, dom: true,
   intro: [
-    'Koni spielt dir eine Melodie auf vier Glöckchen vor. Schau und hör genau hin und spiel sie nach. Jedes Mal kommt ein Ton dazu, bis die Melodie 5 Töne lang ist.',
+    'Konstantin spielt dir eine Melodie auf vier Glöckchen vor. Schau und hör genau hin und spiel sie nach. Jedes Mal kommt ein Ton dazu, bis die Melodie 5 Töne lang ist.',
     'Jetzt schneller und bis 7 Töne. Das schaffst du!'
   ],
-  outro: 'Was für ein Gehör! Koni nimmt dich sofort in sein Glockenorchester auf.',
+  outro: 'Was für ein Gehör! Konstantin nimmt dich sofort in sein Glockenorchester auf.',
   init: function(r){
     var self = this, box = $('board');
     this.max = r === 0 ? 5 : 7; this.first = this.len = r === 0 ? 3 : 4; this.gap = r === 0 ? 620 : 460; this.seq = []; this.pos = 0; this.listen = true; this.tms = [];
@@ -1114,7 +1128,7 @@ var bells = {
     if (this.listen) return;
     this.light(i, 220);
     if (i !== this.seq[this.pos]) {
-      this.listen = true; sfx.bad(); $('b-status').textContent = 'Fast! Koni spielt es nochmal vor.';
+      this.listen = true; sfx.bad(); $('b-status').textContent = 'Fast! Konstantin spielt es nochmal vor.';
       this.later(function(){ self.play(); }, 1100); return;
     }
     this.pos++;
@@ -1189,12 +1203,12 @@ $('again').onclick = function(){
 };
 
 // ====== Finale ======
-var F = { pick: [], tries: 0, taps: 0 };
+var F = { pick: [], tries: 0 };
 function showFinal(){
   showScreen('final');
   if (S.open) { reveal(true); return; }
   music('froh');
-  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true; $('f-next').hidden = true;
+  $('f-word').hidden = false; $('f-gift').hidden = true; $('voucher').hidden = true; $('f-next').hidden = true; $('scratch-skip').hidden = true; SC.on = false;
   F.pick = []; F.tries = 0; $('f-help').hidden = true; $('f-hint').innerHTML = '&nbsp;';
   drawWord();
 }
@@ -1214,7 +1228,7 @@ function drawWord(){
 function check(){
   if (F.pick.length < WORD.length) return;
   var w = F.pick.map(function(k){ return PERM[k]; }).join('');
-  if (w === WORD) { sfx.unlock(); setTimeout(function(){ $('f-word').hidden = true; $('f-gift').hidden = false; F.taps = 0; $('gift').className = 'gift'; $('gift-hint').textContent = 'Noch 3-mal tippen'; }, 700); return; }
+  if (w === WORD) { sfx.unlock(); setTimeout(function(){ $('f-word').hidden = true; startScratch(); }, 700); return; }
   F.tries++; sfx.bad();
   $('slots').classList.add('shake'); setTimeout(function(){ $('slots').classList.remove('shake'); F.pick = []; drawWord(); }, 500);
   $('f-hint').textContent = 'Das ist es noch nicht. Ein Tipp auf ein Feld oben legt den Buchstaben zurück.';
@@ -1224,17 +1238,66 @@ $('f-help').onclick = function(){
   var n = Math.min(WORD.length - 1, 1 + Math.floor(F.tries / 2) * 2), used = [];
   for (var i = 0; i < n; i++) for (var k = 0; k < PERM.length; k++) if (PERM[k] === WORD[i] && used.indexOf(k) < 0) { used.push(k); break; }
   F.pick = used; sfx.hoho(); drawWord();
-  $('f-hint').textContent = 'Koni flüstert: Es fängt mit „' + WORD.slice(0, n) + '“ an.';
+  $('f-hint').textContent = 'Konstantin flüstert: Es fängt mit „' + WORD.slice(0, n) + '“ an.';
 };
-$('gift').onclick = function(){
-  F.taps++; sfx.bell(Math.min(3, F.taps));
-  if (F.taps < 3) { $('gift').className = 'gift t' + F.taps; $('gift-hint').textContent = F.taps === 1 ? 'Noch 2-mal tippen' : 'Noch 1-mal tippen'; return; }
-  S.open = true; save(); reveal(false);
-};
-function reveal(again){
-  $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false; $('f-next').hidden = false;
+// Rubbelfeld über dem Gutschein
+var SC = { on: false, down: false, lx: 0, ly: 0, last: 0, timer: 0 };
+function fillVoucher(){
   $('v-title').textContent = GUTSCHEIN.titel; $('v-text').textContent = GUTSCHEIN.text;
   $('v-von').textContent = GUTSCHEIN.von; $('v-von').hidden = !GUTSCHEIN.von;
+}
+function startScratch(){
+  fillVoucher();
+  $('f-gift').hidden = false; $('voucher').hidden = false; $('f-next').hidden = true; $('scratch-skip').hidden = true;
+  var c = $('scratch'); c.hidden = false; c.style.opacity = 1;
+  var v = $('voucher'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(10, v.clientWidth), h = Math.max(10, v.clientHeight);
+  c.width = w * dpr; c.height = h * dpr;
+  var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#F7D774'); g.addColorStop(0.5, '#E2A93B'); g.addColorStop(1, '#F9E08B');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (var i = 0; i < 90; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.15 + hash(i) * 0.35) + ')'; x.beginPath(); x.arc(hash(i + 7) * w, hash(i + 31) * h, 1 + hash(i + 3) * 2.5, 0, 6.3); x.fill(); }
+  x.fillStyle = '#6B4A12'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 22px Fredoka, system-ui, sans-serif'; x.fillText('Hier rubbeln', w / 2, h / 2 + 30);
+  x.font = '54px ' + (getComputedStyle(document.documentElement).getPropertyValue('--emoji') || 'sans-serif'); x.fillText('🎁', w / 2, h / 2 - 20);
+  SC.on = true; SC.down = false; SC.w = w; SC.h = h;
+  clearTimeout(SC.timer); SC.timer = setTimeout(function(){ if (SC.on) $('scratch-skip').hidden = false; }, 12000);
+}
+function scratchAt(e, start){
+  var c = $('scratch'), r = c.getBoundingClientRect(), px = (e.clientX - r.left) * SC.w / r.width, py = (e.clientY - r.top) * SC.h / r.height, x = c.getContext('2d');
+  x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 46;
+  x.beginPath(); x.moveTo(start ? px : SC.lx, start ? py : SC.ly); x.lineTo(px + 0.01, py); x.stroke();
+  x.globalCompositeOperation = 'source-over';
+  SC.lx = px; SC.ly = py;
+  var t = Date.now();
+  if (t - SC.last > 110) {
+    SC.last = t; noise(0, 0.07, { ft: 'bandpass', f: 2600 + rnd() * 1500, vol: 0.12 });
+    if (scratched() > 0.55) finishScratch();
+  }
+}
+function scratched(){
+  var c = $('scratch'), d;
+  try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; } catch (e) { return 1; }
+  var n = 0, all = 0;
+  for (var i = 3; i < d.length; i += 4 * 37) { all++; if (d[i] < 40) n++; }
+  return n / all;
+}
+function finishScratch(){
+  if (!SC.on) return;
+  SC.on = false; SC.down = false; clearTimeout(SC.timer);
+  var c = $('scratch'); c.style.opacity = 0; setTimeout(function(){ c.hidden = true; }, 650);
+  S.open = true; save(); reveal(false);
+}
+(function(){
+  var c = $('scratch');
+  c.addEventListener('pointerdown', function(e){ if (!SC.on) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {} SC.down = true; scratchAt(e, true); });
+  c.addEventListener('pointermove', function(e){ if (SC.on && SC.down) { e.preventDefault(); scratchAt(e, false); } });
+  ['pointerup', 'pointercancel'].forEach(function(n){ c.addEventListener(n, function(){ SC.down = false; if (SC.on && scratched() > 0.55) finishScratch(); }); });
+  $('scratch-skip').onclick = finishScratch;
+})();
+function reveal(again){
+  $('f-word').hidden = true; $('f-gift').hidden = true; $('voucher').hidden = false; $('f-next').hidden = false; $('scratch-skip').hidden = true;
+  if (again) $('scratch').hidden = true;
+  fillVoucher();
   if (!again) sfx.fanfare();
   music('stille'); confetti();
 }
@@ -1257,7 +1320,7 @@ function confetti(){
 
 // ====== Start ======
 $('snd').textContent = S.mute ? '🔇' : '🔊';
-if (TEST) window.LISA = { S: S, E: E, G: G, A: A, M: M, cur: function(){ return cur; }, word: WORD, perm: PERM, open: openGame, map: showMap, fin: showFinal, save: save, letters: lettersFor };
+if (TEST) window.LISA = { S: S, E: E, G: G, A: A, M: M, cur: function(){ return cur; }, word: WORD, perm: PERM, open: openGame, map: showMap, fin: showFinal, sc: startScratch, save: save, letters: lettersFor };
 if (S.started) {
   // Ton darf erst nach dem ersten Tippen starten, deshalb die Karte zunächst ohne Musik zeigen
   showScreen('map'); buildMap(); drawMap();
