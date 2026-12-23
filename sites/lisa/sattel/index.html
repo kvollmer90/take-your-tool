@@ -344,6 +344,15 @@ nav.tabs button.on{color:var(--leder);background:#EFE3D5}
   <p class="lead">Trag jeden Sattel ein, den du probierst. Nach dem dritten weiß man sonst nicht mehr, welcher welcher war.</p>
   <div id="sat-list"></div>
   <button class="btn" id="sat-add" type="button">+ Sattel hinzufügen</button>
+
+  <h2 id="einloesen">Gutschein einlösen 🎁</h2>
+  <p class="lead">Wenn du dich entschieden hast: Trag dein PayPal ein und schick Konstantin die fertige Nachricht per WhatsApp. Er überweist dir dann den Gutscheinbetrag.</p>
+  <div class="card">
+    <div id="f-einl"></div>
+    <label class="f">So sieht die Nachricht aus<textarea id="einl-text" readonly rows="7"></textarea></label>
+    <button class="btn" id="einl-send" type="button">Per WhatsApp an Konstantin senden</button>
+    <p class="small" id="einl-ok"></p>
+  </div>
 </section>
 
 <!-- ================= ADRESSEN ================= -->
@@ -395,7 +404,8 @@ var $ = function(id){ return document.getElementById(id); };
 function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
 // ====== Von Konstantin anzupassen ======
-var BETRAG = 750;         // Höhe des Gutscheins in Euro (0 = Feld bleibt leer)
+var BETRAG = 750;        // Höhe des Gutscheins in Euro (0 = Feld bleibt leer)
+var WHATSAPP = '';       // Konstantins WhatsApp-Nummer mit Ländervorwahl, nur Ziffern (z. B. 4917612345678). Leer = Lisa wählt den Kontakt selbst.
 // =================================
 
 /*DATEN-START*/
@@ -480,7 +490,7 @@ var MAIL = {
 
 // ====== Speicher ======
 var KEY = 'lisa-sattel-v1';
-var S = { checks: {}, quiz: {}, pferd: {}, reiter: {}, alt: {}, budget: {}, saettel: [], merk: {} };
+var S = { checks: {}, quiz: {}, pferd: {}, reiter: {}, alt: {}, budget: {}, saettel: [], merk: {}, einl: {} };
 try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) for (var k in S) if (raw[k] != null) S[k] = raw[k]; } catch (e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -491,7 +501,7 @@ var PLAN = [
   ['p3', 'Budget festlegen', 'Ebenfalls unter „Angaben“: Du rechnest aus, was nach Anpassung und Zubehör für den Sattel bleibt.', 'wir', 'Zum Budget'],
   ['p4', 'Sattler aussuchen und Termin machen', 'Unter „Sattler“ wartet deine fertige Anfrage. Zwei oder drei Adressen aussuchen, Anfrage schicken oder anrufen, Preise und Ablauf erfragen.', 'adr', 'Zur Anfrage'],
   ['p5', 'Probe reiten und vergleichen', 'Mindestens zwei bis drei Sättel, jeden in Schritt, Trab und Galopp. Unter „Vergleich“ notieren.', 'saettel', 'Zum Vergleich'],
-  ['p6', 'Entscheiden und kaufen', 'Eine Nacht darüber schlafen. Probezeit, Nachkontrolle und Rückgabe schriftlich festhalten. Was dabei zählt, steht unter „Wissen“.', 'wissen', 'Zum Wissen'],
+  ['p6', 'Entscheiden, Gutschein einlösen, kaufen', 'Eine Nacht darüber schlafen. Probezeit, Nachkontrolle und Rückgabe schriftlich festhalten (mehr dazu unter „Wissen“). Dann unter „Vergleich“ den Gutschein einlösen.', 'einloesen', 'Gutschein einlösen'],
   ['p7', 'Nachkontrolle', 'Nach etwa 6 bis 12 Wochen im neuen Sattel prüfen lassen. Danach mindestens einmal im Jahr, bei jungen Pferden oder im Muskelaufbau eher alle paar Monate.']
 ];
 var CL = {
@@ -605,6 +615,10 @@ var FORMS = {
     ['gurt', 'Neuer Gurt (€)', 'number'],
     ['zubehoer', 'Bügel, Riemen, Unterlage (€)', 'number'],
     ['nach', 'Nachkontrolle, Nachpolstern (€)', 'number']
+  ],
+  einl: [
+    ['paypal', 'Dein PayPal (E-Mail-Adresse oder Handynummer)', 'text', 'Die Adresse, mit der du dich bei PayPal anmeldest'],
+    ['sattel', 'Für welchen Sattel? (freiwillig)', 'text', 'Zum Beispiel Marke, Modell und Preis']
   ]
 };
 function field(obj, f, onch){
@@ -628,7 +642,7 @@ function budget(){
     var tr = el('tr', r[2] || ''); tr.appendChild(el('td', null, r[0])); tr.appendChild(el('td', null, r[1])); t.appendChild(tr);
   });
   $('b-hint').textContent = ein === 0 ? 'Trag oben deine Zahlen ein. Die Nebenkosten darfst du schätzen, der Sattler nennt sie dir auf Nachfrage vorab.' : rest < 0 ? 'Die Nebenkosten sind höher als das Budget. Prüf die Zahlen noch einmal.' : 'Sättel, die darüber liegen, sind im Reiter „Vergleich“ rot markiert.';
-  S.budget.rest = rest; satList(); summary();
+  S.budget.rest = rest; satList(); summary(); einl();
 }
 
 // ====== Sättel vergleichen ======
@@ -680,6 +694,22 @@ function satList(){
   });
 }
 $('sat-add').onclick = function(){ S.saettel.push({}); save(); if (document.activeElement) document.activeElement.blur(); satList(); };
+
+// ====== Gutschein einlösen ======
+function einl(){
+  var e = S.einl, gut = num(S.budget.gutschein) || BETRAG;
+  var t = 'Hallo Konstantin, ich möchte meinen Weihnachtsgutschein' + (gut ? ' über ' + eur(gut) : '') + ' für Continas neuen Sattel einlösen. 🐴🎁\n'
+    + (e.sattel ? 'Sattel: ' + e.sattel + '\n' : '') + 'Mein PayPal: ' + (e.paypal || '(bitte oben eintragen)') + '\nDanke! Lisa';
+  $('einl-text').value = t;
+  if (e.sent && !$('einl-ok').textContent) $('einl-ok').textContent = 'Du hast die Nachricht schon einmal geöffnet (' + e.sent + '). Du kannst sie jederzeit erneut senden.';
+}
+$('einl-send').onclick = function(){
+  var ok = $('einl-ok');
+  if (!String(S.einl.paypal || '').trim()) { ok.textContent = 'Trag bitte zuerst dein PayPal ein, damit Konstantin weiß, wohin das Geld soll.'; var i = document.querySelector('#f-einl input'); if (i) i.focus(); return; }
+  einl(); S.einl.sent = new Date().toLocaleDateString('de-DE'); save();
+  ok.textContent = 'WhatsApp öffnet sich mit der fertigen Nachricht. Dort nur noch auf „Senden“ tippen.';
+  window.open('https://wa.me/' + WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent($('einl-text').value), '_blank');
+};
 
 // ====== Zusammenfassung ======
 function line(label, v){ return v ? label + ': ' + v + '\n' : ''; }
@@ -879,11 +909,13 @@ var ml = MAIL[a.name], ok = el('p', 'small');
 // ====== Reiter unten ======
 var TABS = ['weg', 'wir', 'adr', 'saettel', 'wissen'];
 function show(t, keep){
+  var jump = t === 'einloesen'; if (jump) t = 'saettel';
   if (TABS.indexOf(t) < 0) t = 'weg';
   TABS.forEach(function(x){ $('t-' + x).hidden = x !== t; });
   [].forEach.call($('tabs').children, function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
   summary();
   if (!keep) { try { history.replaceState(null, '', '#' + t); } catch (e) {} window.scrollTo(0, 0); }
+  if (jump) setTimeout(function(){ $('einloesen').scrollIntoView(); }, 60);
 }
 [].forEach.call($('tabs').children, function(b){ b.onclick = function(){ show(b.getAttribute('data-t')); }; });
 [].forEach.call(document.querySelectorAll('[data-go]'), function(b){ b.onclick = function(){ show(b.getAttribute('data-go')); }; });
@@ -892,7 +924,7 @@ function show(t, keep){
 if (BETRAG > 0 && S.budget.gutschein == null) S.budget.gutschein = BETRAG;
 checklist($('plan'), PLAN); checklist($('cl-gebraucht'), CL.gebraucht); checklist($('cl-termin'), CL.termin);
 buildQuiz();
-form('f-pferd', 'pferd', summary); form('f-reiter', 'reiter', summary); form('f-alt', 'alt', summary); form('f-budget', 'budget', budget);
+form('f-pferd', 'pferd', summary); form('f-reiter', 'reiter', summary); form('f-alt', 'alt', summary); form('f-budget', 'budget', budget); form('f-einl', 'einl', einl);
 budget(); buildData(); progress(); fotoDraw(); summary();
 dbOpen(function(){ fotoDraw(); summary(); });
 show((location.hash || '#weg').slice(1), true);
