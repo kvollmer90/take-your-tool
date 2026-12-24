@@ -382,7 +382,7 @@ function home(e) {
 
   return e.json(200, {
     cats: outCats, open: outOpen, resume: resume, names: outNames, me: userName(e.auth),
-    counts: COUNTS, rounds: ROUNDS, secs: SECS, maxSeats: MAX_SEATS,
+    counts: COUNTS, rounds: ROUNDS, secs: SECS, maxSeats: MAX_SEATS, canInvite: isOwner(app, e.auth),
   });
 }
 
@@ -655,6 +655,91 @@ function ranking(e) {
 // Gleicht die Tabelle quiz_questions mit den Dateien in pocketbase/import/quiz/*.json ab.
 // Format je Datei: { "cat": "Geografie", "q": [["Frage", "richtig", "falsch", "falsch", "falsch", "Gut zu wissen (darf fehlen)"], ...] }
 // Neue Fragen kommen dazu, geänderte werden angepasst, entfernte werden abgeschaltet (nie gelöscht).
+// ---------- Einladung ----------
+// Der Besitzer lädt einen Mitspieler mit Name und E-Mail ein und bekommt einen Link zum Weitergeben.
+// Über den Link wählt der Mitspieler sein Passwort selbst. Der Link ist ein Passwort-Token von PocketBase:
+// er gilt so lange, wie in der Tabelle "users" eingestellt (Standard 30 Minuten), und nur, bis ein Passwort gesetzt ist.
+
+// Besitzer ist, wessen E-Mail in QUIZ_OWNER_EMAIL bzw. PC_OWNER_EMAIL steht oder zu einem Admin-Konto von PocketBase gehört.
+function isOwner(app, auth) {
+  const mail = String(auth.getString("email") || "").trim().toLowerCase();
+  if (!mail) return false;
+  const env = String($os.getenv("QUIZ_OWNER_EMAIL") || $os.getenv("PC_OWNER_EMAIL") || "").trim().toLowerCase();
+  if (env && env === mail) return true;
+  try {
+    app.findAuthRecordByEmail("_superusers", mail);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function invite(e) {
+  const app = e.app;
+  if (!isOwner(app, e.auth)) throw new ForbiddenError("Einladen kann nur der Besitzer der Seite.");
+  const body = e.requestInfo().body || {};
+  const name = cleanName(body.name);
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!name) throw new BadRequestError("Bitte einen Namen eintragen.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new BadRequestError("Bitte eine gültige E-Mail-Adresse eintragen.");
+
+  let rec = null;
+  let existed = false;
+  try {
+    rec = app.findAuthRecordByEmail("users", email);
+    existed = true;
+  } catch (_) {
+    rec = new Record(app.findCollectionByNameOrId("users"));
+    rec.setEmail(email);
+    rec.set("name", name);
+    rec.setVerified(true);
+    rec.setPassword($security.randomString(40)); // Platzhalter, den niemand kennt; das echte Passwort wählt der Mitspieler
+    try {
+      app.save(rec);
+    } catch (err) {
+      console.log("[quiz] Einladung fehlgeschlagen: " + err);
+      throw new BadRequestError("Das Konto konnte nicht angelegt werden.");
+    }
+  }
+  return e.json(200, {
+    token: rec.newPasswordResetToken(),
+    name: cleanName(rec.getString("name")) || name,
+    existed: existed,
+    minutes: Math.round(rec.collection().passwordResetToken.duration / 60),
+  });
+}
+
+function invitedRecord(app, token) {
+  let rec = null;
+  try {
+    rec = app.findAuthRecordByToken(String(token || ""), "passwordReset");
+  } catch (_) {}
+  if (!rec || rec.collection().name !== "users") throw new BadRequestError("Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte um einen neuen.");
+  return rec;
+}
+
+// ohne Anmeldung: zeigt nur, für wen der Link gilt
+function inviteCheck(e) {
+  const rec = invitedRecord(e.app, (e.requestInfo().body || {}).token);
+  return e.json(200, { name: userName(rec) });
+}
+
+// ohne Anmeldung: Passwort setzen und gleich anmelden
+function inviteAccept(e) {
+  const body = e.requestInfo().body || {};
+  const rec = invitedRecord(e.app, body.token);
+  const pw = String(body.password || "");
+  if (pw.length < 8) throw new BadRequestError("Das Passwort braucht mindestens 8 Zeichen.");
+  if (pw.length > 71) throw new BadRequestError("Das Passwort ist zu lang (höchstens 71 Zeichen).");
+  rec.setPassword(pw);
+  try {
+    e.app.save(rec);
+  } catch (err) {
+    throw new BadRequestError("Dieses Passwort wurde nicht angenommen. Bitte ein anderes wählen.");
+  }
+  return $apis.recordAuthResponse(e, rec, "password");
+}
+
 function syncLibrary(app) {
   const dir = $os.getenv("QUIZ_IMPORT_DIR") || `${__hooks}/../import/quiz`;
   const want = {};
@@ -726,4 +811,4 @@ function syncLibrary(app) {
   console.log("[quiz] Fragenbibliothek: " + total + " Fragen aus " + files + " Dateien (neu " + added + ", geändert " + changed + ", abgeschaltet " + off + ")");
 }
 
-module.exports = { home, create, join, start, answer, advance, end, state, log, ranking, syncLibrary };
+module.exports = { home, create, join, start, answer, advance, end, state, log, ranking, syncLibrary, invite, inviteCheck, inviteAccept };

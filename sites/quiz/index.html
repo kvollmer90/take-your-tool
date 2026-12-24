@@ -248,13 +248,17 @@ const RANK={lobby:0,ready:1,question:2,reveal:3,done:4};
 // ---------- Navigation über die Adresse (#r=<id>, #neu-turns, #neu-live, #neu-solo) ----------
 function go(hash){ if(location.hash===hash||(!hash&&!location.hash)) route(); else location.hash=hash; }
 window.addEventListener("hashchange",route);
+const inviteToken=()=>{const m=location.hash.match(/^#einladung=([\w.\-]+)$/);return m?m[1]:null;};
 function route(){
-  if(!auth?.token) return;
+  const inv=inviteToken();
+  if(inv){ stopRound(); showInvite(inv); return; }
+  if(!auth?.token){ showLogin(); return; }
   const m=location.hash.match(/^#r=([a-z0-9]+)$/i), n=location.hash.match(/^#neu-(turns|live|solo)$/);
   stopRound();
   window.scrollTo(0,0);
   if(m) openRound(m[1]);
   else if(n) showSetup(n[1]);
+  else if(location.hash==="#einladen") showInviteForm();
   else showHome();
 }
 $("homeLink").addEventListener("click",e=>{e.preventDefault();go("");});
@@ -289,7 +293,8 @@ function drawHome(){
           [["","Alle"],["turns","Quizabend"],["live","Schnellrunde"],["solo","Solo"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(rankMode===v),onclick:()=>{rankMode=v;drawHome();loadRanking();}},l))),
         h("div",{class:"tbl",id:"rank"},h("div",{class:"empty"},"Wird geladen…")))),
     h("section",{id:"recentBox",hidden:true},h("h2",{},"Letzte Spiele"),h("div",{class:"tbl recent",id:"recent"})),
-    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien. Jede richtige Antwort zählt einen Punkt.`)
+    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien. Jede richtige Antwort zählt einen Punkt.`),
+    HOME.canInvite?h("div",{},h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#einladen")},"Mitspieler einladen")):null
   );
 }
 async function loadRanking(){
@@ -713,7 +718,81 @@ $("login").addEventListener("submit",async e=>{
 });
 $("logout").addEventListener("click",()=>{saveAuth(null);try{localStorage.removeItem("bg-auth");}catch(e){}showLogin();});
 
+// ---------- Einladung ----------
+// Besitzer: Name und E-Mail eintragen, Link weitergeben. Der Mitspieler wählt über den Link sein Passwort selbst.
+function showInviteForm(){
+  if(!HOME){ pb("/api/quiz/home").then(d=>{HOME=d;if(location.hash==="#einladen")showInviteForm();}).catch(()=>{}); show(h("p",{class:"muted"},"Wird geladen…")); return; }
+  if(!HOME.canInvite){ go(""); return; }
+  const name=h("input",{type:"text",maxlength:24,placeholder:"Name im Quiz",autocomplete:"off",required:true,"aria-label":"Name"});
+  const mail=h("input",{type:"email",placeholder:"E-Mail",autocomplete:"off",autocapitalize:"none",required:true,"aria-label":"E-Mail"});
+  const status=h("p",{class:"status err",role:"status"});
+  const btn=h("button",{class:"btn",type:"submit"},"Link erzeugen");
+  const out=h("div",{class:"stack"});
+  const form=h("form",{class:"login card",onsubmit:async e=>{
+    e.preventDefault(); status.textContent=""; btn.disabled=true;
+    try{
+      const d=await pb("/api/quiz/invite",{json:{name:name.value,email:mail.value}});
+      const url=`${location.origin}${location.pathname}#einladung=${d.token}`;
+      const text=`Hallo ${d.name}, hier ist dein Zugang zum Quiz. Der Link gilt ${d.minutes} Minuten: Passwort wählen und los.`;
+      const note=h("p",{class:"status",role:"status"});
+      const copy=async()=>{ try{ await navigator.clipboard.writeText(url); note.textContent="Link kopiert."; }catch(err){ note.textContent="Kopieren ging nicht. Bitte den Link unten von Hand markieren."; } };
+      out.replaceChildren(h("div",{class:"login card"},
+        h("span",{class:"flbl"},`Link für ${d.name}`),
+        h("p",{class:"small"},d.existed?"Dieses Konto gab es schon. Mit dem Link wählt die Person ein neues Passwort.":"Konto angelegt. Mit dem Link wählt die Person ihr Passwort selbst."),
+        navigator.share?h("button",{class:"btn",type:"button",onclick:()=>navigator.share({text,url}).catch(()=>{})},"Link teilen"):null,
+        h("button",{class:navigator.share?"btn sec":"btn",type:"button",onclick:copy},"Link kopieren"),
+        h("input",{type:"text",readonly:true,value:url,"aria-label":"Einladungslink",onfocus:e=>e.target.select()}),
+        note,
+        h("p",{class:"small muted"},`Gilt ${d.minutes} Minuten und nur einmal. Von außen muss die E-Mail-Adresse außerdem bei Cloudflare freigeschaltet sein.`)));
+      name.value=""; mail.value="";
+    }catch(err){ status.textContent=err.message||"Das hat nicht geklappt."; }
+    btn.disabled=false;
+  }},
+    h("span",{class:"flbl"},"Mitspieler einladen"),
+    h("p",{class:"small muted"},"Du bekommst einen Link zum Weitergeben. Darüber wählt die Person ihr Passwort selbst."),
+    name,mail,btn,status);
+  show(form,out,h("div",{},h("button",{class:"link",type:"button",onclick:()=>go("")},"← Zurück")));
+  name.focus();
+}
+// Mitspieler: über den Link Passwort wählen, danach ist man angemeldet
+async function showInvite(token){
+  es?.close(); es=null; $("login").hidden=true; $("who").hidden=true;
+  const leave=()=>{ history.replaceState(null,"",location.pathname); start(); };
+  show(h("p",{class:"muted"},"Wird geladen…"));
+  let who;
+  try{
+    const r=await fetch(API+"/api/quiz/invite/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error(d?.message||"");
+    who=d.name;
+  }catch(err){
+    show(h("div",{class:"login card"},h("span",{class:"flbl"},"Einladung"),
+      h("p",{class:"status err"},err.message||"Der Link konnte nicht geprüft werden. Bitte später noch einmal versuchen."),
+      h("button",{class:"btn sec",type:"button",onclick:leave},"Zur Anmeldung")));
+    return;
+  }
+  const p1=h("input",{type:"password",autocomplete:"new-password",placeholder:"Passwort (mindestens 8 Zeichen)",minlength:8,maxlength:71,required:true,"aria-label":"Passwort"});
+  const p2=h("input",{type:"password",autocomplete:"new-password",placeholder:"Passwort wiederholen",required:true,"aria-label":"Passwort wiederholen"});
+  const status=h("p",{class:"status err",role:"status"});
+  const btn=h("button",{class:"btn",type:"submit"},"Speichern und loslegen");
+  show(h("form",{class:"login card",onsubmit:async e=>{
+    e.preventDefault(); status.textContent="";
+    if(p1.value!==p2.value){ status.textContent="Die beiden Passwörter sind nicht gleich."; return; }
+    btn.disabled=true;
+    try{
+      const r=await fetch(API+"/api/quiz/invite/accept",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password:p1.value})});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok) throw new Error(d?.message||"Das hat nicht geklappt.");
+      saveAuth({token:d.token,record:d.record}); HOME=null; leave();
+    }catch(err){ status.textContent=err.message||"Das hat nicht geklappt."; btn.disabled=false; }
+  }},
+    h("span",{class:"flbl"},"Willkommen beim Quiz"),
+    h("p",{},`Hallo ${who}! Wähle ein Passwort. Damit und mit deiner E-Mail-Adresse meldest du dich künftig an.`),
+    p1,p2,btn,status));
+}
+
 async function start(){
+  if(inviteToken()){route();return;}
   if(!auth?.token){showLogin();return;}
   try{const r=await pb("/api/collections/users/auth-refresh",{method:"POST"}); saveAuth({token:r.token,record:r.record});}
   catch(e){if(!auth) return; /* offline o. ä.: alten Token weiterverwenden */}

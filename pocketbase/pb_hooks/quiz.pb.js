@@ -26,3 +26,8 @@ routerAdd("POST", "/api/quiz/rounds/{id}/start", (e) => require(`${__hooks}/quiz
 routerAdd("POST", "/api/quiz/rounds/{id}/answer", (e) => require(`${__hooks}/quiz_lib.js`).answer(e), $apis.requireAuth("users"));
 routerAdd("POST", "/api/quiz/rounds/{id}/advance", (e) => require(`${__hooks}/quiz_lib.js`).advance(e), $apis.requireAuth("users"));
 routerAdd("POST", "/api/quiz/rounds/{id}/end", (e) => require(`${__hooks}/quiz_lib.js`).end(e), $apis.requireAuth("users"));
+
+// Einladung: Der Besitzer erzeugt einen Link, der Mitspieler wählt darüber sein Passwort (deshalb ohne Anmeldung).
+routerAdd("POST", "/api/quiz/invite", (e) => require(`${__hooks}/quiz_lib.js`).invite(e), $apis.requireAuth("users"));
+routerAdd("POST", "/api/quiz/invite/check", (e) => require(`${__hooks}/quiz_lib.js`).inviteCheck(e));
+routerAdd("POST", "/api/quiz/invite/accept", (e) => require(`${__hooks}/quiz_lib.js`).inviteAccept(e));
