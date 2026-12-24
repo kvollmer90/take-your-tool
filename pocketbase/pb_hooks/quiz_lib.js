@@ -18,6 +18,8 @@ const COUNTS = [5, 10, 15, 20]; // Fragen in Schnellrunde und Solo
 const ROUNDS = [3, 5, 8, 13]; // Runden beim Quizabend
 const SECS = [0, 10, 15, 20, 30]; // 0 = ohne Zeit (nicht in der Schnellrunde)
 const MAX_SEATS = 6;
+const LEVELS = [1, 2, 3, 4, 5]; // 1 Leicht, 2 Mittel, 3 Schwer, 4 Sehr schwer, 5 Experte
+const DEFAULT_LEVEL = 2; // für Fragen ohne Angabe in der Datei
 
 function jget(rec, field, fallback) {
   try {
@@ -42,6 +44,16 @@ function list(goSlice) {
   const out = [];
   for (let i = 0; i < goSlice.length; i++) out.push(goSlice[i]);
   return out;
+}
+
+// gewählte Stufen aus einer Anfrage: sortiert, ohne Doppelte; leer = alle
+function cleanLevels(v) {
+  const out = [];
+  for (const x of Array.isArray(v) ? v : []) {
+    const n = Number(x);
+    if (LEVELS.indexOf(n) >= 0 && out.indexOf(n) < 0) out.push(n);
+  }
+  return out.length === LEVELS.length ? [] : out.sort();
 }
 
 function cleanName(s) {
@@ -95,6 +107,7 @@ function publicRound(r) {
     host: r.getString("host"),
     host_name: r.getString("host_name"),
     cats: jget(r, "cats", []),
+    levels: jget(r, "levels", []),
     rounds: r.getInt("rounds"),
     count: r.getInt("count"),
     secs: r.getInt("secs"),
@@ -125,13 +138,15 @@ function publicPlayer(p) {
   };
 }
 
-// Alle aktiven Fragen der gewählten Kategorien, je Kategorie gemischt.
-// Fragen, die einer der Spieler schon hatte, stehen hinten.
-function questionPool(app, cats, userIds) {
-  const rows = arrayOf(new DynamicModel({ id: "", cat: "" }));
-  app.db().newQuery("SELECT id, cat FROM quiz_questions WHERE active = 1").all(rows);
+// Alle aktiven Fragen der gewählten Kategorien und Stufen, je Kategorie gemischt.
+// Fragen, die einer der Spieler schon hatte, stehen hinten. levelOf sagt zu jeder Frage die Stufe.
+function questionPool(app, cats, userIds, levels) {
+  const rows = arrayOf(new DynamicModel({ id: "", cat: "", level: 0 }));
+  app.db().newQuery("SELECT id, cat, level FROM quiz_questions WHERE active = 1").all(rows);
   const want = {};
   for (const c of cats) want[c] = true;
+  levels = levels || [];
+  const levelOf = {};
 
   const seen = {};
   if (userIds.length) {
@@ -148,7 +163,10 @@ function questionPool(app, cats, userIds) {
   const byCat = {};
   for (let i = 0; i < rows.length; i++) {
     const c = rows[i].cat;
+    const lv = rows[i].level || DEFAULT_LEVEL;
     if (cats.length && !want[c]) continue;
+    if (levels.length && levels.indexOf(lv) < 0) continue;
+    levelOf[rows[i].id] = lv;
     (byCat[c] = byCat[c] || []).push(rows[i].id);
   }
   for (const c in byCat) {
@@ -156,12 +174,12 @@ function questionPool(app, cats, userIds) {
     byCat[c] = ids.filter((id) => !seen[id]).concat(ids.filter((id) => seen[id]));
     byCat[c].fresh = ids.filter((id) => !seen[id]).length;
   }
-  return byCat;
+  return { byCat: byCat, levelOf: levelOf };
 }
 
 // Schnellrunde und Solo: n Fragen quer durch die Kategorien, neue zuerst.
-function pickQuestions(app, cats, n, userIds) {
-  const byCat = questionPool(app, cats, userIds);
+function pickQuestions(app, cats, n, userIds, levels) {
+  const byCat = questionPool(app, cats, userIds, levels).byCat;
   const fresh = [], old = [];
   for (const c in byCat) {
     byCat[c].forEach((id, i) => (i < byCat[c].fresh ? fresh : old).push(id));
@@ -170,16 +188,28 @@ function pickQuestions(app, cats, n, userIds) {
 }
 
 // Quizabend: je Runde eine Kategorie, darin für jeden Platz eine eigene Frage. Wer anfängt, wechselt von Runde zu Runde.
+// Damit es gerecht bleibt, haben die Fragen einer Runde möglichst alle dieselbe Stufe (je Runde zufällig gewählt).
 function planTurns(app, round, players) {
   const n = players.length;
   const users = players.map((p) => p.getString("user")).filter((u) => u);
-  const byCat = questionPool(app, jget(round, "cats", []), users);
+  const pool = questionPool(app, jget(round, "cats", []), users, jget(round, "levels", []));
+  const byCat = pool.byCat;
   const cats = shuffle(Object.keys(byCat).filter((c) => byCat[c].length >= n)).slice(0, round.getInt("rounds"));
   const qids = [], plan = [];
   cats.forEach((cat, r) => {
+    const ids = byCat[cat];
+    const isFresh = {};
+    ids.forEach((id, i) => { isFresh[id] = i < ids.fresh; });
+    const groups = {};
+    ids.forEach((id) => { (groups[pool.levelOf[id]] = groups[pool.levelOf[id]] || []).push(id); });
+    let options = Object.keys(groups).filter((lv) => groups[lv].length >= n);
+    const unseen = options.filter((lv) => groups[lv].slice(0, n).every((id) => isFresh[id]));
+    if (unseen.length) options = unseen;
+    const lv = options.length ? options[Math.floor(Math.random() * options.length)] : null;
+    const pick = lv ? groups[lv].slice(0, n) : ids.slice(0, n);
     for (let k = 0; k < n; k++) {
-      qids.push(byCat[cat][k]);
-      plan.push({ seat: players[(r + k) % n].getInt("seat"), r: r, k: k, cat: cat });
+      qids.push(pick[k]);
+      plan.push({ seat: players[(r + k) % n].getInt("seat"), r: r, k: k, cat: cat, lv: pool.levelOf[pick[k]] });
     }
   });
   round.set("qids", qids);
@@ -193,13 +223,13 @@ function planTurns(app, round, players) {
 function begin(app, round) {
   const players = playersOf(app, round.id);
   if (round.getString("mode") === "turns") {
-    if (!planTurns(app, round, players)) return "In den gewählten Kategorien gibt es nicht genug Fragen.";
+    if (!planTurns(app, round, players)) return "In den gewählten Kategorien und Stufen gibt es nicht genug Fragen.";
     setReady(app, round, 0);
     return null;
   }
   const users = players.map((p) => p.getString("user")).filter((u) => u);
-  const qids = pickQuestions(app, jget(round, "cats", []), round.getInt("count"), users);
-  if (!qids.length) return "In den gewählten Kategorien gibt es keine Fragen.";
+  const qids = pickQuestions(app, jget(round, "cats", []), round.getInt("count"), users, jget(round, "levels", []));
+  if (!qids.length) return "In den gewählten Kategorien und Stufen gibt es keine Fragen.";
   round.set("qids", qids);
   round.set("count", qids.length);
   startQuestion(app, round, 0);
@@ -226,7 +256,7 @@ function setReady(app, round, idx) {
   resetAnswered(app, round.id);
   round.set("idx", idx);
   round.set("state", "ready");
-  round.set("turn", { seat: t.seat, name: name, r: t.r, k: t.k, n: players.length, rounds: round.getInt("rounds"), cat: t.cat });
+  round.set("turn", { seat: t.seat, name: name, r: t.r, k: t.k, n: players.length, rounds: round.getInt("rounds"), cat: t.cat, level: t.lv || 0 });
   round.set("q", null);
   app.save(round);
 }
@@ -248,7 +278,7 @@ function startQuestion(app, round, idx) {
   const secs = round.getInt("secs");
   round.set("idx", idx);
   round.set("state", "question");
-  round.set("q", { cat: q.getString("cat"), text: q.getString("text"), answers: order.map((i) => String(ans[i])) });
+  round.set("q", { cat: q.getString("cat"), level: q.getInt("level") || DEFAULT_LEVEL, text: q.getString("text"), answers: order.map((i) => String(ans[i])) });
   round.set("sol", order.indexOf(0));
   round.set("q_start", now);
   round.set("q_ends", secs > 0 ? now + secs * 1000 : 0);
@@ -356,6 +386,23 @@ function home(e) {
       console.log("[quiz] Fragenbibliothek konnte nicht geladen werden: " + err);
     }
   }
+  // Stufen mit Anzahl. Steht bei Fragen noch keine Stufe (gleich nach einem Update), den Abgleich einmal nachholen.
+  const lsql = "SELECT level, count(*) AS n FROM quiz_questions WHERE active = 1 GROUP BY level";
+  let lrows = arrayOf(new DynamicModel({ level: 0, n: 0 }));
+  app.db().newQuery(lsql).all(lrows);
+  for (let i = 0; i < lrows.length; i++) {
+    if (lrows[i].level) continue;
+    try {
+      syncLibrary(app);
+      lrows = arrayOf(new DynamicModel({ level: 0, n: 0 }));
+      app.db().newQuery(lsql).all(lrows);
+    } catch (err) {
+      console.log("[quiz] Fragenbibliothek konnte nicht geladen werden: " + err);
+    }
+    break;
+  }
+  const perLevel = {};
+  for (let i = 0; i < lrows.length; i++) perLevel[lrows[i].level || DEFAULT_LEVEL] = (perLevel[lrows[i].level || DEFAULT_LEVEL] || 0) + lrows[i].n;
   const outCats = [];
   for (let i = 0; i < cats.length; i++) outCats.push({ name: cats[i].cat, n: cats[i].n });
 
@@ -383,6 +430,7 @@ function home(e) {
   return e.json(200, {
     cats: outCats, open: outOpen, resume: resume, names: outNames, me: userName(e.auth),
     counts: COUNTS, rounds: ROUNDS, secs: SECS, maxSeats: MAX_SEATS, canInvite: isOwner(app, e.auth),
+    levels: LEVELS.map((lv) => ({ level: lv, n: perLevel[lv] || 0 })),
   });
 }
 
@@ -396,6 +444,7 @@ function create(e) {
   let secs = SECS.indexOf(Number(body.secs)) >= 0 ? Number(body.secs) : 20;
   if (mode === "live" && secs === 0) secs = 20;
   const cats = Array.isArray(body.cats) ? body.cats.slice(0, 60).map((c) => String(c).slice(0, 60)) : [];
+  const levels = cleanLevels(body.levels);
 
   const names = [];
   if (shared) {
@@ -419,6 +468,7 @@ function create(e) {
     round.set("host", e.auth.id);
     round.set("host_name", userName(e.auth));
     round.set("cats", cats);
+    round.set("levels", levels);
     round.set("rounds", mode === "turns" ? rounds : 0);
     round.set("count", mode === "turns" ? 0 : count);
     round.set("secs", secs);
@@ -435,7 +485,7 @@ function create(e) {
       addPlayer(tx, round, 0, userName(e.auth), e.auth.id);
     }
     if (shared || mode === "solo") fail = begin(tx, round);
-    else if (!Object.keys(questionPool(tx, cats, [])).length) fail = "In den gewählten Kategorien gibt es keine Fragen.";
+    else if (!Object.keys(questionPool(tx, cats, [], levels).byCat).length) fail = "In den gewählten Kategorien und Stufen gibt es keine Fragen.";
     if (fail) tx.delete(round);
   });
   if (fail) throw new BadRequestError(fail);
@@ -609,14 +659,14 @@ function log(e) {
     if (!(qid in cache)) {
       try {
         const q = app.findRecordById("quiz_questions", qid);
-        cache[qid] = { cat: q.getString("cat"), q: q.getString("text"), correct: String(jget(q, "answers", [""])[0]), ex: q.getString("info") };
+        cache[qid] = { cat: q.getString("cat"), level: q.getInt("level") || DEFAULT_LEVEL, q: q.getString("text"), correct: String(jget(q, "answers", [""])[0]), ex: q.getString("info") };
       } catch (_) {
-        cache[qid] = { cat: "", q: "(Frage nicht mehr vorhanden)", correct: "", ex: "" };
+        cache[qid] = { cat: "", level: 0, q: "(Frage nicht mehr vorhanden)", correct: "", ex: "" };
       }
     }
     const q = cache[qid];
     return {
-      idx: a.getInt("idx"), seat: a.getInt("seat"), cat: q.cat, q: q.q, correct: q.correct, ex: q.ex,
+      idx: a.getInt("idx"), seat: a.getInt("seat"), cat: q.cat, level: q.level, q: q.q, correct: q.correct, ex: q.ex,
       picked: a.getInt("choice") < 0 ? null : a.getString("picked"), ok: a.getBool("ok"), ms: a.getInt("ms"),
     };
   });
@@ -757,9 +807,17 @@ function syncLibrary(app) {
     }
     files++;
     const cat = String(data.cat || name.replace(/\.json$/, ""));
-    for (const row of data.q || []) {
+    for (const raw of data.q || []) {
+      // Die Stufe (1 bis 5) steht als Zahl vorn. Fehlt sie, gilt die Frage als "Mittel".
+      let row = raw;
+      let level = DEFAULT_LEVEL;
+      if (Array.isArray(raw) && typeof raw[0] === "number") {
+        if (LEVELS.indexOf(raw[0]) >= 0) level = raw[0];
+        else console.log("[quiz] " + name + ": unbekannte Stufe " + raw[0] + ", nehme " + DEFAULT_LEVEL + ": " + JSON.stringify(raw).slice(0, 80));
+        row = raw.slice(1);
+      }
       if (!Array.isArray(row) || row.length < 5 || row.length > 6) {
-        console.log("[quiz] " + name + ": Frage braucht 5 oder 6 Einträge (Frage, 4 Antworten, Erklärung): " + JSON.stringify(row).slice(0, 80));
+        console.log("[quiz] " + name + ": Frage braucht 5 oder 6 Einträge (Frage, 4 Antworten, Erklärung), davor wahlweise die Stufe: " + JSON.stringify(raw).slice(0, 80));
         continue;
       }
       const text = String(row[0]).trim();
@@ -769,13 +827,15 @@ function syncLibrary(app) {
         console.log("[quiz] doppelte Frage übersprungen: " + text);
         continue;
       }
-      want[text] = { cat: cat, answers: answers, info: String(row[5] || "").trim() };
+      want[text] = { cat: cat, level: level, answers: answers, info: String(row[5] || "").trim() };
     }
   }
 
   let added = 0, changed = 0, off = 0, total = 0;
   app.runInTransaction((tx) => {
     const col = tx.findCollectionByNameOrId("quiz_questions");
+    // Gleich nach einem Update läuft dieser Abgleich einmal, bevor die Spalte "level" angelegt ist. Dann ohne Stufen.
+    const withLevel = !!col.fields.getByName("level");
     const have = list(tx.findRecordsByFilter("quiz_questions", "", "", 0, 0));
     for (const rec of have) {
       const text = rec.getString("text");
@@ -787,11 +847,13 @@ function syncLibrary(app) {
       delete want[text];
       total++;
       if (!rec.getBool("active") || rec.getString("cat") !== w.cat || rec.getString("info") !== w.info ||
+          (withLevel && rec.getInt("level") !== w.level) ||
           JSON.stringify(jget(rec, "answers", [])) !== JSON.stringify(w.answers)) {
         rec.set("active", true);
         rec.set("cat", w.cat);
         rec.set("answers", w.answers);
         rec.set("info", w.info);
+        if (withLevel) rec.set("level", w.level);
         tx.save(rec);
         changed++;
       }
@@ -802,6 +864,7 @@ function syncLibrary(app) {
       rec.set("cat", want[text].cat);
       rec.set("answers", want[text].answers);
       rec.set("info", want[text].info);
+      if (withLevel) rec.set("level", want[text].level);
       rec.set("active", true);
       tx.save(rec);
       added++;

@@ -121,6 +121,7 @@ td .x{display:block;font-size:.76rem;color:var(--muted)}
 .logq .e{font-size:.88rem;color:var(--muted)}
 .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .qhead .cat{color:var(--accent)}
+.qhead .lv{color:var(--muted);margin-left:8px}
 .timer{display:flex;align-items:center;gap:12px}
 .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;transform-origin:left;transition:transform .2s linear}
@@ -184,6 +185,7 @@ td .x{display:block;font-size:.76rem;color:var(--muted)}
     <input type="password" id="lPass" autocomplete="current-password" placeholder="Passwort" required>
     <button type="submit" class="btn">Anmelden</button>
     <p class="status" id="lStatus" role="status"></p>
+    <p class="small muted">Neu hier und noch kein Passwort? Dann den Einladungslink noch einmal antippen.</p>
   </form>
 
   <main id="view" aria-live="polite"></main>
@@ -217,6 +219,8 @@ const LETTER=["A","B","C","D"];
 const PC=["#9A6B1E","#2E6F73","#A8452E","#5557A0","#4A7436","#85497A"]; // Farbe je Platz
 const pc=seat=>"--pc:"+PC[((seat%PC.length)+PC.length)%PC.length];
 const MODE={turns:"Quizabend",live:"Schnellrunde",solo:"Solo"};
+const LEVEL=["","Leicht","Mittel","Schwer","Sehr schwer","Experte"]; // Stufe 1 bis 5
+const levelText=ls=>ls?.length?ls.map(l=>LEVEL[l]).join(", "):"alle Stufen";
 const avgS=(ms,n)=>n?(ms/n/1000).toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"–";
 // kleines DOM-Werkzeug: h("div",{class:"x",onclick:fn},"Text",kind)
 function h(tag,attrs,...kids){
@@ -238,7 +242,7 @@ $("backLink").href=lan?"/":`${location.protocol}//${host.split(".").slice(1).joi
 // ---------- Zustand ----------
 let HOME=null;                 // Antwort von /api/quiz/home
 let rankMode="";               // "", "turns", "live", "solo"
-let setup={shared:true,names:[],rounds:13,tsecs:0,cats:[],count:10,secs:20};
+let setup={shared:true,names:[],rounds:13,tsecs:0,cats:[],levels:[],count:10,secs:20};
 try{Object.assign(setup,JSON.parse(localStorage.getItem("quiz-setup")||"{}"));}catch(e){}
 let cur=null, S=null, offset=0, drawnKey="", tickT=null, pollT=null, busy=false, localPick=null, lastAdvance=0;
 let doneTab="rang", LOG=null;
@@ -293,7 +297,7 @@ function drawHome(){
           [["","Alle"],["turns","Quizabend"],["live","Schnellrunde"],["solo","Solo"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(rankMode===v),onclick:()=>{rankMode=v;drawHome();loadRanking();}},l))),
         h("div",{class:"tbl",id:"rank"},h("div",{class:"empty"},"Wird geladen…")))),
     h("section",{id:"recentBox",hidden:true},h("h2",{},"Letzte Spiele"),h("div",{class:"tbl recent",id:"recent"})),
-    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien. Jede richtige Antwort zählt einen Punkt.`),
+    h("p",{class:"small muted"},`${fmt(total)} Fragen in ${HOME.cats.length} Kategorien und fünf Stufen von Leicht bis Experte. Jede richtige Antwort zählt einen Punkt.`),
     HOME.canInvite?h("div",{},h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#einladen")},"Mitspieler einladen")):null
   );
 }
@@ -330,6 +334,10 @@ function showSetup(mode){
   if(!Array.isArray(setup.names)||setup.names.length<2) setup.names=[HOME.me,""];
   if(!turns&&mode==="live"&&!setup.secs) setup.secs=20;
   const all=!setup.cats.length;
+  const lvs=(HOME.levels||[]).filter(l=>l.n>0);
+  setup.levels=(Array.isArray(setup.levels)?setup.levels:[]).filter(l=>lvs.some(x=>x.level===l));
+  if(setup.levels.length===lvs.length) setup.levels=[];
+  const allLv=!setup.levels.length;
   const press=(on)=>String(!!on);
   const redraw=()=>showSetup(mode);
   const seg=(key,vals,label)=>h("div",{class:"chips"},vals.map(v=>h("button",{type:"button","aria-pressed":press(setup[key]===v),onclick:()=>{setup[key]=v;redraw();}},label(v))));
@@ -341,7 +349,7 @@ function showSetup(mode){
     if(shared&&names.length<2){ status.textContent="Bitte mindestens zwei Namen eintragen."; return; }
     startBtn.disabled=true;
     try{localStorage.setItem("quiz-setup",JSON.stringify(setup));}catch(e){}
-    const body=turns?{mode,shared,names,rounds:setup.rounds,secs:setup.tsecs,cats:setup.cats}:{mode,count:setup.count,secs:setup.secs,cats:setup.cats};
+    const body=turns?{mode,shared,names,rounds:setup.rounds,secs:setup.tsecs,cats:setup.cats,levels:setup.levels}:{mode,count:setup.count,secs:setup.secs,cats:setup.cats,levels:setup.levels};
     try{ const st=await pb("/api/quiz/rounds",{json:body}); S=st; offset=st.now-Date.now(); go("#r="+st.round.id); }
     catch(e){ status.textContent=e.message||"Das hat nicht geklappt."; startBtn.disabled=false; }
   }},mode==="solo"||shared?"Los geht's":"Spiel eröffnen");
@@ -372,6 +380,12 @@ function showSetup(mode){
           HOME.cats.map(c=>h("button",{type:"button","aria-pressed":press(setup.cats.includes(c.name)),onclick:()=>{
             setup.cats=setup.cats.includes(c.name)?setup.cats.filter(x=>x!==c.name):[...setup.cats,c.name]; redraw();}},c.name,h("span",{class:"n"},c.n)))),
         turns&&!all&&setup.cats.length<setup.rounds?h("p",{class:"small muted"},`Mit ${setup.cats.length} ${setup.cats.length===1?"Kategorie":"Kategorien"} werden es ${setup.cats.length} ${setup.cats.length===1?"Runde":"Runden"}.`):null),
+      lvs.length>1?h("div",{class:"field"},h("span",{class:"flbl"},"Schwierigkeit"),
+        h("div",{class:"chips"},
+          h("button",{type:"button","aria-pressed":press(allLv),onclick:()=>{setup.levels=[];redraw();}},"Alle"),
+          lvs.map(l=>h("button",{type:"button","aria-pressed":press(setup.levels.includes(l.level)),onclick:()=>{
+            setup.levels=setup.levels.includes(l.level)?setup.levels.filter(x=>x!==l.level):[...setup.levels,l.level].sort(); redraw();}},LEVEL[l.level],h("span",{class:"n"},l.n)))),
+        turns&&setup.levels.length!==1?h("p",{class:"small muted"},"In jeder Runde bekommen alle Fragen derselben Stufe."):null):null,
       turns?null:h("div",{class:"field"},h("span",{class:"flbl"},"Anzahl Fragen"),seg("count",HOME.counts,v=>v)),
       h("div",{class:"field"},h("span",{class:"flbl"},"Zeit je Frage"),seg(turns?"tsecs":"secs",HOME.secs.filter(v=>v||mode!=="live"),secLabel))),
     h("div",{class:"stack"},startBtn,status,h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück"))
@@ -445,8 +459,9 @@ function pills(showAnswered){
 }
 function qHead(){
   const r=S.round, t=r.turn;
-  if(isTurns()&&t) return h("div",{class:"qhead"},h("span",{class:"cat"},t.cat),h("span",{},`Runde ${t.r+1} von ${t.rounds} · Frage ${t.k+1} von ${t.n}`));
-  return h("div",{class:"qhead"},h("span",{class:"cat"},r.q?.cat||""),h("span",{},`Frage ${r.idx+1} von ${r.count}`));
+  const cat=(name)=>h("span",{class:"cat"},name,r.q?.level?h("span",{class:"lv"},LEVEL[r.q.level]):null);
+  if(isTurns()&&t) return h("div",{class:"qhead"},cat(t.cat),h("span",{},`Runde ${t.r+1} von ${t.rounds} · Frage ${t.k+1} von ${t.n}`));
+  return h("div",{class:"qhead"},cat(r.q?.cat||""),h("span",{},`Frage ${r.idx+1} von ${r.count}`));
 }
 function joinBar(){
   const r=S.round;
@@ -460,7 +475,7 @@ function drawLobby(){
   const r=S.round, t=isTurns();
   show(
     h("div",{},h("h2",{},MODE[r.mode]),h("p",{class:"qtext"},`${MODE[r.mode]} von ${r.host_name}`),
-      h("p",{class:"muted small"},`${t?r.rounds+" Runden, je Runde eine Kategorie":r.count+" Fragen"} · ${timeText(r)} · ${r.cats.length?r.cats.join(", "):"alle Kategorien"}`)),
+      h("p",{class:"muted small"},`${t?r.rounds+" Runden, je Runde eine Kategorie":r.count+" Fragen"} · ${timeText(r)} · ${r.cats.length?r.cats.join(", "):"alle Kategorien"} · ${levelText(r.levels)}`)),
     joinBar(),
     h("section",{},h("h2",{id:"lobbyCount"}),h("div",{class:"who-ans",id:"pills"})),
     h("div",{class:"stack"},
@@ -478,7 +493,7 @@ function drawReady(){
   const showQ=()=>act("advance",{idx:r.idx,state:"ready"});
   show(
     h("div",{class:"qhead"},h("span",{},`Runde ${t.r+1} von ${t.rounds}`),h("span",{},`Frage ${t.k+1} von ${t.n}`)),
-    h("div",{},h("span",{class:"flbl"},"Kategorie"),h("p",{class:"qtext catbig"},t.cat)),
+    h("div",{},h("span",{class:"flbl"},"Kategorie"),h("p",{class:"qtext catbig"},t.cat),t.level?h("p",{class:"muted small"},`Stufe: ${LEVEL[t.level]}`):null),
     h("div",{class:"band",style:pc(t.seat)},h("div",{class:"lbl"},r.shared?"Handy an":(mine?"Du bist dran":"Jetzt dran")),h("div",{class:"nm"},t.name)),
     h("div",{class:"stack"},
       mine?h("button",{class:"btn big",type:"button",id:"nextBtn",onclick:showQ},"Frage zeigen")
