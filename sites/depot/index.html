@@ -1,159 +1,390 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bg="hell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEEDEA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Depot">
 <meta name="robots" content="noindex">
 <title>Depot</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B9862F'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23FBFAF8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f9a5c'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+/* Hell oder Dunkel nach Einstellung des Geraets, noch vor dem ersten Bild */
+(function(){
+  var m=matchMedia('(prefers-color-scheme: dark)'), root=document.documentElement;
+  function apply(){root.dataset.bg=m.matches?'dunkel':'hell';}
+  (m.addEventListener?m.addEventListener('change',apply):m.addListener(apply));
+  apply();
+})();
+</script>
 <style>
+/* Gestaltung nach design/DESIGN.md (Glas im iOS-Stil). Aenderungen am Aussehen zuerst dort. */
 /* Eine Spalte. Start: Gesamtwert, Kurve mit Zeitfilter, Positionen, Sparpläne. Dazu je Wertpapier eine Detailansicht. */
+/* ---------- Grundwerte ---------- */
 :root{
-  --bg:#EEEDEA; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#D9D5CF;
-  --accent:#B9862F; --accent-soft:rgba(185,134,47,.13); --on-accent:#FBFAF8;
-  --err:#A8321E; --err-soft:rgba(168,50,30,.10); --ok:#2F6B3A; --ok-soft:rgba(47,107,58,.12);
-  --display:"Young Serif", Georgia, serif;
-  --body:"IBM Plex Sans", system-ui, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-card:32px; --r-tile:30px; --r-row:20px; --r-pill:999px;
+  --blur:18px; --sat:150%;
+  --ease:cubic-bezier(.3,.7,.3,1);
+  --spring:cubic-bezier(.3,1.5,.5,1);
+  --page-w:824px;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#191714; --surface:#221F1B; --fg:#ECE7E0; --muted:#A39A90; --line:#3A352F;
-  --accent:#D9A84E; --accent-soft:rgba(217,168,78,.15); --on-accent:#191714;
-  --err:#E8836E; --err-soft:rgba(232,131,110,.13); --ok:#8BC596; --ok-soft:rgba(139,197,150,.14); color-scheme:dark}}
+
+/* Bunt (fürs Quiz): weißer Text, klares, leicht abgedunkeltes Glas */
+[data-bg="farbig"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(255,255,255,.86); --text-shadow:0 1px 2px rgba(10,5,40,.32);
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#fff;
+  --glass-fill:rgba(18,12,66,.22); --bright:1.02; --spec:.1;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.03));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 26%,rgba(255,255,255,.04) 58%,rgba(255,255,255,.28));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -12px 20px -18px rgba(255,255,255,.16);
+  --glass-shadow:0 2px 4px rgba(8,4,40,.18),0 18px 40px -8px rgba(8,4,40,.45),0 44px 80px -30px rgba(8,4,40,.55);
+  --well:rgba(6,4,40,.28); --well-shadow:inset 0 2px 5px rgba(4,2,30,.42),inset 0 0 0 .5px rgba(0,0,0,.14),0 1px 0 rgba(255,255,255,.2);
+  --raised:rgba(255,255,255,.18); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.14),0 4px 12px rgba(8,4,40,.22);
+  --thumb:rgba(255,255,255,.34); --hair:rgba(255,255,255,.2);
+  --ta:.2; --tb:.04;
+}
+/* Hell: dunkler Text, milchig-klares Glas */
+[data-bg="hell"]{
+  color-scheme:light;
+  --text:#16161a; --text-2:rgba(50,50,62,.82); --text-shadow:none;
+  --accent:#1670e0; --accent-hi:#4594ee; --accent-text:#005fd0;
+  --glass-fill:rgba(255,255,255,.44); --bright:1.02; --spec:.3;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.15));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 28%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.75));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 20px -18px rgba(255,255,255,.45);
+  --glass-shadow:0 0 0 .5px rgba(40,50,110,.1),0 2px 4px rgba(40,50,110,.07),0 18px 38px -8px rgba(40,50,110,.24),0 44px 80px -30px rgba(40,50,110,.34);
+  --well:rgba(90,96,130,.15); --well-shadow:inset 0 2px 5px rgba(40,50,110,.2),inset 0 0 0 .5px rgba(40,50,110,.1),0 1px 0 rgba(255,255,255,.95);
+  --raised:rgba(255,255,255,.72); --raised-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(40,50,110,.08),0 4px 12px rgba(40,50,110,.14);
+  --thumb:#fff; --hair:rgba(50,50,70,.16);
+  --ta:.2; --tb:.04;
+}
+/* Dunkel: weißer Text, rauchiges Glas, Farben leuchten durch */
+[data-bg="dunkel"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(235,235,245,.76); --text-shadow:none;
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#74b4f5;
+  --glass-fill:rgba(24,24,34,.44); --bright:1.05; --spec:.06;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.02));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 26%,rgba(255,255,255,.03) 58%,rgba(255,255,255,.18));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.13),inset 0 -12px 20px -18px rgba(255,255,255,.08);
+  --glass-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px -8px rgba(0,0,0,.7),0 44px 80px -30px rgba(0,0,0,.9);
+  --well:rgba(0,0,0,.38); --well-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);
+  --raised:rgba(255,255,255,.11); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.4);
+  --thumb:rgba(255,255,255,.24); --hair:rgba(255,255,255,.14);
+  --ta:.2; --tb:.04;
+}
+/* Depot: Gewinn/Verlust als Textfarbe auf Glas und Farben der Kurve, je Untergrund */
+[data-bg="hell"]{--up:#1f8a45; --down:#c93a30; --chart:#3b74c2; --dot-ring:#fff; --halo:rgba(255,255,255,.7)}
+[data-bg="dunkel"],[data-bg="farbig"]{--up:#45c768; --down:#ff6b60; --chart:#6fa6e6; --dot-ring:#1b1b24; --halo:rgba(18,18,26,.7)}
+
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); font-size:17px; line-height:1.3; letter-spacing:-.01em;
+  color:var(--text); background:#000; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
 [hidden]{display:none!important}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px;min-height:100dvh;
-  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-h1{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1;margin:0}
-h1 a{color:inherit;text-decoration:none}
-.back{font-size:.85rem;color:var(--muted);text-decoration:none;white-space:nowrap}
-.back:hover{color:var(--fg)}
-h2{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
-p{margin:0}
-#view{display:flex;flex-direction:column;gap:22px;flex:1}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.stack{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- Untergrund (fest, Inhalt gleitet darüber) ---------- */
+.wall{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1}
+[data-bg="farbig"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#3d6f93 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#6d4d86 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#8a5a4a 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#84496a 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#55508f 99%,transparent),
+  linear-gradient(165deg,#1c2247,#2f2a5e 40%,#55305f 72%,#6e3d48)}
+[data-bg="hell"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#d3e0f2 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#e0daf0 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#f0dfd0 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#eed8e1 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#d5e8df 99%,transparent),
+  linear-gradient(165deg,#eef0f5,#f0eef4 50%,#f4efec)}
+[data-bg="dunkel"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#18264f 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#3f1f3a 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#2b1c47 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#0f3a33 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#45221a 99%,transparent),
+  linear-gradient(165deg,#0a0b12,#000 62%)}
+
+/* ---------- Das Glas ---------- */
+.glass{
+  position:relative; isolation:isolate;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  box-shadow:var(--glass-shadow),var(--glass-inner);
+  text-shadow:var(--text-shadow);
+}
+/* Lichtkante: heller Rand, oben links und unten rechts am stärksten */
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1; pointer-events:none;
+  background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+/* Glanz: Lichtfleck (folgt dem Finger) über einem sanften Verlauf */
+.glass::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 60% at var(--mx,16%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 70%),
+    var(--glass-sheen);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.9)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.94)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.95)}
+}
+@media (prefers-reduced-transparency:reduce){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.92)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.95)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.96)}
+}
+
+/* ---------- Seite ---------- */
+.page{max-width:var(--page-w);margin:0 auto;display:flex;flex-direction:column;gap:14px;
+  padding:calc(82px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.page > *{min-width:0}
+.head{display:flex;align-items:center;gap:14px;padding:0 4px 6px}
+.head h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.04em;text-shadow:var(--text-shadow)}
+.head h1 a{color:inherit;text-decoration:none}
+#view{display:grid;gap:14px}
+#view > *{min-width:0}
+#view > div:empty{display:none}
+
+/* Schwebende Leiste oben: Zurück-Knopf */
+.topbar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.topbar > div{max-width:var(--page-w);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;justify-content:space-between}
+.back{pointer-events:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit;
+  transition:transform .45s var(--spring)}
+.back:active{transform:scale(.88)}
+.back svg{width:11px;height:19px;margin-right:2px}
+
+/* ---------- Symbol-Plättchen ---------- */
+.c-dp{--c:70,175,115;--c1:#6ccb8e;--c2:#2f9a5c}
+.ico{
+  width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.12),0 6px 12px -8px var(--c2),0 2px 4px rgba(0,0,0,.12);
+}
+.ico svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+
+/* ---------- Karten ---------- */
+.card{border-radius:var(--r-card);padding:20px}
+.card h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+.card .sub{font-size:15px;color:var(--text-2);margin-top:2px}
+.stack{display:grid;gap:14px;align-content:start}
+.stack > *{min-width:0}
+.stack:empty{display:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.muted{color:var(--muted)} .small{font-size:.86rem}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.up{color:var(--ok)} .down{color:var(--err)}
+.muted{color:var(--text-2)} .small{font-size:14px}
+.mono{font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.title{font-size:25px;line-height:1.16;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+.card h2 + .title{font-size:17px;line-height:1.3;font-weight:400;letter-spacing:-.01em;color:var(--text-2);margin-top:2px}
+.title + p{margin-top:4px}
+.foot{font-size:14px;color:var(--text-2)}
+.status{font-size:15px;color:var(--text-2)} .status:empty{display:none}
+.status.err{color:var(--down);font-weight:590}
 
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-.btn{font-size:1rem;font-weight:600;padding:13px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-align:center;min-height:48px}
-.btn.sec{background:transparent;color:var(--fg);border-color:var(--line);font-weight:500}
-.btn.slim{min-height:40px;padding:8px 14px;font-size:.92rem}
-.btn.danger{background:transparent;color:var(--err);border-color:var(--line);font-weight:500}
+/* ---------- Knöpfe ---------- */
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  min-height:52px;padding:0 14px;border-radius:var(--r-pill);font-weight:600;flex:1 1 0;min-width:0;white-space:nowrap;
+  transition:transform .45s var(--spring),filter .2s;
+}
+.btn:active{transform:scale(.94);filter:brightness(.94)}
+.btn.main{
+  color:#fff;text-shadow:0 1px 1px rgba(0,40,120,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+}
+.btn.side{background:var(--raised);box-shadow:var(--raised-shadow)}
+/* Depot: Knöpfe brechen nach Inhalt um (bis zu vier in einer Reihe) */
+.btns .btn{flex:1 1 auto;padding:0 18px}
+.stack > .btns{margin-top:0}
+.row .btn{flex:none;padding:0 22px}
+.btn.slim{min-height:46px}
+.btn.danger{color:var(--down)}
 .btn:disabled{opacity:.5;cursor:default}
-.link{background:none;border:0;padding:6px 0;color:var(--muted);font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.status{font-size:.9rem;color:var(--muted)} .status:empty{display:none}
-.status.err{color:var(--err)}
+.link{min-height:44px;padding:0;color:var(--accent-text);font-size:15px;font-weight:590;justify-self:start;text-align:left}
+.link.glass{align-self:flex-start;justify-self:start;padding:0 18px;border-radius:var(--r-pill);transition:transform .45s var(--spring)}
+.link.glass:active{transform:scale(.94)}
+.link.danger{color:var(--down)}
+.mini{position:relative;min-height:38px;padding:0 14px;border-radius:var(--r-pill);font-size:14px;font-weight:590;white-space:nowrap;
+  background:var(--raised);box-shadow:var(--raised-shadow);transition:transform .45s var(--spring)}
+.mini::after{content:"";position:absolute;inset:-4px}
+.mini:active{transform:scale(.94)}
 
-/* Kopf mit Gesamtwert */
-.hero .lbl{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.hero .total{font-family:var(--display);font-size:clamp(2.3rem,10vw,3.4rem);line-height:1.1;font-variant-numeric:tabular-nums}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.kpi{border-top:1px solid var(--line);padding-top:8px;min-width:0}
-.kpi .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1rem;white-space:nowrap}
-.kpi .p{font-family:var(--mono);font-size:.8rem}
-@media (max-width:420px){.kpi .v{font-size:.9rem}}
-.warn{border-left:3px solid var(--err);background:var(--err-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem}
-.info{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem}
+/* ---------- Auswahl-Leiste (Zeitraum, Kauf/Verkauf) ---------- */
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:3px;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow)}
+.seg::before{
+  content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:var(--r-pill);
+  transform:translateX(calc(var(--i)*100%));transition:transform .45s var(--spring);
+  background:var(--thumb);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.14);
+}
+.seg button{position:relative;display:grid;place-items:center;min-height:40px;font-size:15px;font-weight:590;cursor:pointer;border-radius:var(--r-pill);min-width:0}
+.seg button:focus-visible{outline-offset:1px}
 
-/* Kurve */
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{font-size:.9rem;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);min-height:38px}
-.chips.seg{flex-wrap:nowrap}
-.chips.seg button{flex:1;padding:8px 4px;text-align:center}
-.chips button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-.readout{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:1.6em;font-size:.92rem}
-.readout .r{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ---------- Kopfkarte mit Gesamtwert ---------- */
+.sum .lbl{font-size:15px;color:var(--text-2)}
+.sum .total{font-size:clamp(34px,9.6vw,56px);line-height:1.1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{margin-top:12px}
+.kpi{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:11px 0;border-top:.5px solid var(--hair);min-width:0}
+.kpi:last-child{padding-bottom:0;min-height:33px}
+.kpi .k{flex:1;font-size:15px;color:var(--text-2)}
+.kpi .v{order:2;min-width:6.6em;text-align:right;font-weight:590;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .p{order:1;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- Hinweise ---------- */
+.warn,.info{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.warn:not(.glass),.info:not(.glass){padding:12px 14px;border-radius:var(--r-row);background:var(--raised);box-shadow:var(--raised-shadow)}
+.warn svg,.info svg{width:20px;height:20px;flex:none;margin-top:1px}
+.warn svg{color:var(--down)} .info svg{color:var(--accent-text)}
+.warn span,.info span{min-width:0}
+
+/* ---------- Kurve ---------- */
+.readout{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:22px;font-size:15px}
+.readout .r{font-weight:590;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chart{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted);stroke:var(--surface);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
-.legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted)}
-.legend i{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
-.legend i.c{border-top:2px dashed var(--muted)}
+.chart text{font-family:var(--font);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--text-2);stroke:var(--halo);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.chart .ax{stroke:var(--hair);stroke-width:1}
+.chart .area{fill:var(--chart);fill-opacity:.12}
+.chart .cost{fill:none;stroke:var(--text-2);stroke-width:1.5;stroke-dasharray:4 4;opacity:.75}
+.chart .ln{fill:none;stroke:var(--chart);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .cur{stroke:var(--text-2);stroke-width:1}
+.chart .dot{fill:var(--chart);stroke:var(--dot-ring);stroke-width:2}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid var(--chart);vertical-align:middle;margin-right:6px}
+.legend i.c{border-top:2px dashed var(--text-2)}
 
-/* Positionen */
-.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.pos{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px}
-.pos:last-child{border-bottom:0}
-@media (hover:hover){.pos:hover{background:var(--accent-soft)}}
+/* ---------- Listen: eine Glaskarte mit Zeilen ---------- */
+.card.list{padding:6px 0}
+.list h2{padding:14px 20px 8px}
+.item{display:flex;align-items:center;gap:12px;padding:0 20px;min-height:62px;width:100%;text-align:left;position:relative}
+.item + .item::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--hair)}
+button.item:active{background:var(--raised)}
+.card.list > .item:first-child{border-radius:26px 26px 0 0}
+.card.list > .item:last-child,.sold > .item:last-child{border-radius:0 0 26px 26px}
+.card.list > .item:only-child{border-radius:26px}
+.list .btns{margin:0;padding:10px 20px 14px}
+/* Position: zwei Zeilen und ein Balken für den Anteil am Depot */
+.item.pos{display:block;padding:12px 20px}
 .pos .l1,.pos .l2{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.pos .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pos .val{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pos .l2{font-size:.8rem;color:var(--muted);flex-wrap:wrap;gap:0 12px}
+.pos .nm{font-weight:590;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos .val{font-weight:590;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos .val.muted{font-weight:400}
+.pos .l2{font-size:14px;color:var(--text-2);flex-wrap:wrap;gap:0 12px;margin-top:2px;font-variant-numeric:tabular-nums}
 .pos .wide{display:none}
-@media (min-width:520px){.pos .wide{display:inline}}
-.pos .l2 .g{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.share{height:3px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
-.share i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.sold{margin-top:10px}
-.sold summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:8px 2px}
-.sold[open] summary{margin-bottom:6px}
-.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.92rem}
-.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
-.line:last-child{border-bottom:0}
-.line .a{min-width:0}
-.line .x{display:block;font-size:.8rem;color:var(--muted)}
+.pos .l2 .g{font-weight:590;white-space:nowrap}
+.share{height:4px;border-radius:99px;background:var(--well);margin-top:9px;overflow:hidden}
+.share i{display:block;height:100%;background:var(--accent-hi);border-radius:99px;opacity:.85}
+.sold{position:relative}
+.sold::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--hair)}
+.sold summary{cursor:pointer;color:var(--text-2);font-size:15px;min-height:52px;padding:15px 20px}
+.sold:not([open]) summary{border-radius:0 0 26px 26px}
+.empty{padding:22px 20px;text-align:center;color:var(--text-2);font-size:15px}
+/* Buchung oder Sparplan: Text links, kleiner Knopf rechts */
+.item.line{justify-content:space-between;padding:10px 20px;font-variant-numeric:tabular-nums}
+.line .a{min-width:0;font-weight:590}
+.line .x{display:block;font-size:14px;font-weight:400;color:var(--text-2);margin-top:1px}
 .line .acts{display:flex;gap:6px;flex:none}
-.mini{font-size:.8rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);min-height:34px}
-.tag{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.tag{font-size:13px;color:var(--text-2);background:var(--well);padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
 
-/* Detail */
+/* ---------- Kennzahlen ---------- */
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-@media (min-width:620px){.facts{grid-template-columns:1fr 1fr 1fr}}
-.fact{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
-.fact .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.fact .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.95rem;white-space:nowrap}
-.fact .s{font-family:var(--mono);font-size:.8rem}
-.title{font-family:var(--display);font-size:clamp(1.5rem,6vw,2rem);line-height:1.15;overflow-wrap:anywhere}
+.fact{padding:9px 0;border-top:.5px solid var(--hair);min-width:0}
+.fact .k{font-size:13px;color:var(--text-2)}
+.fact .v{font-weight:590;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fact .s{font-size:14px;font-variant-numeric:tabular-nums}
 
-/* Formulare */
+/* ---------- Formulare ---------- */
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .form .full{grid-column:1/-1}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.flbl{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-input[type=file]{padding:10px}
-input,select,textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;min-width:0}
-textarea{font-family:var(--mono);font-size:14px;min-height:180px;resize:vertical}
-input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
-.login{display:flex;flex-direction:column;gap:12px;max-width:420px}
-.who{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:auto;padding-top:8px}
-.who button{font-size:.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted)}
-.foot{font-size:.8rem;color:var(--muted)}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.flbl{font-size:15px;font-weight:590}
+input:not([type=file]),select{
+  display:block;width:100%;min-width:0;height:52px;padding:0 20px;border:0;border-radius:var(--r-pill);font-size:17px;
+  background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px;-webkit-appearance:none;appearance:none;text-align:left;
+}
+.form input:not([type=file]),.form select{padding:0 16px}
+input::placeholder,textarea::placeholder{color:var(--text-2);opacity:1}
+input::-webkit-date-and-time-value{text-align:left}
+input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
+select{padding-right:40px!important;text-overflow:ellipsis;background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
+[data-bg="hell"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%2316161a' stroke-opacity='.7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+[data-bg="dunkel"] select,[data-bg="farbig"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23fff' stroke-opacity='.75' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+textarea{display:block;width:100%;min-width:0;min-height:180px;padding:14px 18px;border:0;border-radius:var(--r-row);font-size:16px;line-height:1.4;
+  font-variant-numeric:tabular-nums;background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px;resize:vertical;white-space:pre;overflow:auto}
+input[type=file]{display:block;width:100%;min-width:0;padding:10px;border:0;border-radius:var(--r-row);font-size:16px;background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px}
+input[type=file]::file-selector-button{font:inherit;font-size:15px;font-weight:590;color:var(--text);border:0;border-radius:var(--r-pill);min-height:40px;padding:0 16px;margin-right:12px;
+  background:var(--raised);box-shadow:var(--raised-shadow);cursor:pointer}
+.login{width:100%;max-width:420px}
+.who{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--text-2);padding:12px 12px 12px 20px}
+.who span{min-width:0;overflow-wrap:anywhere}
+.who button{flex:none;color:var(--text)}
+
+/* ---------- Breiter Bildschirm ---------- */
+@media (min-width:760px){
+  .page{padding-top:calc(88px + env(safe-area-inset-top,0px));padding-left:32px;padding-right:32px;padding-bottom:96px;gap:16px}
+  .topbar > div{padding:0 32px}
+  #view{gap:16px}
+  .card{padding:26px}
+  .card.list{padding:6px 0}
+  .list h2{padding:18px 26px 8px}.item{padding:0 26px}.item + .item::before,.sold::before{left:26px}
+  .item.pos{padding:13px 26px}.item.line{padding:10px 26px}
+  .list .btns{padding:10px 26px 18px}
+  .sold summary{padding:15px 26px}.empty{padding:24px 26px}
+  .pos .wide{display:inline}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .kpi,.kpi:last-child{display:block;padding:12px 0 0;min-height:0}
+  .kpi .v{font-size:20px;min-width:0;text-align:left}
+  .facts{grid-template-columns:1fr 1fr 1fr}
+  .who{padding:12px 12px 12px 26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="wall" aria-hidden="true"></div>
+
+<div class="topbar"><div>
+  <a class="back glass" id="backLink" href="/" aria-label="Zurück zur Startseite">
+    <svg viewBox="0 0 11 19" fill="none"><path d="M9 2 2 9.5 9 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div></div>
+
+<div class="page">
+  <header class="head">
+    <div class="ico c-dp" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><rect x="4" y="16" width="4.4" height="7.5" rx="1.4" fill="#fff" fill-opacity=".6"/><rect x="11.8" y="11.5" width="4.4" height="12" rx="1.4" fill="#fff" fill-opacity=".8"/><rect x="19.6" y="6" width="4.4" height="17.5" rx="1.4" fill="#fff"/></svg></div>
     <h1><a href="#" id="homeLink">Depot</a></h1>
-    <a class="back" id="backLink" href="/">← Alle Tools</a>
   </header>
 
-  <form class="login card" id="login" hidden>
-    <span class="flbl">Anmelden</span>
-    <input type="email" id="lEmail" autocomplete="username" placeholder="E-Mail" required>
-    <input type="password" id="lPass" autocomplete="current-password" placeholder="Passwort" required>
-    <button type="submit" class="btn">Anmelden</button>
+  <form class="login card glass stack" id="login" hidden>
+    <h2>Anmelden</h2>
+    <div class="field"><label for="lEmail">E-Mail</label><input type="email" id="lEmail" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">Passwort</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+    <button type="submit" class="btn main">Anmelden</button>
     <p class="status" id="lStatus" role="status"></p>
   </form>
 
   <main id="view"></main>
 
-  <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
+  <div class="who card glass" id="who" hidden><span id="whoName"></span><button type="button" class="mini" id="logout">Abmelden</button></div>
 </div>
 
 <script>
@@ -210,6 +441,13 @@ function h(tag,attrs,...kids){
 const NS="http://www.w3.org/2000/svg";
 function s(tag,attrs,...kids){const el=document.createElementNS(NS,tag);for(const k in attrs||{}) if(attrs[k]!=null) el.setAttribute(k,attrs[k]);el.append(...kids);return el;}
 function show(...nodes){view.replaceChildren(...nodes.flat().filter(Boolean));}
+// Hinweis mit eigenem Symbol: kind "warn" oder "info"; glass=true, wenn er frei auf dem Untergrund steht
+const NOTE={warn:"M10 3.4 17.4 16H2.6L10 3.4Zm0 5v3.4m0 2.3v.1",info:"M10 17.2a7.2 7.2 0 1 0 0-14.4 7.2 7.2 0 0 0 0 14.4Zm0-8v4.4m0-7.1v.1"};
+function note(kind,glass,...kids){
+  return h("div",{class:kind+(glass?" card glass":"")},
+    s("svg",{viewBox:"0 0 20 20",fill:"none","aria-hidden":"true"},s("path",{d:NOTE[kind],stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round"})),
+    h("span",{},...kids));
+}
 const host=location.hostname;
 const lan=!host.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(host);
 $("backLink").href=lan?"/":`${location.protocol}//${host.split(".").slice(1).join(".")}/`;
@@ -306,10 +544,11 @@ function intraSeries(only){
 // ---------- Kurve ----------
 function chartCard(only){
   const box=h("div",{class:"chart"}), read=h("div",{class:"readout"});
-  const chips=h("div",{class:"chips seg",role:"group","aria-label":"Zeitraum"},RANGES.map(([k,l])=>
+  const chips=h("div",{class:"seg",style:"--n:"+RANGES.length+";--i:0",role:"group","aria-label":"Zeitraum"},RANGES.map(([k,l])=>
     h("button",{type:"button","aria-pressed":String(range===k),onclick:()=>{range=k;try{localStorage.setItem("depot-range",k);}catch(e){}paint();}},l)));
   async function paint(){
     [...chips.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(RANGES[i][0]===range)));
+    chips.style.setProperty("--i",Math.max(0,RANGES.findIndex(r=>r[0]===range)));   // Schieber der Auswahl-Leiste
     let pts, intra=range==="1T"; legC.hidden=intra;
     if(intra){
       if(!INTRA||Date.now()-INTRA.at>120e3){ read.replaceChildren(h("span",{class:"muted"},"Wird geladen…")); try{INTRA=await pb("/api/depot/intraday");INTRA.at=Date.now();}catch(e){INTRA=null;} if(range!=="1T") return; }
@@ -330,7 +569,7 @@ function chartCard(only){
     draw(box,pts,!intra,pick,rest); rest();
   }
   const legC=h("span",{},h("i",{class:"c"}),"Einstand (eingezahlt)");
-  const card=h("div",{class:"card stack"},chips,read,box,h("div",{class:"legend"},h("span",{},h("i"),"Wert"),legC));
+  const card=h("div",{class:"card glass stack"},chips,read,box,h("div",{class:"legend"},h("span",{},h("i"),"Wert"),legC));
   card.paint=paint;
   return card;
 }
@@ -344,14 +583,15 @@ function draw(box,pts,showCost,onPick,onRest){
   const path=k=>pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[k]).toFixed(1)).join("");
   const svg=s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Verlauf des Depotwerts"});
   svg.append(
-    s("line",{x1:0,x2:W,y1:H-B,y2:H-B,stroke:"var(--line)"}),
-    s("path",{d:path("v")+`L${W} ${H-B}L0 ${H-B}Z`,fill:"var(--accent-soft)"}),
-    showCost?s("path",{d:path("c"),fill:"none",stroke:"var(--muted)","stroke-width":1.5,"stroke-dasharray":"4 4"}):"",
-    s("path",{d:path("v"),fill:"none",stroke:"var(--accent)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}),
+    // Farben stehen im CSS (.chart .ax/.area/.cost/.ln) und folgen so Hell und Dunkel von selbst
+    s("line",{x1:0,x2:W,y1:H-B,y2:H-B,class:"ax"}),
+    s("path",{d:path("v")+`L${W} ${H-B}L0 ${H-B}Z`,class:"area"}),
+    showCost?s("path",{d:path("c"),class:"cost"}):"",
+    s("path",{d:path("v"),class:"ln"}),
     s("text",{x:0,y:11},eur(hi-pad)), s("text",{x:0,y:H-B-5},eur(lo+pad)),
     s("text",{x:0,y:H-4},pts[0].label), s("text",{x:W,y:H-4,"text-anchor":"end"},pts[n-1].label));
-  const cur=s("line",{y1:T,y2:H-B,stroke:"var(--muted)","stroke-width":1,visibility:"hidden"});
-  const dot=s("circle",{r:4.5,fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2,visibility:"hidden"});
+  const cur=s("line",{y1:T,y2:H-B,class:"cur",visibility:"hidden"});
+  const dot=s("circle",{r:4.5,class:"dot",visibility:"hidden"});
   svg.append(cur,dot);
   const at=e=>{ const r=svg.getBoundingClientRect(); const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
     cur.setAttribute("x1",X(i));cur.setAttribute("x2",X(i));dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(pts[i].v));
@@ -370,7 +610,7 @@ let painter=null;
 window.addEventListener("resize",()=>painter?.());
 
 async function load(quiet){
-  if(!D&&!quiet) show(h("p",{class:"muted"},"Kurse werden geholt…"));
+  if(!D&&!quiet) show(h("p",{class:"card glass muted"},"Kurse werden geholt…"));
   D=await pb("/api/depot/overview"); compute();
 }
 async function route(){
@@ -379,7 +619,7 @@ async function route(){
   const m=location.hash.match(/^#(p|kauf|plan)=([a-z0-9]+)(?:&t=([a-z0-9]+))?$/i);
   window.scrollTo(0,0);
   try{ if(!D) await load(); }
-  catch(e){ if(auth) show(h("p",{class:"status err"},"Konnte nicht laden. Bitte die Seite neu laden.")); return; }
+  catch(e){ if(auth) show(h("p",{class:"card glass status err"},"Konnte nicht laden. Bitte die Seite neu laden.")); return; }
   const p=m&&P.pos.find(x=>x.a.id===m[2]);
   if(m&&!p) return go("");
   if(m&&m[1]==="p") showPos(p);
@@ -395,16 +635,16 @@ async function reload(){ try{ await load(true); }catch(e){ return; } route(); }
 function standLine(){
   const t=P.ts?new Date(P.ts):null;
   const same=t&&t.toDateString()===new Date().toDateString();
-  return h("p",{class:"foot"},t?`Kurse: ${D.source}, Stand ${same?"":t.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})+" "}${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr. `:"",
+  return h("p",{class:"card glass foot"},t?`Kurse: ${D.source}, Stand ${same?"":t.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})+" "}${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr. `:"",
     "Ohne Gewähr, keine Anlageberatung. Keine Verbindung zu einer Bank.");
 }
 function showHome(){
   if(!D.assets.length){
-    show(h("div",{class:"card stack"},
+    show(h("div",{class:"card glass stack"},
       h("p",{class:"title"},"Noch nichts im Depot"),
       h("p",{class:"muted"},"Trag deine Wertpapiere ein: erst das Wertpapier suchen, dann den Bestand oder die einzelnen Käufe dazu. Die Kurse holt das Tool selbst."),
-      h("button",{class:"btn",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
-      h("button",{class:"btn sec",type:"button",onclick:()=>go("#import")},"Export von Trade Republic einlesen")),standLine());
+      h("button",{class:"btn main",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
+      h("button",{class:"btn side",type:"button",onclick:()=>go("#import")},"Export von Trade Republic einlesen")),standLine());
     return;
   }
   const dayP=P.value-P.dayAbs>0?P.dayAbs/(P.value-P.dayAbs):null, gainP=P.cost>0?P.gain/P.cost:null;
@@ -413,8 +653,8 @@ function showHome(){
   const plans=D.plans.map(pl=>({pl,p:P.pos.find(x=>x.a.id===pl.asset)})).filter(x=>x.p);
   const etf=P.held.filter(p=>p.a.ter>0), etfVal=etf.reduce((x,p)=>x+p.value,0), cost=etf.reduce((x,p)=>x+p.value*p.a.ter/100,0);
   show(
-    P.stale&&h("div",{class:"warn"},"Die Kursquelle antwortet gerade nicht für alle Werte. Du siehst den letzten bekannten Stand."),
-    h("section",{class:"hero"},
+    P.stale&&note("warn",true,"Die Kursquelle antwortet gerade nicht für alle Werte. Du siehst den letzten bekannten Stand."),
+    h("section",{class:"card glass sum"},
       h("div",{class:"lbl"},"Gesamtwert"),
       h("div",{class:"total"},eur(P.value)),
       h("div",{class:"kpis"},
@@ -422,17 +662,17 @@ function showHome(){
         h("div",{class:"kpi"},h("div",{class:"k"},more?"Kursgewinn":"Gewinn gesamt"),h("div",{class:"v "+cls(P.gain)},eurS(P.gain)),h("div",{class:"p "+cls(P.gain)},pct(gainP))),
         h("div",{class:"kpi"},h("div",{class:"k"},"Einstand"),h("div",{class:"v"},eur(P.cost))))),
     chart,
-    h("section",{},h("h2",{},"Positionen"),
-      h("div",{class:"list"},
-        P.held.length?P.held.map(posRow):h("div",{class:"empty"},"Keine Bestände. Trag einen Kauf ein.")),
+    // eine Glaskarte: Überschrift, Zeilen, die beiden Knöpfe und (eingeklappt) die verkauften Werte
+    h("section",{class:"card glass list"},h("h2",{},"Positionen"),
+      P.held.length?P.held.map(posRow):h("div",{class:"empty"},"Keine Bestände. Trag einen Kauf ein."),
+      h("div",{class:"btns"},
+        h("button",{class:"btn side slim",type:"button",onclick:()=>go("#import")},"Export oder Liste einlesen"),
+        h("button",{class:"btn main slim",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen")),
       P.sold.length?h("details",{class:"sold"},h("summary",{},`Nicht mehr im Depot (${P.sold.length})`),
-        h("div",{class:"list"},P.sold.map(p=>{ const res=p.real+p.div-p.tax; return h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
+        P.sold.map(p=>{ const res=p.real+p.div-p.tax; return h("button",{class:"item pos",type:"button",onclick:()=>go("#p="+p.a.id)},
           h("div",{class:"l1"},h("span",{class:"nm"},p.a.name),h("span",{class:"val "+(p.txs.length?cls(res):"muted")},p.txs.length?eurS(res):"noch leer")),
-          p.txs.length?h("div",{class:"l2"},h("span",{},"verkauft"),h("span",{},"Ergebnis nach Gebühren und Steuern")):null); }))):null),
-    h("div",{class:"row"},
-      h("button",{class:"btn slim",type:"button",onclick:()=>go("#neu")},"Wertpapier hinzufügen"),
-      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#import")},"Export oder Liste einlesen")),
-    more?h("section",{},h("h2",{},"Seit Beginn"),h("div",{class:"card stack"},
+          p.txs.length?h("div",{class:"l2"},h("span",{},"verkauft"),h("span",{},"Ergebnis nach Gebühren und Steuern")):null); })):null),
+    more?h("section",{class:"card glass stack"},h("h2",{},"Seit Beginn"),h("div",{class:"stack"},
       h("div",{class:"facts"},
         fact("Kursgewinn im Bestand",eurS(P.gain),cls(P.gain)),
         fact("Gewinn aus Verkäufen",eurS(P.real),cls(P.real)),
@@ -445,8 +685,8 @@ function showHome(){
         P.hasCash?fact("Guthaben",eur(P.cash)):null),
       h("p",{class:"small muted"},"Ergebnis gesamt = Kursgewinn + Verkäufe + Dividenden + Zinsen − Steuern. Gebühren sind bei Käufen und Verkäufen schon abgezogen."),
       P.cashTx.length?h("button",{class:"link",type:"button",onclick:()=>go("#konto")},"Kontobewegungen ansehen"):null)):null,
-    plans.length?h("section",{},h("h2",{},"Sparpläne"),h("div",{class:"list"},plans.map(({pl,p})=>planRow(pl,p,true)))):null,
-    etf.length?h("section",{},h("h2",{},"Laufende Kosten der ETFs"),h("div",{class:"card stack"},
+    plans.length?h("section",{class:"card glass list"},h("h2",{},"Sparpläne"),plans.map(({pl,p})=>planRow(pl,p,true))):null,
+    etf.length?h("section",{class:"card glass stack"},h("h2",{},"Laufende Kosten der ETFs"),h("div",{class:"stack"},
       h("div",{class:"facts"},
         fact("Kostenquote pro Jahr",(etfVal?100*cost/etfVal:0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %"),
         fact("Etwa pro Jahr",eur(cost))),
@@ -456,7 +696,7 @@ function showHome(){
 }
 function posRow(p){
   const gp=p.cost>0?p.gain/p.cost:null, dp=p.a.prev?p.a.price/p.a.prev-1:null;
-  return h("button",{class:"pos",type:"button",onclick:()=>go("#p="+p.a.id)},
+  return h("button",{class:"item pos",type:"button",onclick:()=>go("#p="+p.a.id)},
     h("div",{class:"l1"},h("span",{class:"nm"},p.a.name),h("span",{class:"val"},eur(p.value))),
     h("div",{class:"l2"},
       h("span",{},`${num(p.qty,3)} Stk. · ${eur(p.price)}`,dp==null?null:h("span",{class:"wide "+cls(dp)}," "+pct(dp)+" heute")),
@@ -465,7 +705,7 @@ function posRow(p){
 }
 function fact(k,v,c,sub){ return h("div",{class:"fact"},h("div",{class:"k"},k),h("div",{class:"v "+(c||"")},v),sub?h("div",{class:"s "+(c||"muted")},sub):null); }
 function planRow(pl,p,withName){
-  return h("div",{class:"line"},
+  return h("div",{class:"item line"},
     h("span",{class:"a"},withName?p.a.name:`${eur(pl.amount)} ${IV[pl.interval]}`,
       h("span",{class:"x"},(withName?`${eur(pl.amount)} ${IV[pl.interval]} · `:"")+(pl.active?(pl.next?`nächster Kauf am ${dDE(pl.next)}`:"abgelaufen"):"pausiert"))),
     h("span",{class:"acts"},h("button",{class:"mini",type:"button",onclick:()=>go(`#plan=${p.a.id}&t=${pl.id}`)},"Ändern")));
@@ -487,7 +727,7 @@ function showPos(p){
   };
   const txs=p.txs.slice().reverse();
   show(
-    h("section",{class:"stack"},
+    h("section",{class:"card glass stack"},
       h("div",{},h("div",{class:"title"},a.name),h("p",{class:"small muted"},[a.kind,a.isin,a.wkn&&"WKN "+a.wkn].filter(Boolean).join(" · "))),
       h("div",{class:"facts"},
         fact("Wert",eur(p.value)), fact("Gewinn",eurS(p.gain),cls(p.gain),pct(gp)), fact("Kurs",eur(p.price),"",dp==null?null:pct(dp)+" heute"),
@@ -495,23 +735,23 @@ function showPos(p){
         Math.abs(p.real)>0.004?fact("Gewinn aus Verkäufen",eurS(p.real),cls(p.real)):null,
         Math.abs(p.div)>0.004?fact("Dividenden",eurS(p.div),cls(p.div)):null,
         Math.abs(p.tax)>0.004?fact("Steuern",eurS(-p.tax),cls(-p.tax)):null,
-        p.value&&P.value?fact("Anteil am Depot",num(100*p.value/P.value,1)+" %"):null)),
-    a.stale&&h("div",{class:"warn"},"Für dieses Wertpapier kommt gerade kein frischer Kurs."),
+        p.value&&P.value?fact("Anteil am Depot",num(100*p.value/P.value,1)+" %"):null),
+      h("div",{class:"btns"},
+        h("button",{class:"btn side slim",type:"button",onclick:()=>go("#plan="+a.id)},"Sparplan anlegen"),
+        h("button",{class:"btn main slim",type:"button",onclick:()=>go("#kauf="+a.id)},"Kauf oder Verkauf eintragen"))),
+    a.stale&&note("warn",true,"Für dieses Wertpapier kommt gerade kein frischer Kurs."),
     chart,
-    h("div",{class:"row"},
-      h("button",{class:"btn slim",type:"button",onclick:()=>go("#kauf="+a.id)},"Kauf oder Verkauf eintragen"),
-      h("button",{class:"btn sec slim",type:"button",onclick:()=>go("#plan="+a.id)},"Sparplan anlegen")),
-    p.plans.length?h("section",{},h("h2",{},"Sparplan"),h("div",{class:"list"},p.plans.map(pl=>planRow(pl,p,false)))):null,
-    h("section",{},h("h2",{},"Buchungen"),
-      h("div",{class:"list"},txs.length?txs.map(t=>txLine(t,a)):h("div",{class:"empty"},"Noch nichts eingetragen."))),
-    h("section",{},h("h2",{},"Kosten und Erträge"),
-      h("div",{class:"card stack"},
+    p.plans.length?h("section",{class:"card glass list"},h("h2",{},"Sparplan"),p.plans.map(pl=>planRow(pl,p,false))):null,
+    h("section",{class:"card glass list"},h("h2",{},"Buchungen"),
+      txs.length?txs.map(t=>txLine(t,a)):h("div",{class:"empty"},"Noch nichts eingetragen.")),
+    h("section",{class:"card glass stack"},h("h2",{},"Kosten und Erträge"),
+      h("div",{class:"stack"},
         h("div",{class:"form"},
           h("label",{class:"field"},h("span",{class:"flbl"},"Kosten (% pro Jahr)"),terIn),
           h("label",{class:"field"},h("span",{class:"flbl"},"Erträge"),distIn)),
         h("p",{class:"small muted"},"Nur zur Information. Bei ETFs stecken laufende Kosten und wiederangelegte Erträge schon im Kurs und damit im Wert oben. Ausgezahlte Dividenden rechnet das Tool nicht mit."),
-        h("div",{class:"row"},h("button",{class:"btn sec slim",type:"button",onclick:saveInfo},"Speichern"),iStatus))),
-    h("button",{class:"link",type:"button",onclick:async()=>{
+        h("div",{class:"row"},h("button",{class:"btn side slim",type:"button",onclick:saveInfo},"Speichern"),iStatus))),
+    h("button",{class:"link danger glass",type:"button",onclick:async()=>{
       if(!confirm(`„${a.name}“ mit allen Käufen und Sparplänen löschen?`)) return;
       try{ await pb(rec("depot_assets",a.id),{method:"DELETE"}); D=null; go(""); }catch(e){ alert("Konnte nicht löschen."); }
     }},"Dieses Wertpapier aus dem Depot löschen"),
@@ -531,7 +771,7 @@ function txLine(t,a){
     t.note&&t.note!=="Sparplan"&&t.type!=="div"?t.note:null].filter(Boolean).join(" · ");
   const del=async()=>{ if(!confirm("Diese Buchung löschen?")) return;
     try{ await pb(rec("depot_tx",t.id),{method:"DELETE"}); D=null; route(); }catch(e){ alert("Konnte nicht löschen."); } };
-  return h("div",{class:"line"},
+  return h("div",{class:"item line"},
     h("span",{class:"a"},head,h("span",{class:"x"},sub,t.plan||t.note==="Sparplan"?h("span",{class:"tag"},"Sparplan"):null)),
     h("span",{class:"acts"},trade&&a?h("button",{class:"mini",type:"button",onclick:()=>go(`#kauf=${a.id}&t=${t.id}`)},"Ändern")
       :h("button",{class:"mini",type:"button",onclick:del},"Löschen")));
@@ -539,11 +779,11 @@ function txLine(t,a){
 // ---------- Verrechnungskonto ----------
 function showKonto(){
   const rows=P.cashTx.slice().reverse();
-  show(h("section",{class:"stack"},
+  show(h("section",{class:"card glass stack"},
       h("div",{},h("div",{class:"title"},"Verrechnungskonto"),h("p",{class:"small muted"},"Ein- und Auszahlungen, Zinsen und Steuern ohne Wertpapier. Käufe, Verkäufe und Dividenden stehen beim jeweiligen Wertpapier.")),
       h("div",{class:"facts"},fact("Guthaben",eur(P.cash)),fact("Eingezahlt (netto)",eur(P.net)),fact("Zinsen und Prämien",eurS(P.interest),cls(P.interest)))),
-    h("div",{class:"list"},rows.length?rows.map(t=>txLine(t,null)):h("div",{class:"empty"},"Keine Kontobewegungen.")),
-    h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
+    h("div",{class:"card glass list"},rows.length?rows.map(t=>txLine(t,null)):h("div",{class:"empty"},"Keine Kontobewegungen.")),
+    h("button",{class:"link glass",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
 }
 
 // ---------- Kauf / Verkauf ----------
@@ -555,10 +795,10 @@ function showTxForm(p,t){
   const fee=h("input",{inputmode:"decimal",placeholder:"0",value:t?.fee?num(t.fee,2):""});
   const noteIn=h("input",{maxlength:200,placeholder:"z. B. Startbestand laut Depotauszug",value:t?.note||""});
   const sumEl=h("p",{class:"small muted"}), status=h("p",{class:"status",role:"status"});
-  const seg=h("div",{class:"chips"},[["buy","Kauf"],["sell","Verkauf"]].map(([v,l])=>h("button",{type:"button","aria-pressed":String(type===v),onclick:e=>{type=v;[...seg.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));}},l)));
+  const seg=h("div",{class:"seg",style:"--n:2;--i:"+(type==="sell"?1:0),role:"group","aria-label":"Art der Buchung"},[["buy","Kauf"],["sell","Verkauf"]].map(([v,l],i)=>h("button",{type:"button","aria-pressed":String(type===v),onclick:e=>{type=v;seg.style.setProperty("--i",i);[...seg.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));}},l)));
   const upd=()=>{const q=parseNum(qty.value),pr=parseNum(price.value);sumEl.textContent=q>0&&pr>=0?`Das sind ${eur(q*pr)}.`:"";};
   qty.addEventListener("input",upd); price.addEventListener("input",upd); upd();
-  const form=h("form",{class:"card stack",onsubmit:async e=>{
+  const form=h("form",{class:"card glass stack",onsubmit:async e=>{
     e.preventDefault();
     const q=parseNum(qty.value), pr=parseNum(price.value), f=fee.value.trim()?parseNum(fee.value):0;
     if(!(q>0)||!(pr>=0)||!(f>=0)||!date.value){status.className="status err";status.textContent="Bitte Datum, Stück und Kurs prüfen.";return;}
@@ -579,11 +819,12 @@ function showTxForm(p,t){
       h("label",{class:"field full"},h("span",{class:"flbl"},"Notiz"),noteIn)),
     sumEl,
     h("p",{class:"small muted"},"Für den Startbestand: Stückzahl und durchschnittlichen Kaufkurs aus dem Depotauszug nehmen und als einen Kauf eintragen."),
-    h("div",{class:"row"},h("button",{class:"btn",type:"submit"},"Speichern"),h("button",{class:"btn sec",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),
-      t&&h("button",{class:"btn danger",type:"button",onclick:async()=>{
+    h("div",{class:"btns"},
+      t&&h("button",{class:"btn side danger",type:"button",onclick:async()=>{
         if(!confirm("Diesen Eintrag löschen?")) return;
         try{ await pb(rec("depot_tx",t.id),{method:"DELETE"}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht löschen.";}
-      }},"Löschen")),
+      }},"Löschen"),
+      h("button",{class:"btn side",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),h("button",{class:"btn main",type:"submit"},"Speichern")),
     status);
   show(form);
 }
@@ -596,7 +837,7 @@ function showPlanForm(p,pl){
   const start=h("input",{type:"date",value:pl?.start||todayISO(),required:true});
   const end=h("input",{type:"date",value:pl?.end||""});
   const status=h("p",{class:"status",role:"status"});
-  const form=h("form",{class:"card stack",onsubmit:async e=>{
+  const form=h("form",{class:"card glass stack",onsubmit:async e=>{
     e.preventDefault();
     const am=parseNum(amount.value);
     if(!(am>=1)||!start.value||(end.value&&end.value<start.value)){status.className="status err";status.textContent="Bitte Betrag und Datum prüfen.";return;}
@@ -613,43 +854,44 @@ function showPlanForm(p,pl){
       h("label",{class:"field"},h("span",{class:"flbl"},"Rhythmus"),iv),
       h("label",{class:"field"},h("span",{class:"flbl"},"Erster Kauf am"),start),
       h("label",{class:"field"},h("span",{class:"flbl"},"Letzter Kauf am (leer = läuft weiter)"),end)),
-    h("div",{class:"info"},"Das Tool trägt die Käufe selbst ein, zum Kurs des jeweiligen Tages (am Wochenende zum Kurs des nächsten Handelstags). Liegt der erste Kauf in der Vergangenheit, werden alle Käufe seitdem nachgetragen. Der echte Kurs in Trade Republic kann leicht abweichen; jeden Eintrag kannst du nachträglich ändern."),
-    h("div",{class:"row"},h("button",{class:"btn",type:"submit"},"Speichern"),h("button",{class:"btn sec",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),
-      pl&&h("button",{class:"btn sec",type:"button",onclick:async()=>{
-        try{ await pb(rec("depot_plans",pl.id),{method:"PATCH",json:{active:!pl.active}}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht speichern.";}
-      }},pl.active?"Pausieren":"Fortsetzen"),
-      pl&&h("button",{class:"btn danger",type:"button",onclick:async()=>{
+    note("info",false,"Das Tool trägt die Käufe selbst ein, zum Kurs des jeweiligen Tages (am Wochenende zum Kurs des nächsten Handelstags). Liegt der erste Kauf in der Vergangenheit, werden alle Käufe seitdem nachgetragen. Der echte Kurs in Trade Republic kann leicht abweichen; jeden Eintrag kannst du nachträglich ändern."),
+    h("div",{class:"btns"},
+      pl&&h("button",{class:"btn side danger",type:"button",onclick:async()=>{
         if(!confirm("Sparplan löschen? Die schon eingetragenen Käufe bleiben.")) return;
         try{ await pb(rec("depot_plans",pl.id),{method:"DELETE"}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht löschen.";}
-      }},"Löschen")),
+      }},"Löschen"),
+      pl&&h("button",{class:"btn side",type:"button",onclick:async()=>{
+        try{ await pb(rec("depot_plans",pl.id),{method:"PATCH",json:{active:!pl.active}}); D=null; go("#p="+a.id); }catch(e){status.className="status err";status.textContent="Konnte nicht speichern.";}
+      }},pl.active?"Pausieren":"Fortsetzen"),
+      h("button",{class:"btn side",type:"button",onclick:()=>go("#p="+a.id)},"Abbrechen"),h("button",{class:"btn main",type:"submit"},"Speichern")),
     status);
   show(form);
 }
 
 // ---------- Wertpapier hinzufügen ----------
 function showAdd(){
-  const q=h("input",{type:"search",placeholder:"ISIN, WKN oder Name",autocomplete:"off",autocapitalize:"off",required:true});
+  const q=h("input",{type:"search",placeholder:"ISIN, WKN oder Name","aria-label":"ISIN, WKN oder Name",autocomplete:"off",autocapitalize:"off",required:true});
   const out=h("div",{}), status=h("p",{class:"status",role:"status"});
   const add=async it=>{
     status.className="status";status.textContent="Wird angelegt…";
     try{ const a=await pb("/api/depot/assets",{json:{isin:it.isin}}); D=null; go("#kauf="+a.id); }
     catch(e){status.className="status err";status.textContent=e.message||"Konnte nicht anlegen.";}
   };
-  const form=h("form",{class:"card stack",onsubmit:async e=>{
+  const form=h("form",{class:"card glass stack",onsubmit:async e=>{
     e.preventDefault(); status.className="status";status.textContent="Suche…"; out.replaceChildren();
     try{
       const d=await pb("/api/depot/search?q="+encodeURIComponent(q.value.trim()));
       status.textContent=d.items.length?"":"Nichts gefunden. Am sichersten ist die ISIN (steht im Depotauszug).";
-      if(d.items.length) out.replaceChildren(h("div",{class:"list"},d.items.map(it=>h("button",{class:"pos",type:"button",onclick:()=>add(it)},
+      if(d.items.length) out.replaceChildren(h("div",{class:"card glass list"},d.items.map(it=>h("button",{class:"item pos",type:"button",onclick:()=>add(it)},
         h("div",{class:"l1"},h("span",{class:"nm"},it.name),h("span",{class:"val muted"},it.kind)),
         h("div",{class:"l2"},h("span",{},it.isin+(it.wkn?" · WKN "+it.wkn:"")),h("span",{},P.pos.some(p=>p.a.isin===it.isin)?"schon im Depot":"Hinzufügen →"))))));
     }catch(err){status.className="status err";status.textContent=err.message||"Die Suche hat nicht geklappt.";}
   }},
     h("h2",{},"Wertpapier hinzufügen"),
-    h("div",{class:"row"},h("div",{style:"flex:1;min-width:180px"},q),h("button",{class:"btn",type:"submit"},"Suchen")),
+    h("div",{class:"row"},h("div",{style:"flex:1;min-width:180px"},q),h("button",{class:"btn main",type:"submit"},"Suchen")),
     h("p",{class:"small muted"},"Gesucht wird bei Lang & Schwarz, dem Handelsplatz von Trade Republic. Aktien und ETFs findest du dort fast alle."),
     status);
-  show(form,out,h("button",{class:"link",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
+  show(form,out,h("button",{class:"link glass",type:"button",onclick:()=>go("")},"Zurück zur Übersicht"));
   q.focus();
 }
 
@@ -709,8 +951,8 @@ function fileImport(){
       let added=0, skipped=0;
       for(let k=0;k<M.rows.length;k+=400){ status.textContent=`Buchungen einlesen: ${Math.min(k+400,M.rows.length)} von ${M.rows.length}…`;
         const r=await pb("/api/depot/import",{json:{rows:M.rows.slice(k,k+400)}}); added+=r.added; skipped+=r.skipped; }
-      D=null; out.replaceChildren(h("div",{class:"info"},`Fertig: ${num(added)} Buchungen neu eingelesen`+(skipped?`, ${num(skipped)} waren schon da.`:".")),
-        h("button",{class:"btn",type:"button",onclick:()=>go("")},"Zum Depot")); status.textContent="";
+      D=null; out.replaceChildren(note("info",false,`Fertig: ${num(added)} Buchungen neu eingelesen`+(skipped?`, ${num(skipped)} waren schon da.`:".")),
+        h("button",{class:"btn main",type:"button",onclick:()=>go("")},"Zum Depot")); status.textContent="";
     }catch(e){ D=null; btn.disabled=false; status.className="status err"; status.textContent="Abgebrochen: "+(e.message||"Fehler")+" Du kannst es einfach noch einmal starten, doppelt wird nichts."; }
   };
   file.addEventListener("change",async()=>{
@@ -721,7 +963,7 @@ function fileImport(){
     const cnt=t=>M.rows.filter(r=>t.includes(r.type)).length;
     const qty={}; for(const r of M.rows) if(r.type==="buy"||r.type==="sell") qty[r.isin]=(qty[r.isin]||0)+(r.type==="buy"?1:-1)*r.qty;
     const heldN=Object.values(qty).filter(q=>q>1e-6).length, cash=M.rows.reduce((x,r)=>x+r.amount-r.fee-r.tax,0);
-    const btn=h("button",{class:"btn",type:"button",onclick:()=>run(btn)},`${num(M.rows.length)} Buchungen einlesen`);
+    const btn=h("button",{class:"btn main",type:"button",onclick:()=>run(btn)},`${num(M.rows.length)} Buchungen einlesen`);
     out.replaceChildren(
       h("div",{class:"facts"},
         fact("Zeitraum",dDE(M.rows[0].date)+" – "+dDE(M.rows[M.rows.length-1].date)),
@@ -730,11 +972,11 @@ function fileImport(){
         fact("Ausschüttungen",num(cnt(["div"]))),
         fact("Kontobewegungen",num(cnt(["deposit","withdraw","interest","bonus","other"]))),
         fact("Guthaben laut Datei",eur(cash))),
-      Object.keys(M.unknown).length?h("div",{class:"warn"},"Diese Buchungsarten kenne ich nicht, sie zählen nur beim Guthaben mit: "+Object.entries(M.unknown).map(([k,v])=>`${k} (${v})`).join(", ")):null,
+      Object.keys(M.unknown).length?note("warn",false,"Diese Buchungsarten kenne ich nicht, sie zählen nur beim Guthaben mit: "+Object.entries(M.unknown).map(([k,v])=>`${k} (${v})`).join(", ")):null,
       h("p",{class:"small muted"},"Vergleiche Bestand und Guthaben mit der App. Schon eingelesene Buchungen werden übersprungen, du kannst später also einfach einen neueren Export einlesen."),
-      h("div",{class:"row"},btn));
+      h("div",{class:"btns"},btn));
   });
-  return h("div",{class:"card stack"},
+  return h("div",{class:"card glass stack"},
     h("h2",{},"Export von Trade Republic einlesen"),
     h("p",{class:"small muted"},"Den Export aller Transaktionen aus Trade Republic (CSV-Datei) hier auswählen. Die Datei wird in deinem Browser gelesen; übernommen werden Käufe, Verkäufe, Ausschüttungen, Steuern und Kontobewegungen, aber keine Namen oder IBANs."),
     file,out,status);
@@ -743,7 +985,7 @@ function fileImport(){
 // ---------- Mehrere Käufe einfügen ----------
 function showImport(){
   const ta=h("textarea",{placeholder:"03.03.2025;IE00B4L5Y983;Kauf;40;98,50\n10.06.2025;DE0007164600;Kauf;5;250,00;1,00",spellcheck:"false"});
-  const status=h("p",{class:"status",role:"status"}), btn=h("button",{class:"btn",type:"submit"},"Einfügen");
+  const status=h("p",{class:"status",role:"status"}), btn=h("button",{class:"btn main",type:"submit"},"Einfügen");
   const parse=()=>{
     const rows=[], bad=[];
     ta.value.split(/\r?\n/).forEach((ln,i)=>{
@@ -757,7 +999,7 @@ function showImport(){
     });
     return {rows,bad};
   };
-  const form=h("form",{class:"card stack",onsubmit:async e=>{
+  const form=h("form",{class:"card glass stack",onsubmit:async e=>{
     e.preventDefault();
     const {rows,bad}=parse();
     if(bad.length){status.className="status err";status.textContent="Diese Zeilen verstehe ich nicht: "+bad.join(", ")+". Es wurde nichts eingefügt.";return;}
@@ -776,7 +1018,7 @@ function showImport(){
     h("p",{class:"mono small"},"Datum;ISIN;Kauf oder Verkauf;Stück;Kurs;Gebühr"),
     ta,
     h("p",{class:"small muted"},"Datum als 03.03.2025, Zahlen mit Komma. Die Gebühr darf fehlen. Unbekannte Wertpapiere werden automatisch angelegt."),
-    h("div",{class:"row"},btn,h("button",{class:"btn sec",type:"button",onclick:()=>go("")},"Abbrechen")),
+    h("div",{class:"btns"},h("button",{class:"btn side",type:"button",onclick:()=>go("")},"Abbrechen"),btn),
     status);
   show(fileImport(),form);
 }
@@ -810,6 +1052,16 @@ async function start(){
   catch(e){if(!auth) return; /* offline o. ä.: alten Token weiterverwenden */}
   showApp(); clearInterval(timer); timer=setInterval(tick,120e3); route();
 }
+// Lichtfleck folgt Finger oder Maus (die Glasflächen entstehen erst später, deshalb am Dokument lauschen)
+let lit=null;
+document.addEventListener("pointermove",e=>{
+  const el=e.target.closest?e.target.closest(".glass"):null;
+  if(lit&&lit!==el){ lit.style.removeProperty("--mx"); lit.style.removeProperty("--my"); }
+  lit=el; if(!el) return;
+  const r=el.getBoundingClientRect();
+  el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");
+  el.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(1)+"%");
+},{passive:true});
 start();
 </script>
 </body>
