@@ -1,152 +1,377 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bg="hell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEEDEA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b12" media="(prefers-color-scheme: dark)">
 <title>Backgammon Punktestand</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+/* Hell oder Dunkel nach Einstellung des Geraets, noch vor dem ersten Bild */
+(function(){
+  var m=matchMedia('(prefers-color-scheme: dark)'), root=document.documentElement;
+  function apply(){root.dataset.bg=m.matches?'dunkel':'hell';}
+  (m.addEventListener?m.addEventListener('change',apply):m.addListener(apply));
+  apply();
+})();
+</script>
 <style>
-/* Layout: eine Spalte – Stand oben, Verlaufsgraph, darunter die Spielliste */
+/* Gestaltung nach design/DESIGN.md (Glas im iOS-Stil). Aenderungen am Aussehen zuerst dort. */
+/* ---------- Grundwerte ---------- */
 :root{
-  --bg:#EEEDEA; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#D9D5CF;
-  --white:#B9862F;   /* Linie für Weiß: Messing wie die hellen Zungen */
-  --black:#2F2924;   /* Linie für Schwarz */
-  --chipW:#FFFFFF; --chipB:#1C1917; --err:#A8321E; --ok:#2F6B3A;
-  --display:"Young Serif", Georgia, serif;
-  --body:"IBM Plex Sans", system-ui, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-card:32px; --r-tile:30px; --r-row:20px; --r-pill:999px;
+  --blur:18px; --sat:150%;
+  --ease:cubic-bezier(.3,.7,.3,1);
+  --spring:cubic-bezier(.3,1.5,.5,1);
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#191714; --surface:#221F1B; --fg:#ECE7E0; --muted:#A39A90; --line:#3A352F;
-  --white:#D9A84E; --black:#C9C1B6; --chipW:#F2EEE8; --chipB:#0E0D0C; --err:#E8836E; --ok:#8BC596; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#191714; --surface:#221F1B; --fg:#ECE7E0; --muted:#A39A90; --line:#3A352F;
-  --white:#D9A84E; --black:#C9C1B6; --chipW:#F2EEE8; --chipB:#0E0D0C; --err:#E8836E; --ok:#8BC596; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
-.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:24px 40px;display:flex;flex-direction:column;gap:24px}
-h1{font-family:var(--display);font-weight:400;font-size:1.9rem;margin:0;text-wrap:balance}
-.sub{color:var(--muted);margin:4px 0 0;font-size:.9rem}
-.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.side{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.side .lbl{display:flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.chip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted)}
-.chip.w{background:var(--chipW)} .chip.b{background:var(--chipB)}
-.side .num{font-family:var(--display);font-size:2.4rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.side .meta{font-size:.82rem;color:var(--muted)}
-.side.lead{border-color:var(--white)}
-section h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
-.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{font:inherit;font-size:.85rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;font-variant-numeric:tabular-nums}
-.chips button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-.chips button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.ctrl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.chips.mode button{border-radius:8px;font-size:.8rem;padding:5px 10px}
+
+/* Bunt (fürs Quiz): weißer Text, klares, leicht abgedunkeltes Glas */
+[data-bg="farbig"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(255,255,255,.86); --text-shadow:0 1px 2px rgba(10,5,40,.32);
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#fff;
+  --glass-fill:rgba(18,12,66,.22); --bright:1.02; --spec:.1;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.03));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 26%,rgba(255,255,255,.04) 58%,rgba(255,255,255,.28));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -12px 20px -18px rgba(255,255,255,.16);
+  --glass-shadow:0 2px 4px rgba(8,4,40,.18),0 18px 40px -8px rgba(8,4,40,.45),0 44px 80px -30px rgba(8,4,40,.55);
+  --well:rgba(6,4,40,.28); --well-shadow:inset 0 2px 5px rgba(4,2,30,.42),inset 0 0 0 .5px rgba(0,0,0,.14),0 1px 0 rgba(255,255,255,.2);
+  --raised:rgba(255,255,255,.18); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.14),0 4px 12px rgba(8,4,40,.22);
+  --thumb:rgba(255,255,255,.34); --hair:rgba(255,255,255,.2);
+  --ta:.2; --tb:.04;
+}
+/* Hell: dunkler Text, milchig-klares Glas */
+[data-bg="hell"]{
+  color-scheme:light;
+  --text:#16161a; --text-2:rgba(50,50,62,.82); --text-shadow:none;
+  --accent:#1670e0; --accent-hi:#4594ee; --accent-text:#005fd0;
+  --glass-fill:rgba(255,255,255,.44); --bright:1.02; --spec:.3;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.15));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 28%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.75));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 20px -18px rgba(255,255,255,.45);
+  --glass-shadow:0 0 0 .5px rgba(40,50,110,.1),0 2px 4px rgba(40,50,110,.07),0 18px 38px -8px rgba(40,50,110,.24),0 44px 80px -30px rgba(40,50,110,.34);
+  --well:rgba(90,96,130,.15); --well-shadow:inset 0 2px 5px rgba(40,50,110,.2),inset 0 0 0 .5px rgba(40,50,110,.1),0 1px 0 rgba(255,255,255,.95);
+  --raised:rgba(255,255,255,.72); --raised-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(40,50,110,.08),0 4px 12px rgba(40,50,110,.14);
+  --thumb:#fff; --hair:rgba(50,50,70,.16);
+  --ta:.2; --tb:.04;
+}
+/* Dunkel: weißer Text, rauchiges Glas, Farben leuchten durch */
+[data-bg="dunkel"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(235,235,245,.76); --text-shadow:none;
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#74b4f5;
+  --glass-fill:rgba(24,24,34,.44); --bright:1.05; --spec:.06;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.02));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 26%,rgba(255,255,255,.03) 58%,rgba(255,255,255,.18));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.13),inset 0 -12px 20px -18px rgba(255,255,255,.08);
+  --glass-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px -8px rgba(0,0,0,.7),0 44px 80px -30px rgba(0,0,0,.9);
+  --well:rgba(0,0,0,.38); --well-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);
+  --raised:rgba(255,255,255,.11); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.4);
+  --thumb:rgba(255,255,255,.24); --hair:rgba(255,255,255,.14);
+  --ta:.2; --tb:.04;
+}
+/* Nur diese Seite: gedeckte Linienfarben der beiden Spieler, Punkt-Rand und Hinweisfläche im Diagramm */
+[data-bg="hell"]{--koni:#c2722c; --mondel:#3d4560; --dot-ring:#fff; --pop:rgba(255,255,255,.95)}
+[data-bg="dunkel"]{--koni:#dc9c5c; --mondel:#b4bdd8; --dot-ring:#1b1b24; --pop:rgba(40,40,52,.96)}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); font-size:17px; line-height:1.3; letter-spacing:-.01em;
+  color:var(--text); background:#000; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ---------- Untergrund (fest, Inhalt gleitet darüber) ---------- */
+.wall{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1}
+[data-bg="farbig"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#3d6f93 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#6d4d86 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#8a5a4a 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#84496a 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#55508f 99%,transparent),
+  linear-gradient(165deg,#1c2247,#2f2a5e 40%,#55305f 72%,#6e3d48)}
+[data-bg="hell"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#d3e0f2 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#e0daf0 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#f0dfd0 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#eed8e1 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#d5e8df 99%,transparent),
+  linear-gradient(165deg,#eef0f5,#f0eef4 50%,#f4efec)}
+[data-bg="dunkel"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#18264f 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#3f1f3a 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#2b1c47 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#0f3a33 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#45221a 99%,transparent),
+  linear-gradient(165deg,#0a0b12,#000 62%)}
+
+/* ---------- Das Glas ---------- */
+.glass{
+  position:relative; isolation:isolate;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  box-shadow:var(--glass-shadow),var(--glass-inner);
+  text-shadow:var(--text-shadow);
+}
+/* Lichtkante: heller Rand, oben links und unten rechts am stärksten */
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1; pointer-events:none;
+  background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+/* Glanz: Lichtfleck (folgt dem Finger) über einem sanften Verlauf */
+.glass::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 60% at var(--mx,16%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 70%),
+    var(--glass-sheen);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.9)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.94)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.95)}
+}
+@media (prefers-reduced-transparency:reduce){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.92)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.95)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.96)}
+}
+
+/* ---------- Seite ---------- */
+.page{max-width:1080px;margin:0 auto;padding:calc(96px + env(safe-area-inset-top,0px)) 16px calc(64px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:14px}
+.hero{padding:10px 6px 10px}
+.hero h1{font-size:clamp(46px,9vw,96px);line-height:.98;font-weight:800;letter-spacing:-.045em;text-shadow:var(--text-shadow)}
+.hero p{margin-top:12px;font-size:19px;color:var(--text-2);max-width:30em;text-shadow:var(--text-shadow)}
+
+/* Schwebende Leiste oben: Zurück-Knopf */
+.topbar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.topbar > div{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:10px;justify-content:space-between}
+.back{pointer-events:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit;
+  transition:transform .45s var(--spring)}
+.back:active{transform:scale(.88)}
+.back svg{width:11px;height:19px;margin-right:2px}
+
+/* ---------- Kennfarbe und Symbol-Plättchen ---------- */
+.c-bg{--c:232,138,64;--c1:#f2a850;--c2:#dd6a2c}
+.ico{
+  width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.12),0 6px 12px -8px var(--c2),0 2px 4px rgba(0,0,0,.12);
+}
+.ico svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ico.s{width:34px;height:34px;border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.12),0 3px 6px -4px var(--c2)}
+.ico.s svg{width:20px;height:20px}
+
+/* ---------- Karten ---------- */
+.cols{display:grid;gap:14px}
+.cols > *{min-width:0}
+.card{border-radius:var(--r-card);padding:20px}
+.card h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+.card .sub{font-size:15px;color:var(--text-2);margin-top:2px}
+.stack{display:grid;gap:14px;align-content:start}
+.chead{display:flex;align-items:center;gap:12px;min-height:34px;margin-bottom:16px}
+
+/* ---------- Stand: eine Glaskarte, darin zwei erhabene Felder ---------- */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.score > .side{min-width:0;border-radius:var(--r-row);padding:14px 14px 12px;background:var(--raised);box-shadow:var(--raised-shadow);display:flex;flex-direction:column;gap:2px}
+.score .lbl{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-2);white-space:nowrap}
+.score .num{font-size:clamp(30px,8.6vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.score .meta{font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.sw{width:16px;height:4px;border-radius:2px;flex:none}
+.chip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--text-2);flex:none}
+.chip.w{background:#fff} .chip.b{background:#1c1917}
+
+/* ---------- Knöpfe ---------- */
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  min-height:52px;padding:0 14px;border-radius:var(--r-pill);font-weight:600;flex:1 1 0;min-width:0;white-space:nowrap;
+  transition:transform .45s var(--spring),filter .2s;
+}
+.btn:active{transform:scale(.94);filter:brightness(.94)}
+.btn.main{
+  color:#fff;text-shadow:0 1px 1px rgba(0,40,120,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+}
+.btn.side{background:var(--raised);box-shadow:var(--raised-shadow)}
+label.btn{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:17px;text-align:center}
+label.btn svg{width:22px;height:22px;flex:none}
+.btn.wide{display:block;width:100%}
+.btn.fix{flex:none;padding:0 20px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:disabled:active{transform:none;filter:none}
+
+/* ---------- Auswahl-Leisten (Knöpfe mit aria-pressed; der gewählte ist der helle Schieber) ---------- */
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:3px;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:23px;background:var(--well);box-shadow:var(--well-shadow)}
+.seg button,.chips button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:0;padding:0 6px;
+  font-size:15px;font-weight:590;white-space:nowrap;border-radius:var(--r-pill);font-variant-numeric:tabular-nums;
+  transition:background .25s,box-shadow .25s;
+}
+.seg button[aria-pressed="true"],.chips button[aria-pressed="true"]{
+  background:var(--thumb);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.14);
+}
+.seg button:focus-visible,.chips button:focus-visible{outline-offset:1px}
+
+/* ---------- Eingabefeld ---------- */
+.field{display:grid;gap:6px}
+.field label,.field > .flbl{font-size:15px;font-weight:590}
+.field input{
+  width:100%;height:52px;padding:0 20px;border:0;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px;
+}
+.field input::placeholder{color:var(--text-2);opacity:1}
+
+/* ---------- Spiel eintragen ---------- */
+.entry{display:grid;gap:16px}
+.row{display:flex;gap:10px;align-items:center}
+.seatrow{flex-wrap:wrap;gap:8px 12px}
+.seatrow .seg{flex:1 1 230px}
+.hint{font-size:14px;color:var(--text-2);margin:0}
+.preview{max-width:100%;max-height:220px;border-radius:var(--r-row);object-fit:contain;justify-self:start}
+.status{font-size:15px;font-weight:500;min-height:1.3em;margin:0}
+.status:empty{display:none}
+.status.err::before,.status.ok::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.status.err::before{background:linear-gradient(180deg,#ff6259,#ff3b30)}
+.status.ok::before{background:linear-gradient(180deg,#2fae52,#45c768)}
+.result{border-top:.5px solid var(--hair);padding-top:14px;display:grid;gap:10px}
+.result ul{margin:0;padding-left:20px;font-size:15px;font-variant-numeric:tabular-nums}
+.verdict{font-size:17px}
+.verdict b{font-size:22px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+details{border-top:.5px solid var(--hair)}
+details summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-size:15px;font-weight:500;border-radius:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:8px;height:8px;flex:none;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.5;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--ease)}
+details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+details[open] summary{margin-bottom:6px}
+details .field + .field{margin-top:14px}
+details[open]{padding-bottom:4px}
+
+/* ---------- Punkteverlauf ---------- */
+.chartbox{display:grid;gap:14px}
+.chartbox > *{min-width:0}
 .period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .period div{display:flex;flex-direction:column;gap:1px;min-width:0}
-.period .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.period .v{font-family:var(--mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
-.period .x{font-size:.75rem;color:var(--muted)}
+.period div + div{border-left:.5px solid var(--hair);padding-left:12px}
+.period .k{font-size:13px;color:var(--text-2)}
+.period .v{font-size:20px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.period .x{font-size:13px;color:var(--text-2)}
+.ctrl{display:grid;gap:10px}
 .plot{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.tip{position:absolute;top:6px;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;line-height:1.4;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;font-variant-numeric:tabular-nums}
+.plot svg{display:block;width:100%;height:auto}
+#chart text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:6px;pointer-events:none;background:var(--pop);border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.4;
+  box-shadow:0 0 0 .5px var(--hair),0 8px 22px -6px rgba(0,0,0,.35);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tip b{font-weight:600}
-.tip .d{color:var(--muted)}
+.tip .d{color:var(--text-2)}
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion: reduce){.draw{animation:none;stroke-dashoffset:0}}
-@media (max-width:420px){.period .v{font-size:.95rem}}
-svg{display:block;width:100%;height:auto}
-.legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:6px}
-.sw{width:18px;height:3px;border-radius:2px}
-.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{font-family:var(--body);font-weight:600;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
-tr:last-child td{border-bottom:0}
-td.zero{color:var(--muted)}
-td.est{color:var(--muted);font-style:italic}
-.more{margin-top:10px;font:inherit;font-size:.85rem;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
-.more:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.empty{padding:28px 16px;text-align:center;color:var(--muted)}
-.rule{font-size:.82rem;color:var(--muted)}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--text-2);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:7px}
 
-.entry{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.field{display:flex;flex-direction:column;gap:6px}
-.field>.flbl{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{font:inherit;font-size:.92rem;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:8px}
-.seg button[aria-pressed="true"]{border-color:var(--white);box-shadow:inset 0 0 0 1px var(--white);font-weight:600}
-.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.btn{font:inherit;font-size:.95rem;padding:11px 16px;border-radius:8px;border:1px solid var(--white);background:var(--white);color:var(--surface);cursor:pointer;font-weight:600}
-.btn.big{display:block;width:100%;text-align:center;padding:16px;font-size:1.05rem}
-.row:has(.btn.big){flex-wrap:nowrap}
-.row:has(.btn.big) .btn.big{flex:1}
-.seg.small button{padding:6px 10px;font-size:.85rem}
-.seatrow{gap:10px}
-details{border-top:1px solid var(--line);padding-top:10px}
-details summary{cursor:pointer;color:var(--muted);font-size:.9rem}
-details[open] summary{margin-bottom:12px}
-details .field+.field{margin-top:12px}
-.verdict{font-size:1.05rem}
-.verdict b{font-family:var(--display);font-weight:400;font-size:1.5rem}
-.btn.sec{background:transparent;color:var(--fg);border-color:var(--line);font-weight:500}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=number]{font:inherit;font-family:var(--mono);font-size:1rem;width:7rem;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-.status{font-size:.88rem;color:var(--muted);min-height:1.2em}
-.status:empty{display:none}
-.status.err{color:var(--err)} .status.ok{color:var(--ok)}
-.result{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.result ul{margin:0;padding-left:18px;font-family:var(--mono);font-size:.85rem}
-.hint{font-size:.82rem;color:var(--muted);margin:0}
-.preview{max-width:100%;max-height:220px;border-radius:8px;object-fit:contain;align-self:flex-start}
-td.del button{font:inherit;font-size:.75rem;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-body{margin:0}
-[hidden]{display:none!important}
-.login{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:420px}
-.login input{font:inherit;font-size:1rem;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-.who{display:flex;gap:10px;align-items:center;font-size:.82rem;color:var(--muted)}
-.who button{font:inherit;font-size:.8rem;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+/* ---------- Spiele: eine Glaskarte mit Zeilen ---------- */
+.card.list{padding:6px 0 20px}
+.list h2{padding:14px 20px 8px}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{height:46px;padding:0 10px;text-align:right;white-space:nowrap;border-bottom:.5px solid var(--hair)}
+th{height:36px;font-size:13px;font-weight:590;color:var(--text-2)}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th:first-child,td:first-child{padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+td.zero,td.est{color:var(--text-2)}
+td.est{font-style:italic}
+td.del button{min-height:32px;padding:0 13px;border-radius:var(--r-pill);font-size:14px;font-weight:600;background:var(--raised);box-shadow:var(--raised-shadow)}
+td.del button[data-really]{color:#fff;background:linear-gradient(180deg,#ff6259,#ff3b30);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.12)}
+.more{margin:16px 20px 0;width:calc(100% - 40px);display:block}
+.empty{padding:28px 16px;text-align:center;color:var(--text-2)}
+
+/* ---------- Fußkarte ---------- */
+.foot{display:grid;gap:12px}
+.rule{font-size:14px;line-height:1.45;color:var(--text-2)}
+.who{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--text-2);border-top:.5px solid var(--hair);padding-top:12px}
+.who button{min-height:44px;padding:0 18px;border-radius:var(--r-pill);font-size:15px;font-weight:600;color:var(--text);background:var(--raised);box-shadow:var(--raised-shadow);transition:transform .45s var(--spring)}
+.who button:active{transform:scale(.94)}
+
+/* ---------- Anmelden ---------- */
+.login{display:grid;gap:14px;width:100%;max-width:440px}
+
+/* ---------- Breiter Bildschirm ---------- */
+@media (min-width:760px){
+  .page{padding:calc(116px + env(safe-area-inset-top,0px)) 32px 96px;gap:16px}
+  .topbar > div{padding:0 32px}
+  .cols{grid-template-columns:1fr 1.35fr;gap:16px;align-items:start}
+  .card{padding:26px}
+  .score{padding:12px;gap:12px}
+  .score > .side{padding:18px 20px 16px}
+  .score .lbl{font-size:15px}
+  .chips{grid-template-columns:repeat(6,1fr);border-radius:var(--r-pill)}
+  .card.list{padding:6px 0 26px}
+  .list h2{padding:18px 26px 8px}
+  th:first-child,td:first-child{padding-left:26px}
+  th:last-child,td:last-child{padding-right:26px}
+  .more{margin:16px 26px 0;width:auto;min-width:280px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}.draw{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="wall" aria-hidden="true"></div>
+<div class="topbar"><div>
+  <a class="back glass" id="back" href="/" aria-label="Zurück zur Startseite">
+    <svg viewBox="0 0 11 19" fill="none"><path d="M9 2 2 9.5 9 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div></div>
+
+<main class="page">
+  <header class="hero">
     <h1>Backgammon Punktestand</h1>
-    <p class="sub" id="sub">Wird geladen…</p>
+    <p id="sub">Wird geladen…</p>
   </header>
 
-  <form class="login" id="login" hidden>
-    <span class="flbl" style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Anmelden</span>
-    <input type="email" id="lEmail" autocomplete="username" placeholder="E-Mail" required>
-    <input type="password" id="lPass" autocomplete="current-password" placeholder="Passwort" required>
-    <button type="submit" class="btn">Anmelden</button>
+  <form class="login card glass" id="login" hidden>
+    <h2>Anmelden</h2>
+    <div class="field"><label for="lEmail">E-Mail</label><input type="email" id="lEmail" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">Passwort</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+    <button type="submit" class="btn main wide">Anmelden</button>
     <p class="status" id="lStatus" role="status"></p>
   </form>
 
   <div id="app" style="display:none">
-  <div class="score">
-    <div class="side" id="sideW"><div class="lbl"><i class="sw" style="background:var(--white)"></i>Koni · Weiß</div><div class="num" id="totW">–</div><div class="meta" id="metaW"></div></div>
-    <div class="side" id="sideB"><div class="lbl"><i class="sw" style="background:var(--black)"></i>Mondel · Schwarz</div><div class="num" id="totB">–</div><div class="meta" id="metaB"></div></div>
+  <div class="score card glass">
+    <div class="side" id="sideW"><div class="lbl"><i class="sw" style="background:var(--koni)"></i>Koni · Weiß</div><div class="num" id="totW">–</div><div class="meta" id="metaW"></div></div>
+    <div class="side" id="sideB"><div class="lbl"><i class="sw" style="background:var(--mondel)"></i>Mondel · Schwarz</div><div class="num" id="totB">–</div><div class="meta" id="metaB"></div></div>
   </div>
 
-  <section>
-    <h2>Spiel eintragen</h2>
+  <div class="cols">
+  <section class="card glass">
+    <div class="chead">
+      <div class="ico s c-bg"><svg viewBox="0 0 28 28" fill="none"><circle cx="10.5" cy="17" r="6.5" fill="#fff" fill-opacity=".6"/><circle cx="17.5" cy="11" r="6.5" fill="#fff"/></svg></div>
+      <h2>Spiel eintragen</h2>
+    </div>
     <div class="entry" id="entry">
-      <div class="field" id="photoBox">
+      <div class="stack" id="photoBox">
         <div class="row">
-          <label class="btn big" for="photo" id="photoLbl">Foto vom Endstand aufnehmen</label>
+          <label class="btn main big" for="photo" id="photoLbl">Foto vom Endstand aufnehmen</label>
           <input type="file" id="photo" accept="image/*" hidden>
-          <button type="button" class="btn sec" id="stopBtn" hidden>Abbrechen</button>
+          <button type="button" class="btn side fix" id="stopBtn" hidden>Abbrechen</button>
         </div>
         <div class="row seatrow">
           <span class="hint">Fotografiert von</span>
-          <div class="seg small" id="seatSeg">
+          <div class="seg small" id="seatSeg" style="--n:2">
             <button type="button" data-v="K" aria-pressed="true">Konis Platz</button>
             <button type="button" data-v="M" aria-pressed="false">Mondels Platz</button>
           </div>
@@ -159,22 +384,22 @@ body{margin:0}
         <summary>Von Hand eintragen oder korrigieren</summary>
         <div class="field">
           <span class="flbl">Wer hat verloren?</span>
-          <div class="seg" id="loserSeg">
+          <div class="seg" id="loserSeg" style="--n:2">
             <button type="button" data-v="K" aria-pressed="false"><span class="chip w"></span>Koni (Weiß)</button>
             <button type="button" data-v="M" aria-pressed="false"><span class="chip b"></span>Mondel (Schwarz)</button>
           </div>
         </div>
         <div class="field">
-          <span class="flbl">Augen des Verlierers</span>
+          <label class="flbl" for="pips">Augen des Verlierers</label>
           <input type="number" id="pips" inputmode="numeric" min="-999" max="999" placeholder="z. B. 47">
         </div>
       </details>
-      <button type="button" class="btn" id="saveBtn" disabled>Spiel eintragen</button>
+      <button type="button" class="btn main wide" id="saveBtn" disabled>Spiel eintragen</button>
     </div>
   </section>
 
-  <section>
-    <h2>Punkteverlauf</h2>
+  <section class="card glass">
+    <div class="chead"><h2>Punkteverlauf</h2></div>
     <div class="chartbox">
       <div class="chips" id="rangeSeg" role="group" aria-label="Zeitraum">
         <button type="button" data-r="1m">1 Monat</button>
@@ -187,7 +412,7 @@ body{margin:0}
       <div class="period" id="period"></div>
       <div class="ctrl">
         <span class="hint" id="rangeLbl"></span>
-        <div class="chips mode" id="modeSeg" role="group" aria-label="Darstellung">
+        <div class="seg mode" id="modeSeg" style="--n:2" role="group" aria-label="Darstellung">
           <button type="button" data-m="rel">Punkte im Zeitraum</button>
           <button type="button" data-m="abs">Gesamtstand</button>
         </div>
@@ -196,20 +421,23 @@ body{margin:0}
         <svg id="chart" viewBox="0 0 700 300" style="overflow:visible" role="img" aria-label="Punkteverlauf im gewählten Zeitraum"></svg>
         <div class="tip" id="tip" hidden></div>
       </div>
-      <div class="legend" style="margin-top:0"><span><i class="sw" style="background:var(--white)"></i>Koni</span><span><i class="sw" style="background:var(--black)"></i>Mondel</span></div>
+      <div class="legend"><span><i class="sw" style="background:var(--koni)"></i>Koni</span><span><i class="sw" style="background:var(--mondel)"></i>Mondel</span></div>
     </div>
   </section>
+  </div>
 
-  <section>
+  <section class="card glass list">
     <h2>Spiele</h2>
     <div class="tbl" id="tbl"></div>
-    <button class="more" id="more" type="button"></button>
+    <button class="btn side more" id="more" type="button"></button>
   </section>
 
-  <p class="rule">Startstand am 08.10.2022: Koni 1.673, Mondel 1.494. Die Spiele bis Nr. 1.241 stammen aus der alten Punkte-App, ihre Daten (≈) sind geschätzt und gleichmäßig verteilt. Wertung: Der Verlierer bekommt die Augenzahl seiner Steine, die noch auf dem Brett stehen. Der Sieger bekommt 0. Weniger ist besser.</p>
-  <div class="who"><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
+  <div class="card glass foot">
+    <p class="rule">Startstand am 08.10.2022: Koni 1.673, Mondel 1.494. Die Spiele bis Nr. 1.241 stammen aus der alten Punkte-App, ihre Daten (≈) sind geschätzt und gleichmäßig verteilt. Wertung: Der Verlierer bekommt die Augenzahl seiner Steine, die noch auf dem Brett stehen. Der Sieger bekommt 0. Weniger ist besser.</p>
+    <div class="who"><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
   </div>
-</div>
+  </div>
+</main>
 
 <script>
 // ---------- PocketBase (ohne SDK, nur fetch + EventSource) ----------
@@ -339,20 +567,20 @@ function renderChart(games){
   const step=niceStep(hi0-lo0,W<500?4:5), lo=Math.floor(lo0/step)*step, hi=Math.max(lo+step,Math.ceil(hi0/step)*step);
   const X=t=>L+(t-t0)/(t1-t0||1)*(W-L-R), Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const el=(t,a,txt,parent=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;parent.appendChild(e);return e;};
-  const mono="IBM Plex Mono, monospace";
+  const mono="inherit";
   for(let v=lo;v<=hi+1e-9;v+=step){
-    el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)","stroke-width":1});
-    el("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":12,fill:"var(--muted)","font-family":mono},fmt(v));
+    el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--hair)","stroke-width":1});
+    el("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":12,fill:"var(--text-2)","font-family":mono},fmt(v));
   }
-  el("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:"var(--muted)","stroke-width":1,opacity:.5});
+  el("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:"var(--text-2)","stroke-width":1,opacity:.5});
   let lastX=-99;
   for(const [ms,lbl] of timeTicks(t0,t1)){
     const x=X(ms); if(x<L+16||x>W-R-14||x-lastX<(W<500?40:34)) continue; lastX=x;
-    el("line",{x1:x,x2:x,y1:H-B,y2:H-B+5,stroke:"var(--muted)","stroke-width":1});
-    el("text",{x,y:H-12,"text-anchor":"middle","font-size":12,fill:"var(--muted)","font-family":mono},lbl);
+    el("line",{x1:x,x2:x,y1:H-B,y2:H-B+5,stroke:"var(--text-2)","stroke-width":1});
+    el("text",{x,y:H-12,"text-anchor":"middle","font-size":12,fill:"var(--text-2)","font-family":mono},lbl);
   }
   const drawKey=range+"|"+mode; const animate=drawKey!==lastDrawKey; lastDrawKey=drawKey;
-  const lines=[["k","var(--white)"],["m","var(--black)"]];
+  const lines=[["k","var(--koni)"],["m","var(--mondel)"]];
   for(const [k,c] of lines){
     // Treppenlinie: Stand bleibt bis zum nächsten Spiel gleich
     let d=`M${X(series[0].t).toFixed(1)},${Y(series[0][k]).toFixed(1)}`;
@@ -361,12 +589,12 @@ function renderChart(games){
     if(animate){try{const len=Math.ceil(path.getTotalLength());path.style.setProperty("--len",len);path.classList.add("draw");}catch(e){}}
     const lp=series.at(-1); el("circle",{cx:X(lp.t),cy:Y(lp[k]),r:4.5,fill:c});
   }
-  if(!inR.length) el("text",{x:(L+W-R)/2,y:T+24,"text-anchor":"middle","font-size":13,fill:"var(--muted)","font-family":"IBM Plex Sans, sans-serif"},"Keine Spiele in diesem Zeitraum");
+  if(!inR.length) el("text",{x:(L+W-R)/2,y:T+24,"text-anchor":"middle","font-size":13,fill:"var(--text-2)","font-family":"inherit"},"Keine Spiele in diesem Zeitraum");
   // Fadenkreuz
   const hover=el("g",{opacity:0});
-  const vline=el("line",{y1:T,y2:H-B,stroke:"var(--muted)","stroke-width":1,"stroke-dasharray":"3 3"},null,hover);
-  const dk=el("circle",{r:4.5,fill:"var(--white)",stroke:"var(--surface)","stroke-width":2},null,hover);
-  const dm=el("circle",{r:4.5,fill:"var(--black)",stroke:"var(--surface)","stroke-width":2},null,hover);
+  const vline=el("line",{y1:T,y2:H-B,stroke:"var(--text-2)","stroke-width":1,"stroke-dasharray":"3 3"},null,hover);
+  const dk=el("circle",{r:4.5,fill:"var(--koni)",stroke:"var(--dot-ring)","stroke-width":2},null,hover);
+  const dm=el("circle",{r:4.5,fill:"var(--mondel)",stroke:"var(--dot-ring)","stroke-width":2},null,hover);
   svg._hover={hover,vline,dk,dm,series:series.filter(p=>!p.end),X,Y,W,L,R,VW:W};
   hideTip();
 }
@@ -507,6 +735,24 @@ async function start(){
   catch(e){if(auth) $("sub").textContent="Spiele konnten nicht geladen werden. Seite neu laden.";}
 }
 start();
+</script>
+<script>
+// ---------- Nur Aussehen: Zurück-Knopf und Lichtfleck ----------
+// Zurück zur Startseite. Mit Domain: Hauptdomain ohne die erste Unteradresse. Im Heimnetz (nuc90 / IP): /
+(function(){
+  var host=location.hostname, parts=host.split(".");
+  var lan=!host.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(host)||parts.length<3;
+  document.getElementById("back").href=lan?"/":location.protocol+"//"+parts.slice(1).join(".")+"/";
+})();
+// Lichtfleck folgt Finger oder Maus
+document.querySelectorAll(".glass").forEach(function(el){
+  el.addEventListener("pointermove",function(e){
+    var r=el.getBoundingClientRect();
+    el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");
+    el.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(1)+"%");
+  },{passive:true});
+  el.addEventListener("pointerleave",function(){el.style.removeProperty("--mx");el.style.removeProperty("--my");});
+});
 </script>
 </body>
 </html>
