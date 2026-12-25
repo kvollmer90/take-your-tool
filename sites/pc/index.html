@@ -1,122 +1,322 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bg="hell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEEDEA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PC">
 <meta name="robots" content="noindex">
 <title>PC-Verwaltung</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B9862F'/%3E%3Cpath d='M16 7v8M10.5 10.5a8 8 0 1 0 11 0' fill='none' stroke='%23FBFAF8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a74e8'/%3E%3Cpath d='M16 7v8M10.5 10.5a8 8 0 1 0 11 0' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+/* Hell oder Dunkel nach Einstellung des Geräts, noch vor dem ersten Bild */
+(function(){
+  var m=matchMedia('(prefers-color-scheme: dark)'), root=document.documentElement;
+  function apply(){root.dataset.bg=m.matches?'dunkel':'hell';}
+  (m.addEventListener?m.addEventListener('change',apply):m.addListener(apply));
+  apply();
+})();
+</script>
 <style>
+/* Gestaltung nach design/DESIGN.md (Glas im iOS-Stil). Änderungen am Aussehen zuerst dort. */
 /* Eine Spalte: Zustand des PCs, darunter genau ein passender Knopf. */
+/* ---------- Grundwerte ---------- */
 :root{
-  --bg:#EEEDEA; --surface:#FBFAF8; --fg:#24201C; --muted:#6E6760; --line:#D9D5CF;
-  --accent:#B9862F; --accent-soft:rgba(185,134,47,.13); --on-accent:#FBFAF8;
-  --err:#A8321E; --err-soft:rgba(168,50,30,.10); --ok:#2F6B3A; --ok-soft:rgba(47,107,58,.12);
-  --display:"Young Serif", Georgia, serif;
-  --body:"IBM Plex Sans", system-ui, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-card:32px; --r-tile:30px; --r-row:20px; --r-pill:999px;
+  --blur:18px; --sat:150%;
+  --ease:cubic-bezier(.3,.7,.3,1);
+  --spring:cubic-bezier(.3,1.5,.5,1);
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#191714; --surface:#221F1B; --fg:#ECE7E0; --muted:#A39A90; --line:#3A352F;
-  --accent:#D9A84E; --accent-soft:rgba(217,168,78,.15); --on-accent:#191714;
-  --err:#E8836E; --err-soft:rgba(232,131,110,.13); --ok:#8BC596; --ok-soft:rgba(139,197,150,.14); color-scheme:dark}}
+
+/* Bunt (fürs Quiz): weißer Text, klares, leicht abgedunkeltes Glas */
+[data-bg="farbig"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(255,255,255,.86); --text-shadow:0 1px 2px rgba(10,5,40,.32);
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#fff;
+  --glass-fill:rgba(18,12,66,.22); --bright:1.02; --spec:.1;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.03));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 26%,rgba(255,255,255,.04) 58%,rgba(255,255,255,.28));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -12px 20px -18px rgba(255,255,255,.16);
+  --glass-shadow:0 2px 4px rgba(8,4,40,.18),0 18px 40px -8px rgba(8,4,40,.45),0 44px 80px -30px rgba(8,4,40,.55);
+  --well:rgba(6,4,40,.28); --well-shadow:inset 0 2px 5px rgba(4,2,30,.42),inset 0 0 0 .5px rgba(0,0,0,.14),0 1px 0 rgba(255,255,255,.2);
+  --raised:rgba(255,255,255,.18); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.14),0 4px 12px rgba(8,4,40,.22);
+  --thumb:rgba(255,255,255,.34); --hair:rgba(255,255,255,.2);
+  --ta:.2; --tb:.04;
+}
+/* Hell: dunkler Text, milchig-klares Glas */
+[data-bg="hell"]{
+  color-scheme:light;
+  --text:#16161a; --text-2:rgba(50,50,62,.82); --text-shadow:none;
+  --accent:#1670e0; --accent-hi:#4594ee; --accent-text:#005fd0;
+  --glass-fill:rgba(255,255,255,.44); --bright:1.02; --spec:.3;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.15));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 28%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.75));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 20px -18px rgba(255,255,255,.45);
+  --glass-shadow:0 0 0 .5px rgba(40,50,110,.1),0 2px 4px rgba(40,50,110,.07),0 18px 38px -8px rgba(40,50,110,.24),0 44px 80px -30px rgba(40,50,110,.34);
+  --well:rgba(90,96,130,.15); --well-shadow:inset 0 2px 5px rgba(40,50,110,.2),inset 0 0 0 .5px rgba(40,50,110,.1),0 1px 0 rgba(255,255,255,.95);
+  --raised:rgba(255,255,255,.72); --raised-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(40,50,110,.08),0 4px 12px rgba(40,50,110,.14);
+  --thumb:#fff; --hair:rgba(50,50,70,.16);
+  --ta:.2; --tb:.04;
+}
+/* Dunkel: weißer Text, rauchiges Glas, Farben leuchten durch */
+[data-bg="dunkel"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(235,235,245,.76); --text-shadow:none;
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#74b4f5;
+  --glass-fill:rgba(24,24,34,.44); --bright:1.05; --spec:.06;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.02));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 26%,rgba(255,255,255,.03) 58%,rgba(255,255,255,.18));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.13),inset 0 -12px 20px -18px rgba(255,255,255,.08);
+  --glass-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px -8px rgba(0,0,0,.7),0 44px 80px -30px rgba(0,0,0,.9);
+  --well:rgba(0,0,0,.38); --well-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);
+  --raised:rgba(255,255,255,.11); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.4);
+  --thumb:rgba(255,255,255,.24); --hair:rgba(255,255,255,.14);
+  --ta:.2; --tb:.04;
+}
+
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); font-size:17px; line-height:1.3; letter-spacing:-.01em;
+  color:var(--text); background:#000; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
+/* ---------- Untergrund ---------- */
+.wall{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1}
+[data-bg="farbig"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#3d6f93 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#6d4d86 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#8a5a4a 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#84496a 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#55508f 99%,transparent),
+  linear-gradient(165deg,#1c2247,#2f2a5e 40%,#55305f 72%,#6e3d48)}
+[data-bg="hell"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#d3e0f2 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#e0daf0 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#f0dfd0 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#eed8e1 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#d5e8df 99%,transparent),
+  linear-gradient(165deg,#eef0f5,#f0eef4 50%,#f4efec)}
+[data-bg="dunkel"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#18264f 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#3f1f3a 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#2b1c47 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#0f3a33 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#45221a 99%,transparent),
+  linear-gradient(165deg,#0a0b12,#000 62%)}
+/* ---------- Das Glas ---------- */
+.glass{
+  position:relative; isolation:isolate;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  box-shadow:var(--glass-shadow),var(--glass-inner);
+  text-shadow:var(--text-shadow);
+}
+/* Lichtkante: heller Rand, oben links und unten rechts am stärksten */
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1; pointer-events:none;
+  background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+/* Glanz: Lichtfleck (folgt dem Finger) über einem sanften Verlauf */
+.glass::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 60% at var(--mx,16%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 70%),
+    var(--glass-sheen);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.9)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.94)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.95)}
+}
+@media (prefers-reduced-transparency:reduce){
+  [data-bg="farbig"] .glass{background-color:rgba(40,28,110,.92)}
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.95)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.96)}
+}
+/* ---------- Seite ---------- */
 [hidden]{display:none!important}
-.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:22px;min-height:100dvh;
-  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-h1{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1;margin:0}
-p{margin:0}
-main{display:flex;flex-direction:column;gap:22px;flex:1}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.muted{color:var(--muted)} .small{font-size:.86rem}
+.page{max-width:1080px;margin:0 auto;
+  padding:calc(96px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.hero{padding:10px 6px 24px}
+.hero h1{font-size:clamp(46px,9vw,96px);line-height:.98;font-weight:800;letter-spacing:-.045em;text-shadow:var(--text-shadow)}
+.col{max-width:520px;display:grid;gap:14px}
+#app{display:grid;gap:14px}
 
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-.btn{font-size:1rem;font-weight:600;padding:13px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-align:center;min-height:52px;width:100%}
-.btn.sec{background:transparent;color:var(--fg);border-color:var(--line);font-weight:500}
-.btn.danger{background:transparent;color:var(--err);border-color:var(--err);font-weight:600}
-.btn.fill-danger{background:var(--err);border-color:var(--err);color:var(--surface)}
+/* Schwebende Leiste oben: Zurück-Knopf */
+.topbar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.topbar > div{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;justify-content:space-between}
+.back{pointer-events:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit;
+  transition:transform .45s var(--spring)}
+.back:active{transform:scale(.88)}
+.back svg{width:11px;height:19px;margin-right:2px}
+
+/* ---------- Karten ---------- */
+.card{border-radius:var(--r-card);padding:20px}
+.card h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+.note{font-size:15px}
+
+/* ---------- Knöpfe ---------- */
+button{touch-action:manipulation}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  min-height:52px;padding:0 14px;border-radius:var(--r-pill);font-weight:600;flex:1 1 0;min-width:0;white-space:nowrap;
+  transition:transform .45s var(--spring),filter .2s;
+}
+.btn:active{transform:scale(.94);filter:brightness(.94)}
+.btn.main{
+  color:#fff;text-shadow:0 1px 1px rgba(0,40,120,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+}
+.btn.side{background:var(--raised);box-shadow:var(--raised-shadow)}
+/* Rot nur für die Bestätigung des Herunterfahrens */
+.btn.danger{
+  color:#fff;text-shadow:0 1px 1px rgba(120,20,10,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,#ff6259,#ff3b30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(110,20,10,.2),0 8px 18px -10px #ff3b30,0 2px 4px rgba(0,0,0,.12);
+}
 .btn:disabled{opacity:.5;cursor:default}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.status{font-size:.9rem;color:var(--muted)} .status:empty{display:none}
-.status.err{color:var(--err)}
 
-/* Zustand */
-.state{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;text-align:center}
-.lamp{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--muted)}
+/* Meldungen */
+[data-bg="hell"]{--bad:#c2261c}
+[data-bg="dunkel"]{--bad:#ff8a80}
+.status{margin-top:12px;font-size:15px;color:var(--text-2)} .status:empty{display:none}
+.status.err{color:var(--bad);font-weight:590}
+
+/* ---------- Zustand ---------- */
+.state{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 10px;text-align:center}
+.lamp{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin-bottom:10px;color:var(--text-2);
+  background:var(--well);box-shadow:var(--well-shadow)}
 .lamp svg{width:34px;height:34px}
-.state[data-s="on"] .lamp{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.state[data-s="starting"] .lamp,.state[data-s="stopping"] .lamp{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);animation:pulse 1.4s ease-in-out infinite}
+.state[data-s="on"] .lamp{color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,#45c768,#2fae52);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,60,20,.2),0 8px 18px -10px #2fae52,0 2px 4px rgba(0,0,0,.12)}
+.state[data-s="starting"] .lamp,.state[data-s="stopping"] .lamp{color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+  animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
-@media (prefers-reduced-motion: reduce){.lamp{animation:none!important}}
-.state .word{font-family:var(--display);font-size:2.1rem;line-height:1.1}
-.state .sub{color:var(--muted);font-size:.92rem;min-height:1.4em}
-.actions{display:flex;flex-direction:column;gap:10px}
+.state .word{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.state .sub{color:var(--text-2);font-size:15px;min-height:1.3em}
+.hint{margin-top:16px;padding-top:14px;border-top:.5px solid var(--hair);font-size:14px;color:var(--text-2)}
 
-/* Login */
-.login{display:flex;flex-direction:column;gap:10px}
-.flbl{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;min-height:48px}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
-.who button{background:none;border:0;padding:6px 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+/* ---------- Anmelden ---------- */
+.login{display:grid;gap:14px}
+.login .btns,.login .status{margin-top:0}
+.field{display:grid;gap:6px}
+.field label{font-size:15px;font-weight:590}
+.field input{
+  width:100%;height:52px;padding:0 20px;border:0;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px;
+}
+.field input::placeholder{color:var(--text-2);opacity:1}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:var(--r-pill);padding:6px 6px 6px 20px;font-size:15px;color:var(--text-2)}
+.who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r-pill);font-weight:600;color:var(--text);
+  background:var(--raised);box-shadow:var(--raised-shadow);transition:transform .45s var(--spring)}
+.who button:active{transform:scale(.94)}
 
-/* Rückfrage */
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:20px;width:min(92vw,400px)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog h2{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0 0 8px}
-dialog .actions{margin-top:18px}
+/* ---------- Rückfrage ---------- */
+dialog{border:0;border-radius:var(--r-card);color:var(--text);padding:20px;width:min(92vw,400px)}
+dialog.glass{position:fixed}
+[data-bg="hell"] dialog.glass{background:rgba(255,255,255,.8)}
+[data-bg="dunkel"] dialog.glass{background:rgba(30,30,38,.8)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em;margin-bottom:8px}
+dialog .btns{margin-top:18px}
+dialog .btn{flex:1 1 auto}
+
+/* ---------- Breiter Bildschirm ---------- */
+@media (min-width:760px){
+  .page{padding:calc(116px + env(safe-area-inset-top,0px)) 32px 96px}
+  .topbar > div{padding:0 32px}
+  .col,#app{gap:16px}
+  .card{padding:26px}
+  .who{padding:6px 6px 6px 26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="wall" aria-hidden="true"></div>
+<div class="topbar"><div>
+  <a class="back glass" id="back" href="/" aria-label="Zurück zur Startseite">
+    <svg viewBox="0 0 11 19" fill="none"><path d="M9 2 2 9.5 9 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div></div>
+
+<div class="page">
+  <header class="hero">
     <h1>PC-Verwaltung</h1>
   </header>
 
-  <form class="login card" id="login" hidden>
-    <span class="flbl">Anmelden</span>
-    <input type="email" id="lEmail" autocomplete="username" placeholder="E-Mail" required>
-    <input type="password" id="lPass" autocomplete="current-password" placeholder="Passwort" required>
-    <button type="submit" class="btn">Anmelden</button>
-    <p class="status" id="lStatus" role="status"></p>
-  </form>
+  <div class="col">
+    <form class="login card glass" id="login" hidden>
+      <h2>Anmelden</h2>
+      <div class="field"><label for="lEmail">E-Mail</label><input type="email" id="lEmail" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">Passwort</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+      <div class="btns"><button type="submit" class="btn main">Anmelden</button></div>
+      <p class="status" id="lStatus" role="status"></p>
+    </form>
 
-  <main id="app" hidden>
-    <section class="card state" id="state" data-s="unknown" aria-live="polite">
-      <div class="lamp" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M16 5v10M9.5 9.5a9 9 0 1 0 13 0"/></svg></div>
-      <div class="word" id="word">…</div>
-      <div class="sub" id="sub">Zustand wird geprüft</div>
-    </section>
+    <main id="app" hidden>
+      <section class="card glass">
+        <div class="state" id="state" data-s="unknown" aria-live="polite">
+          <div class="lamp" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M16 5v10M9.5 9.5a9 9 0 1 0 13 0"/></svg></div>
+          <div class="word" id="word">…</div>
+          <div class="sub" id="sub">Zustand wird geprüft</div>
+        </div>
 
-    <div class="actions">
-      <button type="button" class="btn" id="bWake" hidden>Einschalten</button>
-      <button type="button" class="btn danger" id="bDown" hidden>Herunterfahren</button>
-      <p class="status" id="msg" role="status"></p>
-    </div>
+        <div class="btns">
+          <button type="button" class="btn main" id="bWake" hidden>Einschalten</button>
+          <button type="button" class="btn side" id="bDown" hidden>Herunterfahren</button>
+        </div>
+        <p class="status" id="msg" role="status"></p>
 
-    <p class="muted small">„An“ heißt: Der PC antwortet im Heimnetz. Das Starten dauert etwa eine Minute.</p>
-  </main>
+        <p class="hint">„An“ heißt: Der PC antwortet im Heimnetz. Das Starten dauert etwa eine Minute.</p>
+      </section>
+    </main>
 
-  <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
+    <div class="who glass" id="who" hidden><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
+  </div>
 </div>
 
-<dialog id="ask" aria-labelledby="askT">
+<dialog class="glass" id="ask" aria-labelledby="askT">
   <h2 id="askT">PC wirklich herunterfahren?</h2>
   <p>Alle offenen Programme werden geschlossen. Nicht gespeicherte Arbeit geht verloren, auch laufende Claude-Sitzungen brechen ab.</p>
-  <div class="actions">
-    <button type="button" class="btn fill-danger" id="askYes">Ja, herunterfahren</button>
-    <button type="button" class="btn sec" id="askNo">Abbrechen</button>
+  <div class="btns">
+    <button type="button" class="btn side" id="askNo">Abbrechen</button>
+    <button type="button" class="btn danger" id="askYes">Ja, herunterfahren</button>
   </div>
 </dialog>
 
+<script>
+// Zurück zur Startseite: mit Domain auf die Hauptdomain, im Heimnetz (nuc90 / IP) auf /
+(function(){
+  var h=location.hostname, lan=!h.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(h), p=h.split(".");
+  document.getElementById("back").href=lan?"/":location.protocol+"//"+(p.length>2?p.slice(1).join("."):h)+"/";
+})();
+// Lichtfleck folgt Finger oder Maus
+document.querySelectorAll(".glass").forEach(function(el){
+  el.addEventListener("pointermove",function(e){
+    var r=el.getBoundingClientRect();
+    el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");
+    el.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(1)+"%");
+  },{passive:true});
+  el.addEventListener("pointerleave",function(){el.style.removeProperty("--mx");el.style.removeProperty("--my");});
+});
+</script>
 <script>
 // ---------- PocketBase (ohne SDK, nur fetch) ----------
 const API="";  // gleiche Herkunft: Caddy leitet /api an PocketBase weiter
@@ -168,7 +368,7 @@ async function check(){
   render();
 }
 function denied(){
-  const p=document.createElement("p"); p.className="card"; p.id="denied";
+  const p=document.createElement("p"); p.className="card glass note"; p.id="denied";
   p.textContent="Diese Seite ist nur für den Besitzer des PCs.";
   $("app").before(p);
 }
