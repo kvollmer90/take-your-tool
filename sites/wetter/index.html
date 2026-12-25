@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bg="hell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3F2EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wetter" id="apptitle">
@@ -13,120 +13,287 @@
 <title>Wetter</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+/* Hell oder Dunkel nach Einstellung des Geräts, noch vor dem ersten Bild */
+(function(){
+  var m=matchMedia('(prefers-color-scheme: dark)'), root=document.documentElement;
+  function apply(){root.dataset.bg=m.matches?'dunkel':'hell';}
+  (m.addEventListener?m.addEventListener('change',apply):m.addListener(apply));
+  apply();
+})();
+</script>
 <style>
+/* Gestaltung nach design/DESIGN.md (Glas im iOS-Stil). Änderungen am Aussehen zuerst dort. */
+/* ---------- Grundwerte ---------- */
 :root{
-  --bg:#F3F2EE; --surface:#FFFFFF; --fg:#1B1D1F; --muted:#6A6F75; --line:#DEDCD6; --grid:#E9E7E1; --night:rgba(27,29,31,.045);
-  --cursor:rgba(27,29,31,.08);
-  --temp:#C4532D; --sun:#D49A12; --rain:#2F6FB5; --prob:#8DB3DC; --wind:#2F7F76; --gust:#1B1D1F;
-  --body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-card:32px; --r-tile:30px; --r-row:20px; --r-pill:999px;
+  --blur:18px; --sat:150%;
+  --ease:cubic-bezier(.3,.7,.3,1);
+  --spring:cubic-bezier(.3,1.5,.5,1);
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#101214; --surface:#171A1D; --fg:#E8E9EA; --muted:#8C9299; --line:#2A2E33; --grid:#22262A; --night:rgba(0,0,0,.28);
-  --cursor:rgba(255,255,255,.09);
-  --temp:#F0875C; --sun:#EFC24A; --rain:#6AA8F0; --prob:#3F6FA6; --wind:#69C0B3; --gust:#E8E9EA;
-  color-scheme:dark}}
+
+/* Hell: dunkler Text, milchig-klares Glas */
+[data-bg="hell"]{
+  color-scheme:light;
+  --text:#16161a; --text-2:rgba(50,50,62,.82); --text-shadow:none;
+  --accent:#1670e0; --accent-hi:#4594ee; --accent-text:#005fd0;
+  --glass-fill:rgba(255,255,255,.44); --bright:1.02; --spec:.3;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.15));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 28%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.75));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 20px -18px rgba(255,255,255,.45);
+  --glass-shadow:0 0 0 .5px rgba(40,50,110,.1),0 2px 4px rgba(40,50,110,.07),0 18px 38px -8px rgba(40,50,110,.24),0 44px 80px -30px rgba(40,50,110,.34);
+  --well:rgba(90,96,130,.15); --well-shadow:inset 0 2px 5px rgba(40,50,110,.2),inset 0 0 0 .5px rgba(40,50,110,.1),0 1px 0 rgba(255,255,255,.95);
+  --raised:rgba(255,255,255,.72); --raised-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(40,50,110,.08),0 4px 12px rgba(40,50,110,.14);
+  --thumb:#fff; --hair:rgba(50,50,70,.16);
+  --ta:.2; --tb:.04;
+  /* Wetter: Bedeutungsfarben der Diagramme, gedeckt */
+  --temp:#bd6243; --sun:#c59a35; --rain:#4479b4; --prob:#94b1d3; --wind:#42857c; --gust:var(--text);
+  --night:rgba(40,50,110,.07); --cursor:rgba(40,50,110,.11); --ring:#fff;
+  --plate:rgba(250,250,253,.95); --dense:rgba(255,255,255,.8);
+}
+/* Dunkel: weißer Text, rauchiges Glas, Farben leuchten durch */
+[data-bg="dunkel"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(235,235,245,.76); --text-shadow:none;
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#74b4f5;
+  --glass-fill:rgba(24,24,34,.44); --bright:1.05; --spec:.06;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.02));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 26%,rgba(255,255,255,.03) 58%,rgba(255,255,255,.18));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.13),inset 0 -12px 20px -18px rgba(255,255,255,.08);
+  --glass-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px -8px rgba(0,0,0,.7),0 44px 80px -30px rgba(0,0,0,.9);
+  --well:rgba(0,0,0,.38); --well-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);
+  --raised:rgba(255,255,255,.11); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.4);
+  --thumb:rgba(255,255,255,.24); --hair:rgba(255,255,255,.14);
+  --ta:.2; --tb:.04;
+  /* Wetter: Bedeutungsfarben der Diagramme, gedeckt */
+  --temp:#dc8c6a; --sun:#d6b45c; --rain:#74a4da; --prob:#4d7199; --wind:#62a59c; --gust:var(--text);
+  --night:rgba(0,0,0,.3); --cursor:rgba(255,255,255,.1); --ring:#1d1d27;
+  --plate:rgba(40,40,51,.96); --dense:rgba(26,26,36,.82);
+}
+
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-main{max-width:860px;margin:0 auto;padding:18px 14px 40px}
-button{font:inherit;color:inherit}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); font-size:17px; line-height:1.3; letter-spacing:-.01em;
+  color:var(--text); background:#000; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
+[hidden]{display:none!important}
 
-/* Kopf */
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 2px 14px;border-bottom:1px solid var(--fg)}
-.kicker{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.kicker a{color:inherit;text-decoration:none}
-h1{font-size:1.55rem;font-weight:600;letter-spacing:-.01em;margin:2px 0 0;line-height:1.15}
-.meta{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:4px}
-.btn{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.85rem;cursor:pointer;min-height:40px}
-.btn:active{transform:translateY(1px)}
-.status{font-family:var(--mono);font-size:.75rem;color:var(--muted);padding:14px 2px}
-.status.err{color:var(--temp)}
+/* ---------- Untergrund (fest, Inhalt gleitet darüber) ---------- */
+.wall{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1}
+[data-bg="hell"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#d3e0f2 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#e0daf0 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#f0dfd0 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#eed8e1 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#d5e8df 99%,transparent),
+  linear-gradient(165deg,#eef0f5,#f0eef4 50%,#f4efec)}
+[data-bg="dunkel"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#18264f 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#3f1f3a 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#2b1c47 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#0f3a33 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#45221a 99%,transparent),
+  linear-gradient(165deg,#0a0b12,#000 62%)}
 
-/* Tag */
-.day{margin-top:22px}
-.dayhead{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);padding:8px 2px 6px;border-bottom:1px solid var(--line)}
+/* ---------- Das Glas ---------- */
+.glass{
+  position:relative; isolation:isolate;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  box-shadow:var(--glass-shadow),var(--glass-inner);
+  text-shadow:var(--text-shadow);
+}
+/* Lichtkante: heller Rand, oben links und unten rechts am stärksten */
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1; pointer-events:none;
+  background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+/* Glanz: Lichtfleck (folgt dem Finger) über einem sanften Verlauf */
+.glass::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 60% at var(--mx,16%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 70%),
+    var(--glass-sheen);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.94)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.95)}
+}
+@media (prefers-reduced-transparency:reduce){
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.95)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.96)}
+}
+
+/* ---------- Seite ---------- */
+.page{max-width:920px;margin:0 auto;
+  padding:calc(96px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+.hero{padding:10px 6px 22px}
+.kick{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text-2);margin-bottom:10px}
+.hero h1{font-size:clamp(36px,8vw,60px);line-height:1.02;font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere;text-shadow:var(--text-shadow)}
+.meta{margin-top:10px;font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums}
+
+/* Schwebende Leiste oben: Zurück-Knopf links, Ortswahl rechts */
+.topbar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.topbar > div{max-width:920px;margin:0 auto;padding:0 calc(16px + env(safe-area-inset-right,0px)) 0 calc(16px + env(safe-area-inset-left,0px));display:flex;gap:10px;justify-content:space-between}
+.back{pointer-events:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit;
+  transition:transform .45s var(--spring)}
+.back:active{transform:scale(.88)}
+.back svg{width:11px;height:19px;margin-right:2px}
+.pill{pointer-events:auto;height:48px;padding:0 20px;border-radius:var(--r-pill);display:grid;place-items:center;flex:none;
+  font-size:15px;font-weight:600;transition:transform .45s var(--spring)}
+.pill:active{transform:scale(.94)}
+
+.c-we{--c:70,150,225;--c1:#6cbcf0;--c2:#2f7fd6}
+.ico{
+  width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.12),0 6px 12px -8px var(--c2),0 2px 4px rgba(0,0,0,.12);
+}
+.ico svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ico.s{width:34px;height:34px;border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.12),0 3px 6px -4px var(--c2)}
+.ico.s svg{width:20px;height:20px}
+
+/* ---------- Karten ---------- */
+.card{border-radius:var(--r-card);padding:20px}
+.status{font-size:15px;font-weight:500;margin-bottom:14px}
+.status.err{font-weight:590}
+.foot{margin-top:14px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.foot a{color:var(--accent-text)}
+
+/* ---------- Knöpfe ---------- */
+.btn{
+  min-height:52px;padding:0 14px;border-radius:var(--r-pill);font-weight:600;flex:1 1 0;min-width:0;white-space:nowrap;
+  transition:transform .45s var(--spring),filter .2s;
+}
+.btn:active{transform:scale(.94);filter:brightness(.94)}
+.btn.main{
+  color:#fff;text-shadow:0 1px 1px rgba(0,40,120,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+}
+.btn.side{background:var(--raised);box-shadow:var(--raised-shadow)}
+
+/* ---------- Ein Tag: eine Glaskarte mit Kopfzeile, Diagrammen und Tabelle ---------- */
+.day{border-radius:var(--r-card);padding:10px 0 8px}
+.day + .day{margin-top:14px}
+/* Kopf bleibt beim Scrollen unter der schwebenden Leiste stehen, deshalb deckend */
+.dayhead{position:sticky;top:calc(70px + env(safe-area-inset-top,0px));z-index:5;margin:0 10px;padding:10px 12px;
+  border-radius:var(--r-row);background:var(--plate);box-shadow:var(--raised-shadow)}
 .dayline{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.dayname{font-size:1.08rem;font-weight:600}
-.dayname small{font-weight:400;color:var(--muted);font-size:.85rem;margin-left:6px}
-.sunset{font-family:var(--mono);font-size:.68rem;color:var(--muted);white-space:nowrap}
-.readout{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-family:var(--mono);font-size:.72rem;min-height:1.3em;color:var(--muted)}
-.readout b{color:var(--fg);font-weight:500}
-.readout i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:baseline}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:8px;padding:10px 6px 6px;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.cursor{position:absolute;top:8px;bottom:6px;background:var(--cursor);border-radius:3px;pointer-events:none;display:none}
-.panel + .panel{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 2px 6px}
-.plabel{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.plabel i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
-.pstat{font-family:var(--mono);font-size:.74rem;text-align:right;color:var(--muted);white-space:nowrap}
-.pstat b{color:var(--fg);font-weight:500}
-.sub{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 6px 0}
-svg{display:block;width:100%;overflow:visible}
-svg text{font-family:var(--mono);font-size:9.5px;fill:var(--muted)}
-svg .val{fill:var(--fg);font-size:10px;font-weight:500}
-details{margin:8px 2px 0;font-size:.8rem}
-summary{cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 0}
-.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.72rem;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:3px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
-th{color:var(--muted);font-weight:400}
-th:first-child,td:first-child{text-align:left}
-footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:.66rem;color:var(--muted);line-height:1.6}
-footer a{color:inherit}
+.dayname{font-size:20px;font-weight:700;letter-spacing:-.025em}
+.dayname small{font-weight:400;color:var(--text-2);font-size:15px;letter-spacing:-.01em;margin-left:8px}
+.sunset{font-size:13px;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sunset svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.readout{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:13px;line-height:1.35;min-height:2.7em;color:var(--text-2);font-variant-numeric:tabular-nums}
+.readout b{color:var(--text);font-weight:590}
+.readout i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+.plot{position:relative;padding:12px 6px 6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.cursor{position:absolute;top:10px;bottom:6px;background:var(--cursor);border-radius:4px;pointer-events:none;display:none}
+.panel + .panel{margin-top:12px;padding-top:12px;border-top:.5px solid var(--hair)}
+.ptitle{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:0 10px 4px}
+.plabel{font-size:13px;font-weight:590;white-space:nowrap}
+.plabel i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}
+.pstat{font-size:13px;text-align:right;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+.pstat b{color:var(--text);font-weight:590}
+.sub{font-size:13px;color:var(--text-2);padding:8px 10px 0}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot svg text{font-family:var(--font);font-size:10.5px;letter-spacing:0;fill:var(--text-2);font-variant-numeric:tabular-nums}
+.plot svg .val{fill:var(--text);font-size:11px;font-weight:600}
+details{margin:0 16px}
+summary{cursor:pointer;color:var(--accent-text);font-size:15px;font-weight:590;padding:12px 0;border-radius:8px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 5px;border-bottom:.5px solid var(--hair);white-space:nowrap}
+th{color:var(--text-2);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
 
-/* Ortswahl */
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:16px;width:min(420px,calc(100vw - 20px));
-  margin:calc(env(safe-area-inset-top) + 10px) auto auto;max-height:calc(var(--vvh, 100vh) - env(safe-area-inset-top) - 20px);overflow:hidden}
+/* ---------- Ortswahl ---------- */
+dialog.glass{position:fixed;border:0;border-radius:var(--r-card);background:var(--dense);color:var(--text);padding:20px;width:min(420px,calc(100vw - 20px));
+  margin:calc(env(safe-area-inset-top,0px) + 10px) auto auto;max-height:calc(var(--vvh, 100vh) - env(safe-area-inset-top,0px) - 20px);overflow:visible}
 dialog[open]{display:flex;flex-direction:column}
-.dlghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.x{border:0;background:none;font-size:1.5rem;line-height:1;padding:4px 8px;cursor:pointer;color:var(--muted)}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-dialog h2{margin:0;font-size:1.1rem}
+dialog::backdrop{background:rgba(8,10,24,.36)}
+.dlghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;min-height:40px}
+dialog h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--raised);box-shadow:var(--raised-shadow);
+  transition:transform .45s var(--spring)}
+.x:active{transform:scale(.88)}
+.x svg{width:13px;height:13px}
 .row{display:flex;gap:8px}
-input[type=search]{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-.btn.primary{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-.btn.wide{width:100%;margin-top:8px}
-.hits{list-style:none;margin:8px 0 0;padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
-.hits button{width:100%;text-align:left;border:0;border-top:1px solid var(--grid);background:none;padding:10px 4px;cursor:pointer;touch-action:manipulation}
-.hits button:active{background:var(--cursor)}
-.hits small{display:block;color:var(--muted);font-family:var(--mono);font-size:.68rem}
-.dlgnote{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:8px}
+.row .btn{flex:none;padding:0 16px}
+input[type=search]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:52px;padding:0 12px 0 18px;font-size:16px;border:0;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow);outline-offset:1px}
+input[type=search]::placeholder{color:var(--text-2);opacity:1}
+.btn.wide{flex:none;width:100%;margin-top:12px}
+.hits{list-style:none;margin:10px 0 0;padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.hits:empty{margin:0}
+.hits button{width:100%;min-height:56px;text-align:left;font-weight:590;border-top:.5px solid var(--hair);padding:8px 6px;touch-action:manipulation}
+.hits li:first-child button{border-top:0}
+.hits button:active{background:var(--raised)}
+.hits small{display:block;color:var(--text-2);font-size:13px;font-weight:400}
+.dlgnote{font-size:14px;color:var(--text-2);margin-top:10px}
 .dlgnote:empty{display:none}
-@media (min-width:700px){main{padding:28px 22px 56px} h1{font-size:1.9rem} .readout{font-size:.78rem}}
+
+/* ---------- Breiter Bildschirm ---------- */
+@media (min-width:760px){
+  th,td{padding:5px 8px}
+  .page{padding:calc(116px + env(safe-area-inset-top,0px)) 32px 96px}
+  .topbar > div{padding:0 32px}
+  .card{padding:26px}
+  .status{margin-bottom:16px}
+  .foot{margin-top:16px}
+  .day{padding:12px 0 10px}
+  .day + .day{margin-top:16px}
+  .dayhead{margin:0 12px;padding:12px 16px}
+  .readout{min-height:1.35em}
+  .ptitle,.sub{padding-left:14px;padding-right:14px}
+  details{margin:0 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div>
-      <div class="kicker"><a id="home" href="/">← take-your-tool</a> · Vorhersage 6 Tage</div>
-      <h1 id="place">Wetter</h1>
-      <div class="meta" id="meta">&nbsp;</div>
-    </div>
-    <button class="btn" id="chg" type="button">Ort ändern</button>
+<div class="wall" aria-hidden="true"></div>
+<div class="topbar"><div>
+  <a class="back glass" id="home" href="/" aria-label="Zurück zur Startseite">
+    <svg viewBox="0 0 11 19" fill="none"><path d="M9 2 2 9.5 9 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <button class="pill glass" id="chg" type="button">Ort ändern</button>
+</div></div>
+
+<main class="page">
+  <header class="hero">
+    <div class="kick"><span class="ico s c-we" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M8 22h11.5a4.6 4.6 0 0 0 .5-9.2A6 6 0 0 0 8.6 14 4 4 0 0 0 8 22Z" fill="#fff"/></svg></span><span>Vorhersage 6 Tage</span></div>
+    <h1 id="place">Wetter</h1>
+    <p class="meta" id="meta">&nbsp;</p>
   </header>
-  <div class="status" id="status">Lade Vorhersage …</div>
+  <div class="status card glass" id="status">Lade Vorhersage …</div>
   <div id="days"></div>
-  <footer id="foot" hidden>
+  <footer class="card glass foot" id="foot" hidden>
     Daten: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0), für Mitteleuropa u. a. Modell ICON des Deutschen Wetterdienstes. Ortssuche: <a href="https://photon.komoot.io/" rel="noopener">Photon</a>, © OpenStreetMap-Mitwirkende.<br>
     Sonnenschein und Niederschlag sind Stundensummen, Temperatur und Wind Momentanwerte zur vollen Stunde (2 m bzw. 10 m über Grund). Windrose: Pfeil zeigt, wohin der Wind weht; Strich oben = Nord. Grau hinterlegt = Nacht.
   </footer>
 </main>
 
-<dialog id="dlg">
-  <div class="dlghead"><h2>Ort wählen</h2><button class="x" id="cancel" type="button" aria-label="Schließen">×</button></div>
+<dialog class="glass" id="dlg" aria-labelledby="dlgtitle">
+  <div class="dlghead"><h2 id="dlgtitle">Ort wählen</h2><button class="x" id="cancel" type="button" aria-label="Schließen"><svg viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="m1.5 1.5 10 10m0-10-10 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
   <form class="row" id="sform">
-    <input type="search" id="q" placeholder="Ort, Stadtteil oder PLZ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-    <button class="btn primary" type="submit">Suchen</button>
+    <input type="search" id="q" aria-labelledby="dlgtitle" placeholder="Ort, Stadtteil oder PLZ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <button class="btn main" type="submit">Suchen</button>
   </form>
   <div class="dlgnote" id="dnote"></div>
   <ul class="hits" id="hits"></ul>
-  <button class="btn wide" id="gps" type="button">Meinen Standort verwenden</button>
+  <button class="btn side wide" id="gps" type="button">Meinen Standort verwenden</button>
 </dialog>
 
 <script>
@@ -208,11 +375,11 @@ function frame(W, H, o) {
   for (const [a, b] of o.night) if (b > a) s += `<rect x="${x(a)}" y="${top}" width="${(b - a) * col}" height="${ph}" style="fill:var(--night)"/>`;
   for (const t of o.ticks) {
     const yy = Math.round(y(t)) + .5;
-    s += `<line x1="${GL}" x2="${W - GR}" y1="${yy}" y2="${yy}" style="stroke:var(--grid)"/>`;
+    s += `<line x1="${GL}" x2="${W - GR}" y1="${yy}" y2="${yy}" style="stroke:var(--hair)"/>`;
     s += `<text x="${GL - 5}" y="${yy + 3}" text-anchor="end">${o.tfmt ? o.tfmt(t) : fmt(t, 0)}</text>`;
   }
-  for (let h = 0; h <= 24; h += 6) s += `<line x1="${x(h)}" x2="${x(h)}" y1="${top}" y2="${top + ph}" style="stroke:var(--grid)"/>`;
-  if (o.zero != null && o.zero > o.lo && o.zero < o.hi) { const yz = Math.round(y(o.zero)) + .5; s += `<line x1="${GL}" x2="${W - GR}" y1="${yz}" y2="${yz}" style="stroke:var(--muted);stroke-dasharray:2 3"/>`; }
+  for (let h = 0; h <= 24; h += 6) s += `<line x1="${x(h)}" x2="${x(h)}" y1="${top}" y2="${top + ph}" style="stroke:var(--hair)"/>`;
+  if (o.zero != null && o.zero > o.lo && o.zero < o.hi) { const yz = Math.round(y(o.zero)) + .5; s += `<line x1="${GL}" x2="${W - GR}" y1="${yz}" y2="${yz}" style="stroke:var(--text-2);stroke-dasharray:2 3"/>`; }
   if (o.xlabels) for (let h = 0; h < 24; h += 3) s += `<text x="${x(h + .5)}" y="${H - 3}" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
   return {s, x, y, col, top, ph, base: top + ph};
 }
@@ -245,7 +412,7 @@ function dayHTML(d, W, sc, nowH) {
     const iMax = T.indexOf(Math.max(...T.filter(v => v != null))), iMin = T.indexOf(Math.min(...T.filter(v => v != null)));
     for (const [i, up] of [[iMax, true], [iMin, false]]) {
       const px = f.x(i + .5), py = f.y(T[i]), anchor = i < 2 ? "start" : i > 21 ? "end" : "middle";
-      g += `<circle cx="${px}" cy="${py}" r="3.5" style="fill:var(--temp);stroke:var(--surface)" stroke-width="2"/>`;
+      g += `<circle cx="${px}" cy="${py}" r="3.5" style="fill:var(--temp);stroke:var(--ring)" stroke-width="2"/>`;
       g += `<text class="val" x="${px}" y="${up ? py - 7 : py + 14}" text-anchor="${anchor}">${fmt(T[i])}°</text>`;
     }
   }
@@ -283,13 +450,13 @@ function dayHTML(d, W, sc, nowH) {
   g = `<svg width="${W}" height="${RH}" viewBox="0 0 ${W} ${RH}" role="img" aria-label="Windrichtung je Stunde">`;
   WDIR.forEach((deg, h) => {
     const cx = f.x(h + .5), o = past(h), cy = R + 4 + (stag && h % 2 ? rowH : 0);
-    g += `<g opacity="${o}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" style="stroke:var(--line)"/>`;
-    g += `<line x1="${cx}" x2="${cx}" y1="${cy - R - 2}" y2="${cy - R + 1.5}" style="stroke:var(--muted)"/>`;
+    g += `<g opacity="${o}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" style="stroke:var(--hair)"/>`;
+    g += `<line x1="${cx}" x2="${cx}" y1="${cy - R - 2}" y2="${cy - R + 1.5}" style="stroke:var(--text-2)"/>`;
     if (deg != null && WS[h] >= 1) {
       const a = R - 1.2, hd = Math.max(2.2, R * .42);
       g += `<g transform="rotate(${deg + 180} ${cx} ${cy})"><path d="M${cx} ${cy + a}V${cy - a + 1}" style="stroke:var(--wind)" stroke-width="1.5" stroke-linecap="round"/>` +
            `<path d="M${cx - hd} ${cy - a + hd + .6}L${cx} ${cy - a}L${cx + hd} ${cy - a + hd + .6}" fill="none" style="stroke:var(--wind)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    } else g += `<circle cx="${cx}" cy="${cy}" r="1.3" style="fill:var(--muted)"/>`;
+    } else g += `<circle cx="${cx}" cy="${cy}" r="1.3" style="fill:var(--text-2)"/>`;
     g += `</g>`;
   });
   for (let h = 0; h < 24; h += 3) g += `<text x="${f.x(h + .5)}" y="${RH - 3}" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
@@ -300,13 +467,13 @@ function dayHTML(d, W, sc, nowH) {
   let rows = "";
   for (let h = 0; h < 24; h++) rows += `<tr><td>${String(h).padStart(2, "0")}:00</td><td>${fmt(T[h])}</td><td>${fmt(S[h], 0)}</td><td>${fmt(P[h])}</td><td>${fmt(PP[h], 0)}</td><td>${fmt(WS[h], 0)}</td><td>${fmt(WG[h], 0)}</td><td>${WDIR[h] == null ? "–" : compass(WDIR[h])}</td></tr>`;
   const label = d === 0 ? "Heute" : d === 1 ? "Morgen" : WDL[date.getDay()];
-  return `<section class="day" data-d="${d}">
+  return `<section class="day glass" data-d="${d}">
     <div class="dayhead">
       <div class="dayline"><div class="dayname">${label}<small>${WD[date.getDay()]} ${date.getDate()}.${date.getMonth() + 1}.</small></div>
-        <div class="sunset">☼ ${D.sunrise[d].slice(11)} – ${D.sunset[d].slice(11)}</div></div>
+        <div class="sunset"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M13 3l-1.4 1.4M4.4 11.6 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>${D.sunrise[d].slice(11)} – ${D.sunset[d].slice(11)}</div></div>
       <div class="readout" aria-live="off"></div>
     </div>
-    <div class="card"><div class="cursor"></div>${html}</div>
+    <div class="plot"><div class="cursor"></div>${html}</div>
     <details><summary>Stundenwerte als Tabelle</summary><div class="tablewrap"><table>
       <thead><tr><th>Zeit</th><th>°C</th><th>Sonne min</th><th>l/m²</th><th>%</th><th>km/h</th><th>Böen</th><th>aus</th></tr></thead><tbody>${rows}</tbody></table></div></details>
   </section>`;
@@ -323,7 +490,7 @@ function nowHour() {  // aktuelle Stunde in der Zeitzone des Ortes, nur wenn "he
 function render() {
   if (!data) return;
   const H = data.hourly, all = k => H[k].filter(v => v != null);
-  const W = Math.floor(document.querySelector("main").clientWidth - 28 - 14); // Kartenbreite ohne Innenabstand
+  const W = Math.floor($("days").clientWidth - 12); // Kartenbreite ohne Innenabstand der Diagrammfläche (2 × 6 px)
   lastW = W;
   const tt = all("temperature_2m"), sc = {
     t: ticksFor(Math.min(...tt) - .5, Math.max(...tt) + .5, 3),
@@ -342,7 +509,7 @@ function render() {
 
 // Stundenmarkierung: mit dem Finger waagrecht über die Diagramme fahren (senkrecht scrollt die Seite)
 function wire(sec, W, nH) {
-  const d = +sec.dataset.d, card = sec.querySelector(".card"), cur = sec.querySelector(".cursor"), ro = sec.querySelector(".readout");
+  const d = +sec.dataset.d, card = sec.querySelector(".plot"), cur = sec.querySelector(".cursor"), ro = sec.querySelector(".readout");
   const col = (W - GL - GR) / 24, H = data.hourly, def = d === 0 && nH != null ? Math.floor(nH) : null;
   const show = h => {
     if (h == null) { cur.style.display = "none"; ro.innerHTML = "Über die Diagramme fahren für Stundenwerte"; return; }
@@ -449,7 +616,19 @@ if (!loc) { status("Bitte zuerst einen Ort wählen."); openDlg(); }
 else { readCache(); if (data) { showLoc(); render(); } load(); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
-  if (data && Math.floor(document.querySelector("main").clientWidth - 42) !== lastW) render(); }, 150); });
+  if (data && Math.floor($("days").clientWidth - 12) !== lastW) render(); }, 150); });
+
+// Lichtfleck folgt Finger oder Maus (nur kleine Glasflächen; die großen Tageskarten bleiben ruhig)
+let lit = null;
+document.addEventListener("pointermove", e => {
+  const g = e.target.closest ? e.target.closest(".glass") : null, el = g && !g.classList.contains("day") ? g : null;
+  if (lit && lit !== el) { lit.style.removeProperty("--mx"); lit.style.removeProperty("--my"); }
+  lit = el;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+  el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+}, {passive: true});
 </script>
 </body>
 </html>
