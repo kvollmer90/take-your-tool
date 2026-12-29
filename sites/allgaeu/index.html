@@ -214,6 +214,9 @@ details[open] summary .chev{transform:rotate(90deg)}
 .mapbtns button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:500;line-height:1;color:#16161a;background:rgba(255,255,255,.92);box-shadow:0 0 0 .5px rgba(40,50,110,.18),0 4px 12px rgba(40,50,110,.28);transition:transform .2s var(--spring)}
 .mapbtns button:active{transform:scale(.92)}
 .mapbtns svg{width:22px;height:22px}
+.mapbtns button[aria-pressed="true"]{color:#fff;background:#1670e0}
+#map-marks .acc{fill:rgba(22,112,224,.16);stroke:rgba(22,112,224,.5);stroke-width:1}
+#map-marks .me{fill:#1670e0;stroke:#fff;stroke-width:3}
 .attr{position:absolute;z-index:4;right:0;bottom:0;padding:2px 7px;font-size:11px;color:#333;background:rgba(255,255,255,.78);border-top-left-radius:8px;text-decoration:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--text-2)}
 .legend label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
@@ -269,6 +272,7 @@ details[open] summary .chev{transform:rotate(90deg)}
           <div class="mapbtns">
             <button type="button" id="z-in" aria-label="Näher heran">+</button>
             <button type="button" id="z-out" aria-label="Weiter weg">−</button>
+            <button type="button" id="z-me" aria-label="Meinen Standort zeigen" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="5.2" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
             <button type="button" id="z-home" aria-label="Zurück nach Wiggensbach"><svg viewBox="0 0 20 20" fill="none"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8.5V16h9V8.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <a class="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
@@ -654,6 +658,11 @@ function paint(){
   });
   var hp=at(HOMEP);
   svg+='<circle class="home" cx="'+hp[0].toFixed(1)+'" cy="'+hp[1].toFixed(1)+'" r="9"/><circle class="homedot" cx="'+hp[0].toFixed(1)+'" cy="'+hp[1].toFixed(1)+'" r="3.5"/>';
+  if(mePos){
+    var mp=at(mePos.g), ar=mePos.acc/(40075016*Math.cos(mePos.lat*Math.PI/180)/W);
+    if(ar>10){svg+='<circle class="acc" cx="'+mp[0].toFixed(1)+'" cy="'+mp[1].toFixed(1)+'" r="'+Math.min(ar,2000).toFixed(1)+'"/>';}
+    svg+='<circle class="me" cx="'+mp[0].toFixed(1)+'" cy="'+mp[1].toFixed(1)+'" r="8"/>';
+  }
   if(mapSel){var sp=at(mapSel); svg+='<circle class="sel" cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" r="'+(r+7)+'"/>';}
   MK.setAttribute("viewBox","0 0 "+w+" "+h);
   MK.innerHTML=svg;
@@ -671,6 +680,27 @@ function zoomAt(cx,cy,dz){
   W=256*Math.pow(2,mz); mc=[gx-ox/W,gy-oy/W];
   clampMap(); drawMap();
 }
+/* Eigener Standort: erst nach Tippen auf den Knopf, der Browser fragt um Erlaubnis. Er bleibt im Gerät. */
+var mePos=null, meWatch=null, meFollow=false;
+function meMsg(t){$("pick").innerHTML="<b>Mein Standort</b><span>"+t+"</span>";}
+function meStart(){
+  if(!navigator.geolocation||!window.isSecureContext){meMsg("Der Standort geht nur über die Adresse mit https, nicht im Heimnetz über http.");return;}
+  meFollow=true; $("z-me").setAttribute("aria-pressed","true");
+  if(mePos){mc=mePos.g.slice(); if(mz<12){mz=12;} clampMap(); drawMap();}
+  if(meWatch!==null){return;}
+  meMsg("Standort wird gesucht …");
+  meWatch=navigator.geolocation.watchPosition(function(p){
+    var first=!mePos, c=p.coords;
+    mePos={lat:c.latitude,g:proj(c.latitude,c.longitude),acc:c.accuracy||0};
+    if(first){meMsg("Der blaue Punkt zeigt, wo ihr gerade seid (auf etwa "+Math.round(mePos.acc)+" m genau).");}
+    if(meFollow){mc=mePos.g.slice(); if(first&&mz<12){mz=12;} clampMap();}
+    drawMap();
+  },function(e){
+    navigator.geolocation.clearWatch(meWatch); meWatch=null; meFollow=false; $("z-me").setAttribute("aria-pressed","false");
+    meMsg(e.code===1?"Der Standort ist für diese Seite nicht freigegeben. Freigeben geht am iPhone unter Einstellungen, Datenschutz, Ortungsdienste, Safari.":"Der Standort ist gerade nicht zu ermitteln.");
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+function meLoose(){if(meFollow){meFollow=false;$("z-me").setAttribute("aria-pressed","false");}}
 var zAnim=0;
 function zoomStep(dz){
   var b=MAP.getBoundingClientRect(), from=mz, to=Math.max(ZMIN,Math.min(ZMAX,Math.round(mz+dz))), t0=performance.now();
@@ -705,6 +735,7 @@ function pickAt(cx,cy){
     if(l.length===1){
       mc[0]-=(e.clientX-p[0])/W; mc[1]-=(e.clientY-p[1])/W;
       p[0]=e.clientX; p[1]=e.clientY;
+      if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8){meLoose();}
       clampMap(); drawMap();
     }else if(l.length===2){
       var d0=Math.hypot(l[0][0]-l[1][0],l[0][1]-l[1][1]), m0=[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2];
@@ -732,7 +763,8 @@ function pickAt(cx,cy){
   MAP.addEventListener("gesturestart",function(e){e.preventDefault();});
   $("z-in").addEventListener("click",function(){zoomStep(1);});
   $("z-out").addEventListener("click",function(){zoomStep(-1);});
-  $("z-home").addEventListener("click",function(){mc=HOMEP.slice();mz=9;drawMap();});
+  $("z-home").addEventListener("click",function(){meLoose();mc=HOMEP.slice();mz=9;drawMap();});
+  $("z-me").addEventListener("click",meStart);
   window.addEventListener("resize",drawMap);
 })();
 ["l-lade","l-ski","l-ziel"].forEach(function(id){$(id).addEventListener("change",function(){mapSel=null;drawMap();});});
