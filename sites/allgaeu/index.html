@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="de" data-bg="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Allgäu">
+<title>Allgäu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f7fd6'/%3E%3Cpath d='M5 23 13 10l4 6 3-4 7 11z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+/* Hell oder Dunkel nach Einstellung des Geräts, noch vor dem ersten Bild */
+(function(){
+  var m=matchMedia('(prefers-color-scheme: dark)'), root=document.documentElement;
+  function apply(){root.dataset.bg=m.matches?'dunkel':'hell';}
+  (m.addEventListener?m.addEventListener('change',apply):m.addListener(apply));
+  apply();
+})();
+</script>
+<style>
+/* Gestaltung nach design/DESIGN.md (Glas im iOS-Stil) */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-card:32px; --r-tile:30px; --r-row:20px; --r-pill:999px;
+  --blur:18px; --sat:150%;
+  --ease:cubic-bezier(.3,.7,.3,1);
+  --spring:cubic-bezier(.3,1.5,.5,1);
+  /* Kartenfarben: Laden rot, Schnee blau, Ausflug grün, Zuhause Text */
+  --m-lade:#e5484d; --m-ski:#2f7fd6; --m-ziel:#2f9a5c;
+}
+[data-bg="hell"]{
+  color-scheme:light;
+  --text:#16161a; --text-2:rgba(50,50,62,.82); --text-shadow:none;
+  --accent:#1670e0; --accent-hi:#4594ee; --accent-text:#005fd0;
+  --glass-fill:rgba(255,255,255,.44); --bright:1.02; --spec:.3;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.15));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 28%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.75));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 20px -18px rgba(255,255,255,.45);
+  --glass-shadow:0 0 0 .5px rgba(40,50,110,.1),0 2px 4px rgba(40,50,110,.07),0 18px 38px -8px rgba(40,50,110,.24),0 44px 80px -30px rgba(40,50,110,.34);
+  --well:rgba(90,96,130,.15); --well-shadow:inset 0 2px 5px rgba(40,50,110,.2),inset 0 0 0 .5px rgba(40,50,110,.1),0 1px 0 rgba(255,255,255,.95);
+  --raised:rgba(255,255,255,.72); --raised-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(40,50,110,.08),0 4px 12px rgba(40,50,110,.14);
+  --thumb:#fff; --hair:rgba(50,50,70,.16);
+  --lake:rgba(70,150,225,.22); --ring:rgba(50,50,70,.22); --halo:rgba(240,241,246,.85);
+}
+[data-bg="dunkel"]{
+  color-scheme:dark;
+  --text:#fff; --text-2:rgba(235,235,245,.76); --text-shadow:none;
+  --accent:#1a74e8; --accent-hi:#4a98f0; --accent-text:#74b4f5;
+  --glass-fill:rgba(24,24,34,.44); --bright:1.05; --spec:.06;
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.02));
+  --rim:linear-gradient(140deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 26%,rgba(255,255,255,.03) 58%,rgba(255,255,255,.18));
+  --glass-inner:inset 0 1px 1px rgba(255,255,255,.13),inset 0 -12px 20px -18px rgba(255,255,255,.08);
+  --glass-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px -8px rgba(0,0,0,.7),0 44px 80px -30px rgba(0,0,0,.9);
+  --well:rgba(0,0,0,.38); --well-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);
+  --raised:rgba(255,255,255,.11); --raised-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.4);
+  --thumb:rgba(255,255,255,.24); --hair:rgba(255,255,255,.14);
+  --m-lade:#ff6b6b; --m-ski:#6cbcf0; --m-ziel:#6ccb8e;
+  --lake:rgba(108,188,240,.2); --ring:rgba(255,255,255,.22); --halo:rgba(12,12,18,.8);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); font-size:17px; line-height:1.3; letter-spacing:-.01em;
+  color:var(--text); background:#000; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
+
+.glass{
+  position:relative; isolation:isolate;
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat)) brightness(var(--bright));
+  box-shadow:var(--glass-shadow),var(--glass-inner);
+  text-shadow:var(--text-shadow);
+}
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:-1; pointer-events:none;
+  background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+.glass::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 60% at var(--mx,16%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 70%),
+    var(--glass-sheen);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.94)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.95)}
+}
+@media (prefers-reduced-transparency:reduce){
+  [data-bg="hell"] .glass{background-color:rgba(255,255,255,.95)}
+  [data-bg="dunkel"] .glass{background-color:rgba(30,30,38,.96)}
+}
+
+/* Untergrund: Winterfarben, oben links ruhig */
+.wall{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1}
+[data-bg="hell"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#d3e0f2 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#dfe6f3 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#d9ebe6 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#e3def0 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#d2e3f1 99%,transparent),
+  linear-gradient(165deg,#eef0f5,#eef1f5 50%,#f1f1f3)}
+[data-bg="dunkel"] .wall{background:
+  radial-gradient(circle 19vmin at 88% 9%,#18264f 99%,transparent),
+  radial-gradient(circle 7vmin at 44% 55%,#1c2f4a 99%,transparent),
+  radial-gradient(circle 30vmin at 94% 43%,#0f3a33 99%,transparent),
+  radial-gradient(circle 26vmin at 20% 74%,#2b1c47 99%,transparent),
+  radial-gradient(circle 12vmin at 70% 88%,#16304c 99%,transparent),
+  linear-gradient(165deg,#0a0b12,#000 62%)}
+
+.page{max-width:1080px;margin:0 auto;padding:96px 16px calc(64px + env(safe-area-inset-bottom,0px))}
+.hero{padding:10px 6px 24px}
+.hero h1{font-size:clamp(46px,9vw,96px);line-height:.98;font-weight:800;letter-spacing:-.045em}
+.hero p{margin-top:12px;font-size:19px;color:var(--text-2);max-width:30em}
+.topbar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.topbar > div{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:10px;justify-content:space-between}
+.back{pointer-events:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit;
+  transition:transform .45s var(--spring)}
+.back:active{transform:scale(.88)}
+.back svg{width:11px;height:19px;margin-right:2px}
+
+.stack{display:grid;gap:14px;align-content:start}
+.card{border-radius:var(--r-card);padding:20px;min-width:0}
+.card h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
+.card .sub{font-size:15px;color:var(--text-2);margin-top:2px}
+.hint{font-size:13px;color:var(--text-2);margin-top:12px}
+
+/* Wetter */
+.now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px}
+.now .big{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.now .txt b{display:block;font-weight:590}
+.now .txt span{display:block;font-size:15px;color:var(--text-2)}
+.days{display:grid;margin-top:14px;border-radius:var(--r-row);background:var(--well);box-shadow:var(--well-shadow);padding:4px 14px}
+.day{display:grid;grid-template-columns:2.4em 1fr auto auto;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.day + .day{border-top:.5px solid var(--hair)}
+.day b{font-weight:590}
+.day .w{color:var(--text-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .s{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent-text);font-weight:590}
+.day .t{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:5.6em}
+
+/* Auswahl-Leiste */
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:3px;border-radius:var(--r-pill);
+  background:var(--well);box-shadow:var(--well-shadow);margin-top:14px}
+.seg::before{
+  content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:var(--r-pill);
+  transform:translateX(calc(var(--i)*100%));transition:transform .45s var(--spring);
+  background:var(--thumb);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.14);
+}
+.seg label{position:relative;display:grid;place-items:center;min-height:40px;font-size:15px;font-weight:590;cursor:pointer;border-radius:var(--r-pill)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent-hi);outline-offset:1px}
+
+/* Aufklappbare Zeilen */
+.card.list{padding:6px 0}
+.list > h2{padding:14px 20px 0}
+.list > .sub{padding:0 20px}
+.list > .seg{margin:14px 20px 8px}
+.list > .hint{padding:0 20px 14px}
+.rows{margin-top:8px}
+details{position:relative}
+details + details::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--hair)}
+summary{display:flex;align-items:center;gap:12px;padding:8px 20px;min-height:62px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:active{background:var(--raised)}
+summary .t{flex:1;min-width:0}
+summary .t b{display:block;font-weight:590}
+summary .t span{display:block;font-size:14px;color:var(--text-2)}
+summary .v{font-size:15px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+summary .v b{display:block;color:var(--text);font-weight:590}
+summary .chev{width:8px;height:14px;opacity:.5;flex:none;transition:transform .3s var(--ease)}
+details[open] summary .chev{transform:rotate(90deg)}
+.more{padding:0 20px 16px;font-size:15px}
+.more p + p{margin-top:6px;color:var(--text-2)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  min-height:48px;padding:0 16px;border-radius:var(--r-pill);font-weight:600;flex:1 1 0;min-width:0;white-space:nowrap;
+  display:grid;place-items:center;text-decoration:none;color:inherit;font-size:16px;
+  transition:transform .45s var(--spring),filter .2s;
+}
+.btn:active{transform:scale(.94);filter:brightness(.94)}
+.btn.main{
+  color:#fff;text-shadow:0 1px 1px rgba(0,40,120,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--accent-hi),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,30,110,.2),0 8px 18px -10px var(--accent),0 2px 4px rgba(0,0,0,.12);
+}
+.btn.side{background:var(--raised);box-shadow:var(--raised-shadow)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:var(--well);box-shadow:var(--well-shadow);color:var(--text)}
+.pill.ok{color:#fff;background:linear-gradient(180deg,#2fae52,#45c768);box-shadow:none}
+.pill.mid{color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent));box-shadow:none}
+
+/* Karte */
+.mapbox{margin-top:14px;border-radius:var(--r-row);background:var(--well);box-shadow:var(--well-shadow);overflow:hidden;touch-action:manipulation}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox text{font-family:var(--font);fill:var(--text-2)}
+.mapbox .ring{fill:none;stroke:var(--ring);stroke-dasharray:1.2 1.6}
+.mapbox .lake{fill:var(--lake);stroke:none}
+.mapbox .ref{fill:var(--text-2)}
+.mapbox .name{fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--halo);stroke-linejoin:round}
+.mapbox .lade{fill:var(--m-lade)} .mapbox .ski{fill:var(--m-ski)} .mapbox .ziel{fill:var(--m-ziel)}
+.mapbox .home{fill:var(--text)}
+.mapbox .hit{fill:transparent;cursor:pointer}
+.mapbox .sel{fill:none;stroke:var(--text);}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--text-2)}
+.legend label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.legend input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.legend svg{width:14px;height:14px}
+.pick{margin-top:10px;border-radius:var(--r-row);background:var(--raised);box-shadow:var(--raised-shadow);padding:14px 16px;font-size:15px;min-height:76px}
+.pick b{display:block;font-size:17px;font-weight:590}
+.pick span{display:block;color:var(--text-2)}
+
+@media (min-width:760px){
+  .page{padding:116px 32px 96px}
+  .topbar > div{padding:0 32px}
+  .stack{gap:16px}
+  .card{padding:26px}
+  .card.list{padding:6px 0}
+  .list > h2{padding:18px 26px 0}.list > .sub{padding:0 26px}.list > .seg{margin:14px 26px 8px}.list > .hint{padding:0 26px 16px}
+  summary{padding:8px 26px}.more{padding:0 26px 18px}details + details::before{left:26px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<div class="topbar"><div>
+  <a class="back glass" id="home" href="/" aria-label="Zurück zur Startseite">
+    <svg viewBox="0 0 11 19" fill="none"><path d="M9 2 2 9.5 9 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div></div>
+
+<main class="page">
+  <header class="hero">
+    <h1>Allgäu</h1>
+    <p>Unser Begleiter für Wiggensbach: Wetter, Schnee, Ausflüge und Ladepunkte.</p>
+  </header>
+
+  <div class="stack">
+    <div class="two stack">
+      <section class="card glass" id="wetter">
+        <h2>Wetter in Wiggensbach</h2>
+        <p class="sub" id="w-stand">Wird geladen …</p>
+        <div class="now" id="w-now"></div>
+        <div class="days" id="w-days"></div>
+        <div class="btns"><a class="btn side" id="w-link" href="#">Genaue Vorhersage öffnen</a></div>
+      </section>
+
+      <section class="card glass" id="karte">
+        <h2>Karte der Region</h2>
+        <p class="sub">Punkt antippen für Details. Die Ringe zeigen die Luftlinie ab Wiggensbach.</p>
+        <div class="seg" id="zoom" style="--n:3;--i:1" role="radiogroup" aria-label="Kartenausschnitt">
+          <label><input type="radio" name="zoom" value="35">Nah</label>
+          <label><input type="radio" name="zoom" value="80" checked>Mittel</label>
+          <label><input type="radio" name="zoom" value="160">Weit</label>
+        </div>
+        <div class="mapbox"><svg id="map" role="img" aria-label="Schematische Karte mit Superchargern, Skigebieten und Ausflugszielen rund um Wiggensbach"></svg></div>
+        <div class="legend">
+          <label><input type="checkbox" id="l-lade" checked><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--m-lade)"/></svg>Supercharger</label>
+          <label><input type="checkbox" id="l-ski" checked><svg viewBox="0 0 14 14"><path d="M7 1.5 13 12.5H1z" fill="var(--m-ski)"/></svg>Skigebiet</label>
+          <label><input type="checkbox" id="l-ziel" checked><svg viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="var(--m-ziel)"/></svg>Ausflug</label>
+        </div>
+        <div class="pick" id="pick" aria-live="polite"><b>Wiggensbach</b><span>Euer Standort in der Mitte der Karte.</span></div>
+      </section>
+    </div>
+
+    <section class="card glass list" id="schnee">
+      <h2>Wo liegt Schnee?</h2>
+      <p class="sub" id="s-fazit">Schneelage wird geladen …</p>
+      <div class="seg" id="s-filter" style="--n:2;--i:0" role="radiogroup" aria-label="Skigebiete filtern">
+        <label><input type="radio" name="sf" value="alle" checked>Alle Gebiete</label>
+        <label><input type="radio" name="sf" value="schnee">Nur mit Schnee</label>
+      </div>
+      <div class="rows" id="s-rows"></div>
+      <p class="hint">Schneehöhe, Neuschnee und Temperatur stammen aus dem Wettermodell für einen Punkt am Berg. Das ist ein grober Richtwert, kein Pistenbericht. Ob Lifte laufen, steht im Schneebericht des Gebiets. Fahrzeiten sind ohne Stau und Winterverhältnisse gerechnet.</p>
+    </section>
+
+    <section class="card glass list" id="laden">
+      <h2>Supercharger</h2>
+      <p class="sub">Die nächsten Standorte ab Wiggensbach, Entfernung als Luftlinie.</p>
+      <div class="rows" id="c-rows"></div>
+      <div class="btns" style="padding:0 20px 14px"><button class="btn side" id="c-mehr" type="button">Weitere Standorte zeigen</button></div>
+      <p class="hint">Stand der Liste: 28.12.2026, Quelle supercharge.info. Freie Plätze zeigt nur das Auto oder die Tesla-App.</p>
+    </section>
+
+    <div id="gruppen" class="stack"></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+var HOME=[47.745,10.232];
+/* Ausflugsziele: g Gruppe, n Name, o Suchbegriff für die Karten-App, p Lage, t Text, km/min Fahrt ab Wiggensbach */
+var PLACES=[{"g":"nah","n":"Blender","o":"Blender Wiggensbach","p":[47.722,10.196],"t":"Der Hausberg (1.072 m) direkt hinter dem Ort. Kurze Runde mit weitem Blick auf die Alpenkette, auch im Schnee gut machbar.","km":8,"min":15},
+{"g":"nah","n":"Kempten","o":"Kempten Rathausplatz","p":[47.726,10.314],"t":"Die nächste Stadt, eine der ältesten Deutschlands. Rathausplatz, Residenz, Basilika St. Lorenz und der Archäologische Park Cambodunum aus der Römerzeit.","km":10,"min":14},
+{"g":"nah","n":"Buchenberg und Eschacher Weiher","o":"Eschacher Weiher Buchenberg","p":[47.672,10.19],"t":"Hochgelegenes Nachbardorf mit Loipen und Winterwegen. Bei Schnee das nächste Ziel für einen Spaziergang im Weißen.","km":13,"min":18},
+{"g":"nah","n":"CamboMare Kempten","o":"CamboMare Kempten","p":[47.716,10.3],"t":"Erlebnisbad mit Sauna, falls das Wetter nicht mitspielt.","km":10,"min":12},
+{"g":"nah","n":"Basilika Ottobeuren","o":"Basilika Ottobeuren","p":[47.941,10.3],"t":"Riesige Barockkirche mit Kloster, eine der prächtigsten in Süddeutschland.","km":36,"min":34},
+{"g":"stadt","n":"Memmingen","o":"Memmingen Marktplatz","p":[47.984,10.181],"t":"Gut erhaltene Altstadt mit Marktplatz, Stadtbach und dem Siebendächerhaus.","km":39,"min":32},
+{"g":"stadt","n":"Isny im Allgäu","o":"Isny im Allgäu Altstadt","p":[47.692,10.039],"t":"Kleine Altstadt im Oval mit Türmen und Stadtmauer, gemütlich für einen Kaffee.","km":26,"min":29},
+{"g":"stadt","n":"Wangen im Allgäu","o":"Wangen im Allgäu Altstadt","p":[47.686,9.833],"t":"Bunt bemalte Häuser, Stadttore und viele Brunnen. Eine der hübschesten Altstädte der Gegend.","km":46,"min":44},
+{"g":"stadt","n":"Lindau (Insel)","o":"Lindau Hafen","p":[47.544,9.684],"t":"Altstadt auf einer Insel im Bodensee. Hafen mit Löwe und Leuchtturm, an klaren Tagen mit Blick auf die Schweizer Berge.","km":70,"min":60},
+{"g":"stadt","n":"Füssen","o":"Füssen Altstadt","p":[47.571,10.701],"t":"Altstadt am Lech mit Hohem Schloss, gut zu verbinden mit Neuschwanstein.","km":54,"min":40},
+{"g":"stadt","n":"Immenstadt","o":"Immenstadt Marienplatz","p":[47.56,10.218],"t":"Kleinstadt am Großen Alpsee, Tor zu den Bergen.","km":29,"min":28},
+{"g":"stadt","n":"Oberstdorf","o":"Oberstdorf Ortsmitte","p":[47.41,10.279],"t":"Der südlichste Ort Deutschlands. Fußgängerzone, Bergbahnen, Skisprungschanzen und Eislaufzentrum.","km":45,"min":44},
+{"g":"stadt","n":"Kaufbeuren","o":"Kaufbeuren Altstadt","p":[47.88,10.622],"t":"Altstadt mit Stadtmauer und Fünfknopfturm.","km":45,"min":44},
+{"g":"stadt","n":"Bregenz","o":"Bregenz Seepromenade","p":[47.505,9.745],"t":"Österreich am Bodensee: Seepromenade, Oberstadt und die Pfänderbahn mit Blick über den ganzen See.","km":70,"min":58},
+{"g":"stadt","n":"Ravensburg","o":"Ravensburg Marienplatz","p":[47.782,9.611],"t":"Stadt der Türme mit lebendiger Altstadt und Einkaufsstraßen.","km":66,"min":62},
+{"g":"stadt","n":"Ulm","o":"Ulmer Münster","p":[48.398,9.992],"t":"Das Münster mit dem höchsten Kirchturm der Welt und das Fischerviertel an der Donau.","km":93,"min":61},
+{"g":"stadt","n":"Augsburg","o":"Augsburg Rathausplatz","p":[48.369,10.898],"t":"Rathaus mit Goldenem Saal und die Fuggerei, die älteste Sozialsiedlung der Welt.","km":111,"min":86},
+{"g":"stadt","n":"Innsbruck","o":"Innsbruck Goldenes Dachl","p":[47.269,11.393],"t":"Altstadt mit Goldenem Dachl zwischen hohen Bergen. Lässt sich mit einem Schneetag verbinden.","km":155,"min":125},
+{"g":"stadt","n":"München","o":"München Marienplatz","p":[48.137,11.575],"t":"Für einen Großstadttag: Marienplatz, Viktualienmarkt, Museen.","km":133,"min":105},
+{"g":"sehen","n":"Schloss Neuschwanstein","o":"Schloss Neuschwanstein","p":[47.557,10.75],"t":"Das Märchenschloss, im Schnee besonders schön. Karten vorher online buchen, sonst oft ausverkauft.","km":57,"min":49},
+{"g":"sehen","n":"Breitachklamm","o":"Breitachklamm Oberstdorf","p":[47.397,10.24],"t":"Tiefe Felsschlucht bei Oberstdorf. Im Winter voller Eiszapfen und gefrorener Wasserfälle. Feste Schuhe, vorher prüfen, ob geöffnet ist.","km":47,"min":44},
+{"g":"sehen","n":"Großer Alpsee","o":"Großer Alpsee Bühl Immenstadt","p":[47.57,10.18],"t":"Größter Natursee im Allgäu. Uferweg mit Bergblick, im Winter ruhig.","km":32,"min":32},
+{"g":"sehen","n":"Nebelhorn","o":"Nebelhornbahn Oberstdorf","p":[47.409,10.287],"t":"Mit der Seilbahn auf 2.224 m. Gipfelblick auf angeblich 400 Gipfel, auch ohne Ski lohnend.","km":46,"min":45},
+{"g":"sehen","n":"Skiflugschanze Oberstdorf","o":"Heini-Klopfer-Skiflugschanze Oberstdorf","p":[47.379,10.262],"t":"Eine der größten Schanzen der Welt, mit Aufzug zum Schanzenturm. Um den Jahreswechsel ist in Oberstdorf Vierschanzentournee.","km":48,"min":50},
+{"g":"sehen","n":"Wieskirche","o":"Wieskirche Steingaden","p":[47.681,10.9],"t":"Welterbe: Rokoko-Kirche mitten auf der Wiese, innen überwältigend.","km":69,"min":62},
+{"g":"sehen","n":"Skywalk Allgäu","o":"Skywalk Allgäu Scheidegg","p":[47.585,9.867],"t":"Baumwipfelpfad bei Scheidegg mit Blick auf Bodensee und Alpen. Winter-Öffnungszeiten vorher prüfen.","km":46,"min":49},
+{"g":"sehen","n":"Pfänder","o":"Pfänderbahn Bregenz","p":[47.505,9.757],"t":"Aussichtsberg über Bregenz, mit der Seilbahn in wenigen Minuten oben. Blick über den Bodensee.","km":70,"min":59},
+{"g":"sehen","n":"Zugspitze","o":"Zugspitzbahn Eibsee Grainau","p":[47.456,10.992],"t":"Deutschlands höchster Gipfel (2.962 m). Seilbahn vom Eibsee, oben Schnee den ganzen Winter.","km":106,"min":88},
+{"g":"sehen","n":"Schloss Linderhof","o":"Schloss Linderhof Ettal","p":[47.571,10.961],"t":"Das kleine Lieblingsschloss von Ludwig II. in einem stillen Tal. Im Winter sind Teile des Parks geschlossen.","km":89,"min":76},
+{"g":"sehen","n":"Burgruinen Eisenberg und Hohenfreyberg","o":"Burgruine Eisenberg Allgäu","p":[47.611,10.596],"t":"Zwei Ruinen nebeneinander auf einem Hügel, kurzer Aufstieg, weiter Blick.","km":45,"min":38},
+{"g":"sehen","n":"Hopfensee","o":"Hopfen am See","p":[47.603,10.683],"t":"Uferpromenade mit dem bekannten Alpenpanorama, schön zum Sonnenuntergang.","km":56,"min":41},
+{"g":"drinnen","n":"Therme Bad Wörishofen","o":"Therme Bad Wörishofen","p":[48.012,10.612],"t":"Große Therme unter Palmen mit Saunawelt.","km":81,"min":54},
+{"g":"drinnen","n":"Kristall-Therme Schwangau","o":"Kristall-Therme Schwangau","p":[47.58,10.727],"t":"Warmes Becken mit Blick auf Neuschwanstein.","km":55,"min":48},
+{"g":"drinnen","n":"Wonnemar Sonthofen","o":"Wonnemar Sonthofen","p":[47.508,10.279],"t":"Bad und Sauna in Sonthofen, gut nach einem Schneetag.","km":34,"min":31},
+{"g":"drinnen","n":"Aquaria Oberstaufen","o":"Aquaria Oberstaufen","p":[47.553,10.022],"t":"Erlebnisbad mit Sauna und Bergblick.","km":45,"min":44},
+{"g":"drinnen","n":"Erwin Hymer Museum","o":"Erwin Hymer Museum Bad Waldsee","p":[47.917,9.775],"t":"Reisemobile und Wohnwagen aus hundert Jahren, überraschend unterhaltsam.","km":51,"min":53},
+{"g":"drinnen","n":"Zeppelin Museum","o":"Zeppelin Museum Friedrichshafen","p":[47.65,9.483],"t":"Luftschiffe am Bodensee, mit begehbarem Nachbau der Hindenburg.","km":83,"min":67},
+{"g":"drinnen","n":"Eissportzentrum Oberstdorf","o":"Eissportzentrum Oberstdorf","p":[47.404,10.287],"t":"Schlittschuhlaufen in der Halle, in der sonst die Profis trainieren. Zeiten für öffentlichen Lauf prüfen.","km":47,"min":46},
+{"g":"drinnen","n":"Alpsee Bergwelt","o":"Alpsee Bergwelt Immenstadt","p":[47.553,10.165],"t":"Sesselbahn und lange Rodelbahn über dem Alpsee. Betrieb hängt von Schnee und Wetter ab.","km":36,"min":35}];
+/* Skigebiete: v Talstation, m Punkt am Berg für die Schneeabfrage, h Höhenlage, s Größe */
+var SKI=[{"n":"Schwärzenlifte Eschach","o":"Schwärzenlifte Eschach Buchenberg","v":[47.676,10.172],"m":[47.676,10.172],"h":"1.000–1.180 m","s":"klein","t":"Das nächste Skigebiet, ein paar Schlepplifte oberhalb von Buchenberg. Läuft nur bei genug Naturschnee.","km":15,"min":21},
+{"n":"Alpspitzbahn Nesselwang","o":"Alpspitzbahn Nesselwang","v":[47.619,10.5],"m":[47.6,10.497],"h":"900–1.500 m","s":"klein","t":"Schnell erreichbar, mit Beschneiung und Abendbetrieb.","km":33,"min":29},
+{"n":"Ofterschwang-Gunzesried","o":"Weltcup-Express Ofterschwang","v":[47.497,10.238],"m":[47.493,10.2],"h":"860–1.400 m","s":"mittel","t":"Weltcup-Hang und breite Familienpisten.","km":38,"min":36},
+{"n":"Bolsterlang (Hörnerbahn)","o":"Hörnerbahn Bolsterlang","v":[47.471,10.232],"m":[47.462,10.195],"h":"900–1.600 m","s":"mittel","t":"Übersichtlich, mit Rodelbahn und Winterwanderwegen oben.","km":41,"min":41},
+{"n":"Steibis (Imbergbahn)","o":"Imbergbahn Steibis","v":[47.527,10.02],"m":[47.51,10.025],"h":"860–1.500 m","s":"mittel","t":"Bei Oberstaufen. Skiarena plus Rodelbahn und Winterwege.","km":50,"min":51},
+{"n":"Oberjoch","o":"Bergbahnen Oberjoch","v":[47.516,10.409],"m":[47.505,10.4],"h":"1.140–1.560 m","s":"mittel","t":"Deutschlands höchstes Bergdorf, deshalb oft schneesicherer als die Nachbarn.","km":46,"min":38},
+{"n":"Balderschwang","o":"Skigebiet Balderschwang","v":[47.466,10.103],"m":[47.455,10.11],"h":"1.050–1.500 m","s":"mittel","t":"Gilt als Schneeloch des Allgäus. Auch für Langlauf und Schneeschuh.","km":55,"min":51},
+{"n":"Grasgehren","o":"Grasgehren Riedbergpass","v":[47.447,10.168],"m":[47.447,10.168],"h":"1.440–1.700 m","s":"klein","t":"Hoch am Riedbergpass gelegen, daher lange Schnee. Passstraße bei Neuschnee beachten.","km":49,"min":50},
+{"n":"Fellhorn / Kanzelwand","o":"Fellhornbahn Oberstdorf","v":[47.352,10.238],"m":[47.345,10.215],"h":"920–1.970 m","s":"groß","t":"Größtes Gebiet im Allgäu, verbunden mit dem Kleinwalsertal.","km":55,"min":60},
+{"n":"Nebelhorn","o":"Nebelhornbahn Oberstdorf","v":[47.409,10.287],"m":[47.412,10.342],"h":"830–2.224 m","s":"mittel","t":"Höchstes Skigebiet im Allgäu mit langer Talabfahrt.","km":46,"min":45},
+{"n":"Ifen (Kleinwalsertal)","o":"Ifenbahn Hirschegg","v":[47.337,10.124],"m":[47.356,10.103],"h":"1.280–2.030 m","s":"mittel","t":"Österreich, aber nur über Oberstdorf erreichbar. Moderne Bahnen, schneesicher.","km":60,"min":65},
+{"n":"Tannheimer Tal","o":"Füssener Jöchle Grän","v":[47.508,10.556],"m":[47.533,10.558],"h":"1.100–1.820 m","s":"mittel","t":"Hochtal in Tirol mit mehreren kleinen Gebieten, sehr schön auch zum Winterwandern.","km":60,"min":52},
+{"n":"Jungholz","o":"Skilifte Jungholz","v":[47.573,10.45],"m":[47.56,10.445],"h":"1.050–1.500 m","s":"klein","t":"Österreichisches Dorf, das nur über Deutschland erreichbar ist.","km":40,"min":33},
+{"n":"Zugspitze","o":"Zugspitzbahn Eibsee Grainau","v":[47.456,10.992],"m":[47.413,10.98],"h":"2.000–2.720 m","s":"mittel","t":"Skifahren auf dem Zugspitzplatt. Naturschnee den ganzen Winter.","km":106,"min":88},
+{"n":"Garmisch-Classic","o":"Hausbergbahn Garmisch-Partenkirchen","v":[47.474,11.062],"m":[47.445,11.055],"h":"740–2.050 m","s":"groß","t":"Mit der berühmten Kandahar-Abfahrt.","km":103,"min":84},
+{"n":"Lermoos / Ehrwald","o":"Grubigsteinbahn Lermoos","v":[47.403,10.88],"m":[47.394,10.85],"h":"1.000–2.100 m","s":"groß","t":"Tiroler Zugspitz Arena. Supercharger direkt in Lermoos.","km":81,"min":62},
+{"n":"Warth-Schröcken","o":"Steffisalp-Express Warth","v":[47.257,10.183],"m":[47.246,10.17],"h":"1.500–2.050 m","s":"groß","t":"Einer der schneereichsten Orte der Alpen, verbunden mit Lech.","km":122,"min":104},
+{"n":"Lech Zürs","o":"Rüfikopfbahn Lech","v":[47.208,10.142],"m":[47.22,10.115],"h":"1.450–2.450 m","s":"groß","t":"Arlberg, groß und schneesicher. Im Winter nur über den Arlbergpass oder Warth (Straße kann gesperrt sein).","km":129,"min":112},
+{"n":"Damüls-Mellau","o":"Uga Express Damüls","v":[47.281,9.892],"m":[47.29,9.88],"h":"700–2.050 m","s":"groß","t":"Bregenzerwald. Damüls nennt sich das schneereichste Dorf der Welt.","km":103,"min":111},
+{"n":"Diedamskopf","o":"Diedamskopfbahn Schoppernau","v":[47.33,10.01],"m":[47.352,10.025],"h":"820–2.060 m","s":"mittel","t":"Bregenzerwald, Panoramaberg mit breiten Pisten.","km":96,"min":105},
+{"n":"St. Anton am Arlberg","o":"Galzigbahn St. Anton am Arlberg","v":[47.129,10.265],"m":[47.15,10.23],"h":"1.300–2.810 m","s":"groß","t":"Eines der größten Skigebiete Österreichs. Supercharger im Ort.","km":165,"min":127},
+{"n":"Sonnenkopf","o":"Sonnenkopfbahn Klösterle","v":[47.132,10.06],"m":[47.15,10.06],"h":"1.000–2.300 m","s":"mittel","t":"Ruhiges Gebiet am Arlberg, viel Naturschnee.","km":145,"min":106},
+{"n":"Silvretta Montafon","o":"Hochjochbahn Schruns","v":[47.073,9.92],"m":[47.04,9.96],"h":"700–2.430 m","s":"groß","t":"Großes Gebiet im Montafon, Vorarlberg.","km":137,"min":105},
+{"n":"Serfaus-Fiss-Ladis","o":"Schönjochbahn Fiss","v":[47.057,10.618],"m":[47.075,10.585],"h":"1.200–2.830 m","s":"groß","t":"Sonnenplateau in Tirol, groß und hoch gelegen.","km":147,"min":125},
+{"n":"Ischgl","o":"Silvrettabahn Ischgl","v":[47.012,10.29],"m":[46.985,10.3],"h":"1.380–2.870 m","s":"groß","t":"Sehr groß und hoch, an der Grenze dessen, was als Tagesfahrt sinnvoll ist.","km":157,"min":140}];
+/* Supercharger bis 150 km Luftlinie: [Name, Straße, lat, lon, Plätze, kW, Luftlinie km] */
+var SC=[["Dietmannsried","Glaserstraße 2, Dietmannsried",47.81147,10.30314,12,250,9],
+["Woringen","Bahnhofstraße 12, Woringen",47.92331,10.20914,16,250,20],
+["Aichstetten","Am Waizenhof 12, Aichstetten",47.88036,10.04049,8,250,21],
+["Füssen","Kemptener Str. 88, Füssen",47.56796,10.67595,18,250,39],
+["Lindau (Bodensee)","Josephine-Hirner-Straße 6, Lindau",47.54813,9.72565,20,250,44],
+["Türkheim","Mindelheimer Str. 1, Türkheim",48.04248,10.62006,8,250,44],
+["Bregenz (A)","Weidachstraße 6, Bregenz",47.48853,9.74009,20,150,47],
+["Illertissen","Leitschäcker 1a, Illertissen",48.21882,10.12763,14,250,53],
+["Heiterwang (A)","Gewerbegebiet 1, Heiterwang",47.43708,10.76599,16,250,53],
+["Kaufering","Viktor-Frankl-Straße 3A, Kaufering",48.08065,10.85863,12,250,60],
+["Vöhringen","An der Alten Ziegelei 6, Vöhringen",48.2848,10.11598,28,250,61],
+["Lermoos (A)","Innsbruckerstrasse 40, Lermoos",47.39495,10.88753,4,250,63],
+["St. Anton am Arlberg (A)","Arlbergstrasse 73, St. Anton am Arlberg",47.13115,10.27152,8,415,68],
+["Imst (A)","Industriezone 34a, Imst",47.21865,10.73159,16,250,70],
+["Rankweil (A)","An der Maut 6, Rankweil",47.27293,9.61759,16,250,70],
+["Neu-Ulm","Wegenerstraße 5, Neu-Ulm",48.37692,10.00653,8,250,72],
+["Jettingen","Robert-Bosch-Str. 10, Jettingen",48.41107,10.44038,8,250,76],
+["Zusmarshausen","Am Innovationspark 2, Zusmarshausen",48.40778,10.59947,12,250,79],
+["Augsburg-Haunstetten","Brahmsstraße 2, Augsburg",48.29756,10.89914,4,250,79],
+["St. Gallen (CH)","Zürcherstrasse 464, St. Gallen",47.40822,9.30421,16,250,79],
+["Ulm","Seligweiler 1, Ulm",48.45669,10.03007,36,250,81],
+["Schaan (FL)","Steckergass 7, Schaan",47.16522,9.50763,10,125,84],
+["Sindelsdorf","Urthal 4, Sindelsdorf",47.72835,11.3621,12,250,85],
+["Seefeld in Tirol (A)","Krinz 26, Reith bei Seefeld",47.32544,11.19905,8,500,86],
+["Gilching","Landsberger Str. 90, Gilching",48.09401,11.28252,8,250,87],
+["Augsburg-Oberhausen","Gablinger Weg 83, Augsburg",48.39892,10.86798,12,250,87],
+["Fürstenfeldbruck","Oskar-von-Miller-Straße 2, Fürstenfeldbruck",48.17331,11.26448,8,250,90],
+["Merklingen","Nellinger Str. 25, Merklingen",48.51635,9.75748,40,250,93],
+["Dasing","An den Brandleiten 6, Dasing",48.3937,11.07051,16,250,95],
+["München-Freiham","Ludwig-Koch-Straße 3, München",48.13529,11.41351,8,250,98],
+["Maienfeld (CH)","Werkhofstrasse 1, Maienfeld",47.00397,9.52584,14,125,98],
+["Landquart (CH)","Tardisstrasse 93, Landquart",46.96592,9.55266,20,250,101],
+["München-Pasing","Offenbachstraße 3, München",48.14797,11.46472,12,250,102],
+["München-Sendling","Flößergasse 6f, München",48.10518,11.53684,12,250,105],
+["Innsbruck (A)","Bernhard-Höfel-Straße 16, Innsbruck",47.26488,11.4284,4,400,105],
+["Hall in Tirol (A)","Schlöglstraße 57, Hall in Tirol",47.27329,11.47535,16,250,107],
+["Engen","Jahnstraße 50, Engen",47.85568,8.7933,12,250,108],
+["München-Moosach","Riesstraße 99, München",48.18447,11.53242,12,250,108],
+["Holzkirchen","Rosenheimer Str. 21, Holzkirchen",47.88111,11.70227,8,250,111],
+["Holzkirchen-Bergfeldstraße","Bergfeldstraße 15, Holzkirchen",47.89022,11.72186,8,500,112],
+["München-Die Hirschau","Gyßlingstr. 15, München",48.16155,11.60272,4,250,112],
+["Brunnthal","Zusestraße 7, Brunnthal",48.03967,11.66155,12,250,112],
+["Eislingen/Fils","Steinbeisstr. 6, Eislingen/Fils",48.69587,9.68679,8,250,113],
+["München-Freimann","Am Ausbesserungswerk 8, München",48.19582,11.60606,12,250,114],
+["München-Riem","Willy-Brandt-Platz 5, München",48.13235,11.69112,8,250,117],
+["Weyarn","Am Weiglfeld 26, Weyarn",47.86536,11.79081,16,250,117],
+["Unterschleißheim","Morsestraße 1, Unterschleißheim",48.29153,11.57133,8,500,117],
+["Schaffhausen (CH)","Schweizersbildstrasse 20, Schaffhausen",47.72099,8.64672,8,125,119],
+["Kemptthal (CH)","Kemptpark 12, Kemptthal",47.45188,8.70452,12,250,119],
+["Eching","Dieselstraße 3A, Eching",48.30647,11.63488,12,250,122],
+["Pfäffikon (CH)","Gwattstrasse 11, Pfäffikon",47.19997,8.7946,15,250,124],
+["Vaterstetten","Am Lerchenfeld 4, Vaterstetten",48.1466,11.79025,18,250,124],
+["Irschenberg-Wendling","Wendling 16, Irschenberg",47.82789,11.90329,8,500,125],
+["Irschenberg","Wendling 14, Irschenberg",47.82646,11.89833,9,250,125],
+["Allershausen","Bgm.-Neumeyr-Straße 9, Allershausen",48.42843,11.58429,8,250,126],
+["Denkendorf","Marie-Curie-Straße 3, Denkendorf",48.707,9.30641,12,250,127],
+["Dietlikon (CH)","Erlenweg 1, Dietlikon",47.41306,8.61677,8,150,127],
+["Brennero (I)","snc A22 Al Passo del Brennero, Brennero",46.99552,11.50217,24,250,127],
+["Wallisellen (CH)","Neue Winterthurerstrasse 99, Wallisellen",47.40802,8.59817,20,250,128],
+["Schorndorf","Wiesenstraße 35, Schorndorf",48.81678,9.53857,8,250,130],
+["Schweitenkirchen","Robert-Koch-Straße 1, Schweitenkirchen",48.51072,11.58227,8,250,131],
+["Pfaffenhofen","Siebenecken 1, Pfaffenhofen an der Ilm",48.51816,11.56212,24,250,131],
+["Sulz-Vöhringen","Eythstraße 16, Vöhringen",48.34345,8.66383,12,250,134],
+["Stumm im Zillertal (A)","Dorf 8, Stumm",47.28991,11.88779,4,250,134],
+["Ellwangen","Max-Eyth-Straße 50, Ellwangen",48.95916,10.17353,8,250,135],
+["Villingen-Schwenningen","Vockenhauser Str. 15, Villingen-Schwenningen",48.07088,8.45608,4,250,137],
+["Reichertshofen","Am Auer Bach 1, Reichertshofen",48.64561,11.5206,20,250,138],
+["Waiblingen","Stuttgarter Str. 137, Waiblingen",48.82158,9.29658,12,250,138],
+["Böblingen","Graf-Zeppelin-Platz 1, Böblingen",48.69131,9.00374,16,250,139],
+["Raubling","Hochstraß 2, Raubling",47.8144,12.11878,8,250,141],
+["Rosenheim","Am Oberfeld 25, Rosenheim",47.81703,12.12042,12,250,141],
+["Langkampfen (A)","Schönwörthstraße 99, Langkampfen",47.53468,12.09288,19,415,141],
+["St. Moritz (CH)","Via Grevas 53, St. Moritz",46.4968,9.84272,4,125,142],
+["Dietikon (CH)","Moosmattstrasse 24, Dietikon",47.41793,8.39653,24,150,142],
+["Obfelden (CH)","MY STOP Raststätte am Albis, Obfelden",47.27204,8.43778,12,250,145],
+["Affoltern (CH)","MY STOP Raststätte am Albis, Affoltern am Albis",47.27112,8.43964,12,250,145],
+["Leonberg-Breitwiesenstraße","Breitwiesenstraße 4A, Leonberg",48.78519,9.01764,16,250,146],
+["Kornwestheim","Kimry-Platz 2, Kornwestheim",48.86046,9.19826,6,250,146],
+["Leonberg-Glemseckstraße","Glemseckstraße 66, Leonberg",48.78453,9.01928,20,250,146],
+["Silvaplana (CH)","Via Chantunela 62B, Silvaplana",46.45584,9.79099,8,250,147],
+["Niederndorf (A)","Audorfer Straße 40, Niederndorf",47.64905,12.19774,15,250,147],
+["Kösching","Ruppertswies 4, Kösching",48.81137,11.47989,20,250,150]];
+var GROUPS=[
+  ["nah","Vor der Tür","Kurze Wege ab Wiggensbach."],
+  ["sehen","Sehenswürdigkeiten und Natur","Schlösser, Schluchten, Gipfel und Seen."],
+  ["stadt","Schöne Städte","Zum Bummeln, von nah bis Tagesausflug."],
+  ["drinnen","Wärme, Wellness und Schlechtwetter","Thermen, Museen und Winterspaß ohne Ski."]
+];
+var CHEV='<svg class="chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function route(q){return "https://maps.apple.com/?dirflg=d&daddr="+encodeURIComponent(q);}
+function info(q){return "https://www.google.com/search?q="+encodeURIComponent(q);}
+function dauer(min){var m=Math.round(min/5)*5; if(m<60){return m+" min";} var h=Math.floor(m/60), r=m%60; return h+" h"+(r?" "+r:"");}
+function fahrt(x){return x.km+" km · ca. "+dauer(x.min);}
+
+/* Startseite und Wetterseite hängen an derselben Domain, im Heimnetz an Unterordnern */
+(function(){
+  var h=location.hostname, lan=!/\./.test(h)||/^[\d.]+$/.test(h);
+  var base=h.split(".").slice(1).join(".")||h;
+  $("home").href=lan?"/":location.protocol+"//"+base+"/";
+  var q="?ort=Wiggensbach&lat="+HOME[0]+"&lon="+HOME[1];
+  $("w-link").href=lan?"/wetter/"+q:location.protocol+"//wetter."+base+"/"+q;
+})();
+
+/* Ausflugsziele */
+(function(){
+  var html="";
+  GROUPS.forEach(function(g){
+    var list=PLACES.filter(function(p){return p.g===g[0];}).sort(function(a,b){return a.min-b.min;});
+    html+='<section class="card glass list"><h2>'+g[1]+'</h2><p class="sub">'+g[2]+'</p><div class="rows">';
+    list.forEach(function(p){
+      html+='<details><summary><div class="t"><b>'+esc(p.n)+'</b><span>'+fahrt(p)+'</span></div>'+CHEV+'</summary>'+
+        '<div class="more"><p>'+esc(p.t)+'</p><div class="btns"><a class="btn side" href="'+info(p.o)+'" target="_blank" rel="noopener">Infos</a>'+
+        '<a class="btn main" href="'+route(p.o)+'">Route</a></div></div></details>';
+    });
+    html+='</div></section>';
+  });
+  $("gruppen").innerHTML=html;
+})();
+
+/* Supercharger-Liste */
+(function(){
+  var n=8;
+  function draw(){
+    var html="";
+    SC.slice(0,n).forEach(function(s){
+      html+='<details><summary><div class="t"><b>'+esc(s[0])+'</b><span>'+s[4]+' Plätze · bis '+s[5]+' kW</span></div>'+
+        '<span class="v"><b>'+s[6]+' km</b></span>'+CHEV+'</summary>'+
+        '<div class="more"><p>'+esc(s[1])+'</p><div class="btns"><a class="btn main" href="'+route(s[2]+","+s[3])+'">Route</a></div></div></details>';
+    });
+    $("c-rows").innerHTML=html;
+    $("c-mehr").hidden=n>=SC.length;
+  }
+  $("c-mehr").addEventListener("click",function(){n+=12;draw();});
+  draw();
+})();
+
+/* Wetter und Schnee: eine Abfrage bei Open-Meteo für Wiggensbach und alle Berge */
+var WMO={0:"Klar",1:"Meist klar",2:"Wolkig",3:"Bedeckt",45:"Nebel",48:"Nebel mit Reif",51:"Niesel",53:"Niesel",55:"Starker Niesel",56:"Eisregen",57:"Eisregen",61:"Leichter Regen",63:"Regen",65:"Starker Regen",66:"Eisregen",67:"Eisregen",71:"Etwas Schnee",73:"Schneefall",75:"Starker Schneefall",77:"Schneegriesel",80:"Schauer",81:"Schauer",82:"Starke Schauer",85:"Schneeschauer",86:"Schneeschauer",95:"Gewitter",96:"Gewitter",99:"Gewitter"};
+var TAGE=["So","Mo","Di","Mi","Do","Fr","Sa"];
+function grad(x){return (Math.round(x)+"°").replace("-","−");}
+function cm(m){return Math.round((m||0)*100);}
+var snowFilter="alle";
+
+function drawSki(){
+  var list=SKI.slice().sort(function(a,b){return a.min-b.min;});
+  if(snowFilter==="schnee"){list=list.filter(function(s){return s.cm>=20;});}
+  var html="";
+  list.forEach(function(s){
+    var has=typeof s.cm==="number";
+    var cls=!has?"":s.cm>=40?"ok":s.cm>=20?"mid":"";
+    var word=!has?"":s.cm>=40?"Viel Schnee":s.cm>=20?"Schnee":s.cm>=5?"Wenig Schnee":"Kaum Schnee";
+    html+='<details><summary><div class="t"><b>'+esc(s.n)+'</b><span>'+fahrt(s)+'</span></div>'+
+      '<span class="v">'+(has?'<b>'+s.cm+' cm</b><span class="pill '+cls+'">'+word+'</span>':'–')+'</span>'+CHEV+'</summary>'+
+      '<div class="more"><p>'+esc(s.t)+'</p><p>Höhenlage '+s.h+', Größe: '+s.s+'.'+
+      (has?' Am Berg (Modellpunkt auf '+s.el+' m): '+s.cm+' cm Schnee, '+grad(s.temp)+', Neuschnee in den nächsten drei Tagen '+s.neu+' cm.':'')+'</p>'+
+      '<div class="btns"><a class="btn side" href="'+info(s.n+" Schneebericht")+'" target="_blank" rel="noopener">Schneebericht</a>'+
+      '<a class="btn main" href="'+route(s.o)+'">Route</a></div></div></details>';
+  });
+  if(!list.length){html='<p class="hint" style="padding:8px 20px 4px">Im Moment meldet das Modell in keinem Gebiet mindestens 20 cm.</p>';}
+  $("s-rows").innerHTML=html;
+}
+
+function fazit(){
+  var ok=SKI.filter(function(s){return s.cm>=20;}).sort(function(a,b){return a.min-b.min;});
+  var top=SKI.filter(function(s){return s.cm>=40;}).sort(function(a,b){return a.min-b.min;});
+  var t;
+  if(!ok.length){t="Laut Wettermodell liegt gerade nirgends in der Liste nennenswert Schnee.";}
+  else{
+    t="Nächster Schnee: "+ok[0].n+" mit "+ok[0].cm+" cm, "+fahrt(ok[0])+".";
+    if(top.length&&top[0]!==ok[0]){t+=" Richtig viel liegt ab "+top[0].n+" ("+top[0].cm+" cm, "+fahrt(top[0])+").";}
+  }
+  $("s-fazit").textContent=t;
+}
+
+function loadWeather(){
+  var pts=[HOME].concat(SKI.map(function(s){return s.m;}));
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+pts.map(function(p){return p[0];}).join(",")+
+    "&longitude="+pts.map(function(p){return p[1];}).join(",")+
+    "&current=temperature_2m,apparent_temperature,weather_code,snow_depth,wind_speed_10m"+
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum&forecast_days=7&timezone=Europe%2FBerlin";
+  fetch(url).then(function(r){if(!r.ok){throw new Error(r.status);}return r.json();}).then(function(j){
+    var w=j[0], c=w.current, d=w.daily;
+    $("w-stand").textContent="Stand "+c.time.slice(11)+" Uhr, Ortshöhe "+Math.round(w.elevation)+" m";
+    $("w-now").innerHTML='<div class="big">'+grad(c.temperature_2m)+'</div><div class="txt"><b>'+(WMO[c.weather_code]||"")+'</b>'+
+      '<span>Gefühlt '+grad(c.apparent_temperature)+' · Wind '+Math.round(c.wind_speed_10m)+' km/h · Schnee am Boden '+cm(c.snow_depth)+' cm</span></div>';
+    var html="";
+    d.time.forEach(function(t,i){
+      var day=i===0?"Heute":TAGE[new Date(t+"T12:00").getDay()];
+      var sn=d.snowfall_sum[i]>=0.5?"+"+Math.round(d.snowfall_sum[i])+" cm":"";
+      html+='<div class="day"><b>'+day+'</b><span class="w">'+(WMO[d.weather_code[i]]||"")+'</span><span class="s">'+sn+'</span>'+
+        '<span class="t">'+grad(d.temperature_2m_min[i])+' / '+grad(d.temperature_2m_max[i])+'</span></div>';
+    });
+    $("w-days").innerHTML=html;
+    SKI.forEach(function(s,i){
+      var x=j[i+1];
+      s.cm=cm(x.current.snow_depth); s.temp=x.current.temperature_2m; s.el=Math.round(x.elevation);
+      s.neu=Math.round(x.daily.snowfall_sum.slice(0,3).reduce(function(a,b){return a+(b||0);},0));
+    });
+    fazit(); drawSki(); drawMap();
+  }).catch(function(){
+    $("w-stand").textContent="Wetterdaten sind gerade nicht erreichbar.";
+    $("w-days").hidden=true;
+    $("s-fazit").textContent="Die Schneelage konnte nicht geladen werden. Fahrzeiten und Beschreibungen stehen trotzdem unten.";
+  });
+}
+
+/* Auswahl-Leisten */
+document.querySelectorAll(".seg").forEach(function(seg){
+  [].slice.call(seg.querySelectorAll("input")).forEach(function(inp,i){
+    function use(){seg.style.setProperty("--i",i);}
+    inp.addEventListener("change",use);
+    if(inp.checked){use();}
+  });
+});
+$("s-filter").addEventListener("change",function(e){snowFilter=e.target.value;drawSki();});
+
+/* Karte: eigene Zeichnung in Kilometern um Wiggensbach, Norden ist oben */
+var REF=[["Kempten",47.726,10.314],["Memmingen",47.984,10.181],["Ulm",48.398,9.992],["Augsburg",48.369,10.898],["München",48.137,11.575],
+  ["Lindau",47.546,9.684],["Füssen",47.571,10.701],["Oberstdorf",47.410,10.279],["Garmisch",47.492,11.096],["Innsbruck",47.269,11.393],
+  ["Bregenz",47.503,9.747],["Konstanz",47.660,9.175],["St. Gallen",47.424,9.377],["Zürich",47.377,8.540],["Stuttgart",48.776,9.183],
+  ["Chur",46.850,9.532],["Isny",47.692,10.039],["Immenstadt",47.560,10.218],["Kaufbeuren",47.880,10.622],["Landeck",47.140,10.566],["Bludenz",47.155,9.822]];
+var LAKE=[[47.50,9.74],[47.54,9.68],[47.59,9.54],[47.65,9.48],[47.66,9.36],[47.69,9.27],[47.76,9.16],[47.82,9.06],[47.80,9.03],[47.75,9.13],
+  [47.68,9.21],[47.66,9.18],[47.65,9.19],[47.57,9.38],[47.52,9.43],[47.48,9.49],[47.49,9.56],[47.49,9.69]];
+var KX=111.32*Math.cos(HOME[0]*Math.PI/180), KY=110.57;
+function xy(lat,lon){return [(lon-HOME[1])*KX,-(lat-HOME[0])*KY];}
+var mapR=80, mapSel=null;
+function drawMap(){
+  var R=mapR, u=R/100, s="", lab="", items=[];
+  var show={lade:$("l-lade").checked,ski:$("l-ski").checked,ziel:$("l-ziel").checked};
+  function inside(p){return Math.abs(p[0])<=R&&Math.abs(p[1])<=R;}
+  s+='<path class="lake" d="M'+LAKE.map(function(p){return xy(p[0],p[1]).map(function(v){return v.toFixed(1);}).join(" ");}).join("L")+'Z"/>';
+  [10,25,50,100,150].forEach(function(r){
+    if(r<R*1.3&&r>R*0.2){
+      s+='<circle class="ring" r="'+r+'" stroke-width="'+(0.5*u)+'"/>';
+      s+='<text x="0" y="'+(-r-1.6*u)+'" font-size="'+(5.6*u)+'" text-anchor="middle">'+r+' km</text>';
+    }
+  });
+  REF.forEach(function(c){
+    var p=xy(c[1],c[2]); if(!inside(p)){return;}
+    s+='<circle class="ref" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(0.9*u)+'"/>';
+    var end=p[0]>R*0.55; lab+='<text class="name" '+(end?'text-anchor="end" ':'')+'x="'+(p[0]+(end?-3.4:3.4)*u).toFixed(1)+'" y="'+(p[1]-2.6*u).toFixed(1)+'" font-size="'+(6.6*u)+'" stroke-width="'+(1.6*u)+'">'+c[0]+'</text>';
+  });
+  if(show.ziel){PLACES.forEach(function(x){var p=xy(x.p[0],x.p[1]); if(inside(p)){items.push({k:"ziel",p:p,n:x.n,d:fahrt(x),q:x.o});}});}
+  if(show.lade){SC.forEach(function(x){var p=xy(x[2],x[3]); if(inside(p)){items.push({k:"lade",p:p,n:"Supercharger "+x[0],d:x[4]+" Plätze · bis "+x[5]+" kW · "+x[6]+" km Luftlinie",q:x[2]+","+x[3]});}});}
+  if(show.ski){SKI.forEach(function(x){var p=xy(x.v[0],x.v[1]); if(inside(p)){items.push({k:"ski",p:p,n:x.n,d:fahrt(x)+(typeof x.cm==="number"?" · "+x.cm+" cm Schnee am Berg":""),q:x.o});}});}
+  items.forEach(function(it,i){
+    var x=it.p[0], y=it.p[1], r=2.6*u;
+    if(it.k==="lade"){s+='<circle class="lade" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r*0.85)+'"/>';}
+    else if(it.k==="ski"){s+='<path class="ski" d="M'+x.toFixed(1)+' '+(y-r*1.1).toFixed(1)+'l'+(r*1.1)+' '+(r*2)+'h'+(-r*2.2)+'z"/>';}
+    else{s+='<rect class="ziel" x="'+(x-r*0.8).toFixed(1)+'" y="'+(y-r*0.8).toFixed(1)+'" width="'+(r*1.6)+'" height="'+(r*1.6)+'" rx="'+(r*0.3)+'"/>';}
+  });
+  s+=lab;
+  s+='<circle class="home" r="'+(3*u)+'"/><circle r="'+(1.2*u)+'" fill="var(--m-lade)"/>';
+  if(mapSel){s+='<circle class="sel" cx="'+mapSel[0].toFixed(1)+'" cy="'+mapSel[1].toFixed(1)+'" r="'+(5*u)+'" stroke-width="'+(1*u)+'"/>';}
+  items.forEach(function(it,i){s+='<circle class="hit" data-i="'+i+'" cx="'+it.p[0].toFixed(1)+'" cy="'+it.p[1].toFixed(1)+'" r="'+(5.5*u)+'"/>';});
+  var svg=$("map");
+  svg.setAttribute("viewBox",(-R)+" "+(-R)+" "+(2*R)+" "+(2*R));
+  svg.innerHTML=s;
+  svg._items=items;
+}
+$("map").addEventListener("click",function(e){
+  var t=e.target; if(!t.classList||!t.classList.contains("hit")){return;}
+  /* Bei überlappenden Punkten den nehmen, der dem Finger am nächsten liegt */
+  var svg=$("map"), pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  var q=pt.matrixTransform(svg.getScreenCTM().inverse()), best=null, bd=1e9;
+  svg._items.forEach(function(it){var d=Math.hypot(it.p[0]-q.x,it.p[1]-q.y); if(d<bd){bd=d;best=it;}});
+  if(!best){return;}
+  mapSel=best.p;
+  $("pick").innerHTML='<b>'+esc(best.n)+'</b><span>'+esc(best.d)+'</span><div class="btns"><a class="btn main" href="'+route(best.q)+'">Route</a></div>';
+  drawMap();
+});
+$("zoom").addEventListener("change",function(e){mapR=+e.target.value;mapSel=null;drawMap();});
+["l-lade","l-ski","l-ziel"].forEach(function(id){$(id).addEventListener("change",function(){mapSel=null;drawMap();});});
+
+drawSki(); drawMap(); loadWeather();
+
+/* Lichtfleck folgt dem Finger */
+document.querySelectorAll(".glass").forEach(function(el){
+  el.addEventListener("pointermove",function(e){
+    var r=el.getBoundingClientRect();
+    el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");
+    el.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(1)+"%");
+  },{passive:true});
+  el.addEventListener("pointerleave",function(){el.style.removeProperty("--mx");el.style.removeProperty("--my");});
+});
+</script>
+</body>
+</html>

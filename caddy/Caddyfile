@@ -80,6 +80,13 @@ http://pc.{$DOMAIN} {
 	}
 }
 
+# Allgäu: allgaeu.<domain> (Begleitseite für den Trip nach Wiggensbach, keine Kachel auf der Startseite;
+# Wetter und Schnee holt der Browser direkt bei Open-Meteo)
+http://allgaeu.{$DOMAIN} {
+	root * /srv/allgaeu
+	file_server
+}
+
 # Heimnetz ohne Domain (http://nuc90 oder IP): Startseite unter /, Spiele unter /<spiel>/
 :80 {
 	import pocketbase_api
@@ -111,6 +118,11 @@ http://pc.{$DOMAIN} {
 	redir /lisa /lisa/
 	handle_path /lisa/* {
 		root * /srv/lisa
+		file_server
+	}
+	redir /allgaeu /allgaeu/
+	handle_path /allgaeu/* {
+		root * /srv/allgaeu
 		file_server
 	}
 	handle {
