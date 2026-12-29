@@ -199,17 +199,22 @@ details[open] summary .chev{transform:rotate(90deg)}
 .pill.mid{color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent));box-shadow:none}
 
 /* Karte */
-.mapbox{margin-top:14px;border-radius:var(--r-row);background:var(--well);box-shadow:var(--well-shadow);overflow:hidden;touch-action:manipulation}
-.mapbox svg{display:block;width:100%;height:auto}
-.mapbox text{font-family:var(--font);fill:var(--text-2)}
-.mapbox .ring{fill:none;stroke:var(--ring);stroke-dasharray:1.2 1.6}
-.mapbox .lake{fill:var(--lake);stroke:none}
-.mapbox .ref{fill:var(--text-2)}
-.mapbox .name{fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--halo);stroke-linejoin:round}
-.mapbox .lade{fill:var(--m-lade)} .mapbox .ski{fill:var(--m-ski)} .mapbox .ziel{fill:var(--m-ziel)}
-.mapbox .home{fill:var(--text)}
-.mapbox .hit{fill:transparent;cursor:pointer}
-.mapbox .sel{fill:none;stroke:var(--text);}
+.mapbox{position:relative;margin-top:14px;height:clamp(340px,58vh,560px);border-radius:var(--r-row);background:var(--well);box-shadow:var(--well-shadow);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.mapbox:active{cursor:grabbing}
+#map-tiles,#map-marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map-tiles img{position:absolute;max-width:none;opacity:0;transition:opacity .18s linear}
+[data-bg="dunkel"] #map-tiles{filter:brightness(.82) contrast(1.05)}
+#map-marks{z-index:3}
+#map-marks .lade{fill:#e5484d} #map-marks .ski{fill:#1f6fd0} #map-marks .ziel{fill:#1f8a4c}
+#map-marks .lade,#map-marks .ski,#map-marks .ziel{stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+#map-marks .home{fill:#16161a;stroke:#fff;stroke-width:2}
+#map-marks .homedot{fill:#fff}
+#map-marks .sel{fill:none;stroke:#16161a;stroke-width:3}
+.mapbtns{position:absolute;z-index:4;top:10px;right:10px;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:500;line-height:1;color:#16161a;background:rgba(255,255,255,.92);box-shadow:0 0 0 .5px rgba(40,50,110,.18),0 4px 12px rgba(40,50,110,.28);transition:transform .2s var(--spring)}
+.mapbtns button:active{transform:scale(.92)}
+.mapbtns svg{width:22px;height:22px}
+.attr{position:absolute;z-index:4;right:0;bottom:0;padding:2px 7px;font-size:11px;color:#333;background:rgba(255,255,255,.78);border-top-left-radius:8px;text-decoration:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--text-2)}
 .legend label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .legend input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
@@ -257,13 +262,17 @@ details[open] summary .chev{transform:rotate(90deg)}
 
       <section class="card glass" id="karte">
         <h2>Karte der Region</h2>
-        <p class="sub">Punkt antippen für Details. Die Ringe zeigen die Luftlinie ab Wiggensbach.</p>
-        <div class="seg" id="zoom" style="--n:3;--i:1" role="radiogroup" aria-label="Kartenausschnitt">
-          <label><input type="radio" name="zoom" value="35">Nah</label>
-          <label><input type="radio" name="zoom" value="80" checked>Mittel</label>
-          <label><input type="radio" name="zoom" value="160">Weit</label>
+        <p class="sub">Mit einem Finger verschieben, mit zwei Fingern zoomen. Punkt antippen für Details.</p>
+        <div class="mapbox" id="map" role="application" aria-label="Karte mit Superchargern, Skigebieten und Ausflugszielen rund um Wiggensbach">
+          <div id="map-tiles"></div>
+          <svg id="map-marks" aria-hidden="true"></svg>
+          <div class="mapbtns">
+            <button type="button" id="z-in" aria-label="Näher heran">+</button>
+            <button type="button" id="z-out" aria-label="Weiter weg">−</button>
+            <button type="button" id="z-home" aria-label="Zurück nach Wiggensbach"><svg viewBox="0 0 20 20" fill="none"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8.5V16h9V8.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <a class="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
         </div>
-        <div class="mapbox"><svg id="map" role="img" aria-label="Schematische Karte mit Superchargern, Skigebieten und Ausflugszielen rund um Wiggensbach"></svg></div>
         <div class="legend">
           <label><input type="checkbox" id="l-lade" checked><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--m-lade)"/></svg>Supercharger</label>
           <label><input type="checkbox" id="l-ski" checked><svg viewBox="0 0 14 14"><path d="M7 1.5 13 12.5H1z" fill="var(--m-ski)"/></svg>Skigebiet</label>
@@ -457,7 +466,7 @@ var GROUPS=[
 var CHEV='<svg class="chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function route(q){return "https://maps.apple.com/?dirflg=d&daddr="+encodeURIComponent(q);}
+function route(q){return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(q);}
 function info(q){return "https://www.google.com/search?q="+encodeURIComponent(q);}
 function dauer(min){var m=Math.round(min/5)*5; if(m<60){return m+" min";} var h=Math.floor(m/60), r=m%60; return h+" h"+(r?" "+r:"");}
 function fahrt(x){return x.km+" km · ca. "+dauer(x.min);}
@@ -480,7 +489,7 @@ function fahrt(x){return x.km+" km · ca. "+dauer(x.min);}
     list.forEach(function(p){
       html+='<details><summary><div class="t"><b>'+esc(p.n)+'</b><span>'+fahrt(p)+'</span></div>'+CHEV+'</summary>'+
         '<div class="more"><p>'+esc(p.t)+'</p><div class="btns"><a class="btn side" href="'+info(p.o)+'" target="_blank" rel="noopener">Infos</a>'+
-        '<a class="btn main" href="'+route(p.o)+'">Route</a></div></div></details>';
+        '<a class="btn main" href="'+route(p.o)+'" target="_blank" rel="noopener">Route</a></div></div></details>';
     });
     html+='</div></section>';
   });
@@ -495,7 +504,7 @@ function fahrt(x){return x.km+" km · ca. "+dauer(x.min);}
     SC.slice(0,n).forEach(function(s){
       html+='<details><summary><div class="t"><b>'+esc(s[0])+'</b><span>'+s[4]+' Plätze · bis '+s[5]+' kW</span></div>'+
         '<span class="v"><b>'+s[6]+' km</b></span>'+CHEV+'</summary>'+
-        '<div class="more"><p>'+esc(s[1])+'</p><div class="btns"><a class="btn main" href="'+route(s[2]+","+s[3])+'">Route</a></div></div></details>';
+        '<div class="more"><p>'+esc(s[1])+'</p><div class="btns"><a class="btn main" href="'+route(s[2]+","+s[3])+'" target="_blank" rel="noopener">Route</a></div></div></details>';
     });
     $("c-rows").innerHTML=html;
     $("c-mehr").hidden=n>=SC.length;
@@ -524,7 +533,7 @@ function drawSki(){
       '<div class="more"><p>'+esc(s.t)+'</p><p>Höhenlage '+s.h+', Größe: '+s.s+'.'+
       (has?' Am Berg (Modellpunkt auf '+s.el+' m): '+s.cm+' cm Schnee, '+grad(s.temp)+', Neuschnee in den nächsten drei Tagen '+s.neu+' cm.':'')+'</p>'+
       '<div class="btns"><a class="btn side" href="'+info(s.n+" Schneebericht")+'" target="_blank" rel="noopener">Schneebericht</a>'+
-      '<a class="btn main" href="'+route(s.o)+'">Route</a></div></div></details>';
+      '<a class="btn main" href="'+route(s.o)+'" target="_blank" rel="noopener">Route</a></div></div></details>';
   });
   if(!list.length){html='<p class="hint" style="padding:8px 20px 4px">Im Moment meldet das Modell in keinem Gebiet mindestens 20 cm.</p>';}
   $("s-rows").innerHTML=html;
@@ -584,62 +593,148 @@ document.querySelectorAll(".seg").forEach(function(seg){
 });
 $("s-filter").addEventListener("change",function(e){snowFilter=e.target.value;drawSki();});
 
-/* Karte: eigene Zeichnung in Kilometern um Wiggensbach, Norden ist oben */
-var REF=[["Kempten",47.726,10.314],["Memmingen",47.984,10.181],["Ulm",48.398,9.992],["Augsburg",48.369,10.898],["München",48.137,11.575],
-  ["Lindau",47.546,9.684],["Füssen",47.571,10.701],["Oberstdorf",47.410,10.279],["Garmisch",47.492,11.096],["Innsbruck",47.269,11.393],
-  ["Bregenz",47.503,9.747],["Konstanz",47.660,9.175],["St. Gallen",47.424,9.377],["Zürich",47.377,8.540],["Stuttgart",48.776,9.183],
-  ["Chur",46.850,9.532],["Isny",47.692,10.039],["Immenstadt",47.560,10.218],["Kaufbeuren",47.880,10.622],["Landeck",47.140,10.566],["Bludenz",47.155,9.822]];
-var LAKE=[[47.50,9.74],[47.54,9.68],[47.59,9.54],[47.65,9.48],[47.66,9.36],[47.69,9.27],[47.76,9.16],[47.82,9.06],[47.80,9.03],[47.75,9.13],
-  [47.68,9.21],[47.66,9.18],[47.65,9.19],[47.57,9.38],[47.52,9.43],[47.48,9.49],[47.49,9.56],[47.49,9.69]];
-var KX=111.32*Math.cos(HOME[0]*Math.PI/180), KY=110.57;
-function xy(lat,lon){return [(lon-HOME[1])*KX,-(lat-HOME[0])*KY];}
-var mapR=80, mapSel=null;
-function drawMap(){
-  var R=mapR, u=R/100, s="", lab="", items=[];
-  var show={lade:$("l-lade").checked,ski:$("l-ski").checked,ziel:$("l-ziel").checked};
-  function inside(p){return Math.abs(p[0])<=R&&Math.abs(p[1])<=R;}
-  s+='<path class="lake" d="M'+LAKE.map(function(p){return xy(p[0],p[1]).map(function(v){return v.toFixed(1);}).join(" ");}).join("L")+'Z"/>';
-  [10,25,50,100,150].forEach(function(r){
-    if(r<R*1.3&&r>R*0.2){
-      s+='<circle class="ring" r="'+r+'" stroke-width="'+(0.5*u)+'"/>';
-      s+='<text x="0" y="'+(-r-1.6*u)+'" font-size="'+(5.6*u)+'" text-anchor="middle">'+r+' km</text>';
+/* Karte: eigener kleiner Kartenbetrachter ohne Fremdprogramm. Die Kartenbilder kommen von OpenStreetMap,
+   verschieben mit einem Finger, zoomen mit zwei Fingern, Mausrad oder den Knöpfen. */
+var TILE="https://tile.openstreetmap.org/", ZMIN=6, ZMAX=17;
+var MAP=$("map"), TL=$("map-tiles"), MK=$("map-marks");
+function proj(lat,lon){var s=Math.sin(lat*Math.PI/180);return [(lon+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)];}
+var HOMEP=proj(HOME[0],HOME[1]);
+var mz=9, mc=HOMEP.slice(), mapSel=null, mapItems=[], tiles={}, mapNeed={}, mapRaf=0;
+function drawMap(){if(!mapRaf){mapRaf=requestAnimationFrame(paint);}}
+function sweep(){
+  var ready=true, k, count=0;
+  for(k in mapNeed){if(!tiles[k]||!tiles[k]._ok){ready=false;break;}}
+  for(k in tiles){count++;}
+  for(k in tiles){if(!mapNeed[k]&&(ready||count>90)){TL.removeChild(tiles[k]);delete tiles[k];count--;}}
+}
+function paint(){
+  mapRaf=0;
+  var w=MAP.clientWidth, h=MAP.clientHeight; if(!w||!h){return;}
+  var W=256*Math.pow(2,mz), tz=Math.max(ZMIN,Math.min(ZMAX,Math.round(mz))), n=Math.pow(2,tz);
+  var x0=Math.floor((mc[0]-w/2/W)*n), x1=Math.floor((mc[0]+w/2/W)*n);
+  var y0=Math.max(0,Math.floor((mc[1]-h/2/W)*n)), y1=Math.min(n-1,Math.floor((mc[1]+h/2/W)*n));
+  var need={}, x, y, k, img;
+  for(x=x0;x<=x1;x++){for(y=y0;y<=y1;y++){
+    if(x<0||x>=n){continue;}
+    k=tz+"/"+x+"/"+y; need[k]=1;
+    if(!tiles[k]){
+      img=new Image(); img.alt=""; img.draggable=false; img._t=[tz,x,y];
+      img.onload=function(){this._ok=1;this.style.opacity=1;sweep();};
+      img.onerror=function(){this._ok=1;sweep();};
+      img.src=TILE+k+".png";
+      TL.appendChild(img); tiles[k]=img;
+    }
+  }}
+  mapNeed=need;
+  for(k in tiles){
+    img=tiles[k]; var t=img._t, m=Math.pow(2,t[0]), s=W/m;
+    var a=(t[1]/m-mc[0])*W+w/2, b=(t[2]/m-mc[1])*W+h/2, l=Math.round(a), o=Math.round(b);
+    img.style.left=l+"px"; img.style.top=o+"px";
+    img.style.width=(Math.round(a+s)-l)+"px"; img.style.height=(Math.round(b+s)-o)+"px";
+    img.style.zIndex=t[0]===tz?2:1;
+  }
+  sweep();
+
+  var show={lade:$("l-lade").checked,ski:$("l-ski").checked,ziel:$("l-ziel").checked}, items=[], svg="";
+  function at(p){return [(p[0]-mc[0])*W+w/2,(p[1]-mc[1])*W+h/2];}
+  function add(kind,lat,lon,name,text,q){
+    var g=proj(lat,lon), p=at(g);
+    if(p[0]<-12||p[1]<-12||p[0]>w+12||p[1]>h+12){return;}
+    items.push({k:kind,g:g,p:p,n:name,d:text,q:q});
+  }
+  if(show.ziel){PLACES.forEach(function(x){add("ziel",x.p[0],x.p[1],x.n,fahrt(x),x.o);});}
+  if(show.lade){SC.forEach(function(x){add("lade",x[2],x[3],"Supercharger "+x[0],x[4]+" Plätze · bis "+x[5]+" kW · "+x[6]+" km Luftlinie",x[2]+","+x[3]);});}
+  if(show.ski){SKI.forEach(function(x){add("ski",x.v[0],x.v[1],x.n,fahrt(x)+(typeof x.cm==="number"?" · "+x.cm+" cm Schnee am Berg":""),x.o);});}
+  var r=mz<8?5:mz<10?6.5:8;
+  items.forEach(function(it){
+    var px=it.p[0].toFixed(1), py=it.p[1];
+    if(it.k==="lade"){svg+='<circle class="lade" cx="'+px+'" cy="'+py.toFixed(1)+'" r="'+r+'"/>';}
+    else if(it.k==="ski"){svg+='<path class="ski" d="M'+px+' '+(py-r*1.2).toFixed(1)+'l'+(r*1.2)+' '+(r*2.1)+'h'+(-r*2.4)+'z"/>';}
+    else{svg+='<rect class="ziel" x="'+(it.p[0]-r*0.9).toFixed(1)+'" y="'+(py-r*0.9).toFixed(1)+'" width="'+(r*1.8)+'" height="'+(r*1.8)+'" rx="'+(r*0.35)+'"/>';}
+  });
+  var hp=at(HOMEP);
+  svg+='<circle class="home" cx="'+hp[0].toFixed(1)+'" cy="'+hp[1].toFixed(1)+'" r="9"/><circle class="homedot" cx="'+hp[0].toFixed(1)+'" cy="'+hp[1].toFixed(1)+'" r="3.5"/>';
+  if(mapSel){var sp=at(mapSel); svg+='<circle class="sel" cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" r="'+(r+7)+'"/>';}
+  MK.setAttribute("viewBox","0 0 "+w+" "+h);
+  MK.innerHTML=svg;
+  mapItems=items;
+}
+function clampMap(){
+  mz=Math.max(ZMIN,Math.min(ZMAX,mz));
+  mc[1]=Math.max(0.2,Math.min(0.5,mc[1])); mc[0]=Math.max(0.4,Math.min(0.62,mc[0]));
+}
+/* Zoomt so, dass die Stelle unter dem Finger an ihrem Platz bleibt */
+function zoomAt(cx,cy,dz){
+  var b=MAP.getBoundingClientRect(), ox=cx-b.left-b.width/2, oy=cy-b.top-b.height/2;
+  var W=256*Math.pow(2,mz), gx=mc[0]+ox/W, gy=mc[1]+oy/W;
+  mz=Math.max(ZMIN,Math.min(ZMAX,mz+dz));
+  W=256*Math.pow(2,mz); mc=[gx-ox/W,gy-oy/W];
+  clampMap(); drawMap();
+}
+var zAnim=0;
+function zoomStep(dz){
+  var b=MAP.getBoundingClientRect(), from=mz, to=Math.max(ZMIN,Math.min(ZMAX,Math.round(mz+dz))), t0=performance.now();
+  cancelAnimationFrame(zAnim);
+  (function step(now){
+    var f=Math.min(1,(now-t0)/220), e=1-(1-f)*(1-f);
+    zoomAt(b.left+b.width/2,b.top+b.height/2,from+(to-from)*e-mz);
+    if(f<1){zAnim=requestAnimationFrame(step);}
+  })(t0);
+}
+function pickAt(cx,cy){
+  var b=MAP.getBoundingClientRect(), x=cx-b.left, y=cy-b.top, best=null, bd=30;
+  mapItems.forEach(function(it){var d=Math.hypot(it.p[0]-x,it.p[1]-y); if(d<bd){bd=d;best=it;}});
+  if(!best){return;}
+  mapSel=best.g;
+  $("pick").innerHTML='<b>'+esc(best.n)+'</b><span>'+esc(best.d)+'</span><div class="btns"><a class="btn main" href="'+route(best.q)+'" target="_blank" rel="noopener">Route</a></div>';
+  drawMap();
+}
+(function(){
+  var ptrs={}, tap=null;
+  function list(){return Object.keys(ptrs).map(function(k){return ptrs[k];});}
+  MAP.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".mapbtns,.attr")){return;}
+    cancelAnimationFrame(zAnim);
+    try{MAP.setPointerCapture(e.pointerId);}catch(err){}
+    ptrs[e.pointerId]=[e.clientX,e.clientY];
+    tap=list().length===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null;
+  });
+  MAP.addEventListener("pointermove",function(e){
+    var p=ptrs[e.pointerId]; if(!p){return;}
+    var l=list(), W=256*Math.pow(2,mz);
+    if(l.length===1){
+      mc[0]-=(e.clientX-p[0])/W; mc[1]-=(e.clientY-p[1])/W;
+      p[0]=e.clientX; p[1]=e.clientY;
+      clampMap(); drawMap();
+    }else if(l.length===2){
+      var d0=Math.hypot(l[0][0]-l[1][0],l[0][1]-l[1][1]), m0=[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2];
+      p[0]=e.clientX; p[1]=e.clientY;
+      var d1=Math.hypot(l[0][0]-l[1][0],l[0][1]-l[1][1]), m1=[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2];
+      mc[0]-=(m1[0]-m0[0])/W; mc[1]-=(m1[1]-m0[1])/W;
+      if(d0>10&&d1>10){zoomAt(m1[0],m1[1],Math.log(d1/d0)/Math.LN2);}else{clampMap();drawMap();}
     }
   });
-  REF.forEach(function(c){
-    var p=xy(c[1],c[2]); if(!inside(p)){return;}
-    s+='<circle class="ref" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(0.9*u)+'"/>';
-    var end=p[0]>R*0.55; lab+='<text class="name" '+(end?'text-anchor="end" ':'')+'x="'+(p[0]+(end?-3.4:3.4)*u).toFixed(1)+'" y="'+(p[1]-2.6*u).toFixed(1)+'" font-size="'+(6.6*u)+'" stroke-width="'+(1.6*u)+'">'+c[0]+'</text>';
-  });
-  if(show.ziel){PLACES.forEach(function(x){var p=xy(x.p[0],x.p[1]); if(inside(p)){items.push({k:"ziel",p:p,n:x.n,d:fahrt(x),q:x.o});}});}
-  if(show.lade){SC.forEach(function(x){var p=xy(x[2],x[3]); if(inside(p)){items.push({k:"lade",p:p,n:"Supercharger "+x[0],d:x[4]+" Plätze · bis "+x[5]+" kW · "+x[6]+" km Luftlinie",q:x[2]+","+x[3]});}});}
-  if(show.ski){SKI.forEach(function(x){var p=xy(x.v[0],x.v[1]); if(inside(p)){items.push({k:"ski",p:p,n:x.n,d:fahrt(x)+(typeof x.cm==="number"?" · "+x.cm+" cm Schnee am Berg":""),q:x.o});}});}
-  items.forEach(function(it,i){
-    var x=it.p[0], y=it.p[1], r=2.6*u;
-    if(it.k==="lade"){s+='<circle class="lade" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r*0.85)+'"/>';}
-    else if(it.k==="ski"){s+='<path class="ski" d="M'+x.toFixed(1)+' '+(y-r*1.1).toFixed(1)+'l'+(r*1.1)+' '+(r*2)+'h'+(-r*2.2)+'z"/>';}
-    else{s+='<rect class="ziel" x="'+(x-r*0.8).toFixed(1)+'" y="'+(y-r*0.8).toFixed(1)+'" width="'+(r*1.6)+'" height="'+(r*1.6)+'" rx="'+(r*0.3)+'"/>';}
-  });
-  s+=lab;
-  s+='<circle class="home" r="'+(3*u)+'"/><circle r="'+(1.2*u)+'" fill="var(--m-lade)"/>';
-  if(mapSel){s+='<circle class="sel" cx="'+mapSel[0].toFixed(1)+'" cy="'+mapSel[1].toFixed(1)+'" r="'+(5*u)+'" stroke-width="'+(1*u)+'"/>';}
-  items.forEach(function(it,i){s+='<circle class="hit" data-i="'+i+'" cx="'+it.p[0].toFixed(1)+'" cy="'+it.p[1].toFixed(1)+'" r="'+(5.5*u)+'"/>';});
-  var svg=$("map");
-  svg.setAttribute("viewBox",(-R)+" "+(-R)+" "+(2*R)+" "+(2*R));
-  svg.innerHTML=s;
-  svg._items=items;
-}
-$("map").addEventListener("click",function(e){
-  var t=e.target; if(!t.classList||!t.classList.contains("hit")){return;}
-  /* Bei überlappenden Punkten den nehmen, der dem Finger am nächsten liegt */
-  var svg=$("map"), pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
-  var q=pt.matrixTransform(svg.getScreenCTM().inverse()), best=null, bd=1e9;
-  svg._items.forEach(function(it){var d=Math.hypot(it.p[0]-q.x,it.p[1]-q.y); if(d<bd){bd=d;best=it;}});
-  if(!best){return;}
-  mapSel=best.p;
-  $("pick").innerHTML='<b>'+esc(best.n)+'</b><span>'+esc(best.d)+'</span><div class="btns"><a class="btn main" href="'+route(best.q)+'">Route</a></div>';
-  drawMap();
-});
-$("zoom").addEventListener("change",function(e){mapR=+e.target.value;mapSel=null;drawMap();});
+  function end(e){
+    if(!ptrs[e.pointerId]){return;}
+    delete ptrs[e.pointerId];
+    if(e.type==="pointerup"&&tap&&Date.now()-tap.t<500&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8){pickAt(e.clientX,e.clientY);}
+    tap=null;
+  }
+  MAP.addEventListener("pointerup",end);
+  MAP.addEventListener("pointercancel",end);
+  MAP.addEventListener("wheel",function(e){
+    e.preventDefault();
+    var d=e.deltaMode===1?e.deltaY*30:e.deltaY;
+    zoomAt(e.clientX,e.clientY,-Math.max(-120,Math.min(120,d))*0.004);
+  },{passive:false});
+  MAP.addEventListener("dblclick",function(e){if(!e.target.closest(".mapbtns,.attr")){e.preventDefault();zoomAt(e.clientX,e.clientY,1);}});
+  /* Safari: eigenes Zoomen der ganzen Seite auf der Karte unterbinden */
+  MAP.addEventListener("gesturestart",function(e){e.preventDefault();});
+  $("z-in").addEventListener("click",function(){zoomStep(1);});
+  $("z-out").addEventListener("click",function(){zoomStep(-1);});
+  $("z-home").addEventListener("click",function(){mc=HOMEP.slice();mz=9;drawMap();});
+  window.addEventListener("resize",drawMap);
+})();
 ["l-lade","l-ski","l-ziel"].forEach(function(id){$(id).addEventListener("change",function(){mapSel=null;drawMap();});});
 
 drawSki(); drawMap(); loadWeather();
